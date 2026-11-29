@@ -1,0 +1,5 @@
+$ cli
+rc=1
+--- stdout
+--- stderr
+usage: python minirego_parser.py policy.rego [--tokens]

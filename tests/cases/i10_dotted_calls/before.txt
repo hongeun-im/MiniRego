@@ -1,0 +1,5 @@
+$ cli {case}/input.rego
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 2, col 23): unexpected LPAREN '(' (expected one of: AMP, AS, ASSIGN, COMMA, DOT, ELSE, ...)

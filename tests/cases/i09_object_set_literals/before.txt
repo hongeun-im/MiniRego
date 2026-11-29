@@ -1,0 +1,11 @@
+$ cli {case}/object.rego
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 2, col 8): unexpected LBRACE '{' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
+
+$ cli {case}/set.rego
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 2, col 6): unexpected LBRACE '{' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)

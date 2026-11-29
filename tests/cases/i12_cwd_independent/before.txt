@@ -1,0 +1,5 @@
+$ cli_outside {repo}/policy.rego
+rc=1
+--- stdout
+--- stderr
+FileNotFoundError: [Errno 2] No such file or directory: 'grammar2.lark'

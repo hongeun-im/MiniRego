@@ -1,0 +1,5 @@
+$ check check.py
+rc=1
+--- stdout
+--- stderr
+AttributeError: module 'cli' has no attribute 'main'

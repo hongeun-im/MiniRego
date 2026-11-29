@@ -1,0 +1,6 @@
+$ check check.py
+rc=1
+--- stdout
+ast_builder.py:8 List
+errors.py:6 UnexpectedEOF
+--- stderr

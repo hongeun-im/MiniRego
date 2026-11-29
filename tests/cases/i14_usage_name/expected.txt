@@ -1,0 +1,6 @@
+$ cli
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] policy
+cli.py: error: the following arguments are required: policy

@@ -1,0 +1,66 @@
+"""Test cases: one per issue, plus combined cases.
+
+Each case has
+  fixed_in  the commit that resolves it. The case must pass there and at
+            every later commit (resolve case, expected.txt), and must give
+            the recorded failing output at fixed_in^ (fail case, before.txt).
+            None = not resolved yet: only the fail case is checked, at the
+            working tree.
+  runs      what to execute, in order. Their outputs are joined:
+              ("cli", [args...])          the front-end CLI, cwd = repo root
+              ("cli_outside", [args...])  the same, cwd = an empty temp dir
+              ("check", "check.py")       a Python check script in the case
+                                          folder, run as `check.py <repo>`
+            In args, "{case}" is the case folder and "{repo}" the repo root.
+
+The CLI is cli.py, or parser.py in trees older than the #5 split.
+"""
+
+CASES = [
+    {"name": "i03_unused_imports", "issues": [3], "fixed_in": "d4182d1",
+     "runs": [("check", "check.py")]},
+    {"name": "i04_head_key_names", "issues": [4], "fixed_in": "4b0a901",
+     "runs": [("check", "check.py")]},
+    {"name": "i05_phase_modules", "issues": [5], "fixed_in": "5eb93e2",
+     "runs": [("check", "check.py")]},
+    {"name": "i06_cli_main", "issues": [6], "fixed_in": "8c330c6",
+     "runs": [("check", "check.py")]},
+    {"name": "i07_head_value_expr", "issues": [7], "fixed_in": "e5b5a5c",
+     "runs": [("cli", ["{case}/input.rego"])]},
+    {"name": "i08_negative_head_value", "issues": [8], "fixed_in": "e5b5a5c",
+     "runs": [("cli", ["{case}/input.rego"])]},
+    {"name": "i09_object_set_literals", "issues": [9], "fixed_in": None,
+     "runs": [("cli", ["{case}/object.rego"]), ("cli", ["{case}/set.rego"])]},
+    {"name": "i10_dotted_calls", "issues": [10], "fixed_in": "99d740b",
+     "runs": [("cli", ["{case}/input.rego"])]},
+    {"name": "i11_expected_keywords", "issues": [11], "fixed_in": "61b7a88",
+     "runs": [("cli", ["{case}/input.rego"])]},
+    {"name": "i12_cwd_independent", "issues": [12], "fixed_in": "1acfc46",
+     "runs": [("cli_outside", ["{repo}/policy.rego"])]},
+    {"name": "i13_tokens_match_parser", "issues": [13], "fixed_in": "10c7ad4",
+     "runs": [("cli", ["{case}/input.rego", "--tokens"])]},
+    {"name": "i14_usage_name", "issues": [14], "fixed_in": "8c330c6",
+     "runs": [("cli", [])]},
+    {"name": "i15_readme_requirements", "issues": [15], "fixed_in": "c1d8d56",
+     "runs": [("check", "check.py")]},
+    {"name": "i16_else_prefix", "issues": [16], "fixed_in": "9f04332",
+     "runs": [("cli", ["{case}/input.rego"])]},
+
+    # Combined cases
+    # Every issue open on 2026-11-29 except #9, in one case
+    {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
+     "fixed_in": "c1d8d56",
+     "runs": [("cli", ["{case}/input.rego"]),
+              ("cli", ["{case}/input.rego", "--tokens"]),
+              ("cli", ["{case}/error.rego"]),
+              ("cli_outside", ["{repo}/policy.rego"]),
+              ("cli", []),
+              ("check", "../i03_unused_imports/check.py"),
+              ("check", "../i04_head_key_names/check.py"),
+              ("check", "../i05_phase_modules/check.py"),
+              ("check", "../i06_cli_main/check.py"),
+              ("check", "../i15_readme_requirements/check.py")]},
+    # Every issue labelled bug or grammar that one valid policy can show
+    {"name": "bug_grammar_labels", "issues": [7, 8, 10, 16], "fixed_in": "99d740b",
+     "runs": [("cli", ["{case}/input.rego"])]},
+]

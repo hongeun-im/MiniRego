@@ -1,0 +1,14 @@
+$ cli {case}/input.rego
+rc=0
+--- stdout
+Module(package=data.check)
+├─ Rule(complete: sum := 1 + 2)
+├─ Rule(complete: pair := [1 + 1, 2 * 3])
+├─ Rule(complete: neg := -1)
+├─ Rule(complete: negs := [-1, -2])
+├─ Rule(complete: allow)
+│  └─ Expr time.now_ns() > 0
+├─ Rule(complete: joined := array.concat([1], [2]))
+└─ Rule(complete: allow)
+   └─ Expr elsewhere == 1
+--- stderr

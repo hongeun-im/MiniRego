@@ -1,0 +1,7 @@
+$ check check.py
+rc=0
+--- stdout
+lexer.dump_tokens: PACKAGE(1:1) IDENT(authz)(1:9)
+parser.parse_tree: start
+ast_builder.ASTBuilder: Module
+--- stderr

@@ -1,0 +1,6 @@
+$ check check.py
+rc=0
+--- stdout
+_HeadKey: ['key_kind', 'key']
+same as _Head and Rule
+--- stderr

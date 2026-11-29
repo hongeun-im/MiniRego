@@ -1,0 +1,6 @@
+$ check check.py
+rc=0
+--- stdout
+main(['policy.rego']) -> 0
+main(['no_such_file.rego']) -> 1
+--- stderr

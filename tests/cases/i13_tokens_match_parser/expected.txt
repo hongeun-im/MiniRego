@@ -1,0 +1,7 @@
+$ cli {case}/input.rego --tokens
+rc=0
+--- stdout
+PACKAGE(1:1) IDENT(a)(1:9)
+IDENT(allow)(2:1) IF(2:7) LBRACE(2:10) IDENT(contains)(2:12) EQ(==)(2:21) NUMBER(1)(2:24) RBRACE(2:26)
+EOF
+--- stderr

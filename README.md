@@ -14,10 +14,11 @@ python -m venv .venv
 .venv/bin/python cli.py policy.rego --tokens   # token 출력
 ```
 
-테스트 (pytest 없이도 실행됩니다):
+테스트 (case 목록, fail/resolve 기준, 커밋별 실행 방법은 `tests/README.md`):
 
 ```sh
-.venv/bin/python tests/test_open_issues.py
+.venv/bin/python tests/run.py
+.venv/bin/python tests/run.py --history
 ```
 
 문법 오류는 OPA와 같은 형식으로 출력하고 종료 코드 1을 반환합니다.

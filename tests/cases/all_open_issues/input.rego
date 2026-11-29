@@ -1,4 +1,4 @@
-# One policy that touches every open issue that input can reach.
+# One policy for the issues open on 2026-11-29 that input can show (#10, #13, #16).
 package open.issues
 
 import data.lib as l
