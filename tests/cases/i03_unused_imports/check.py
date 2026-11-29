@@ -1,11 +1,14 @@
-"""#3: no module at the repo root imports a name it never uses."""
+"""#3: no module of the front-end (root and phase directories, not tests/)
+imports a name it never uses."""
 import ast
 import sys
 from pathlib import Path
 
 tree = Path(sys.argv[1])
 unused = []
-for path in sorted(tree.glob("*.py")):
+paths = sorted(tree.glob("*.py")) + sorted(
+    p for p in tree.glob("*/*.py") if p.parent.name != "tests")
+for path in paths:
     mod = ast.parse(path.read_text(encoding="utf-8"))
     imported = {}
     for node in mod.body:

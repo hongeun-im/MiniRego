@@ -8,19 +8,27 @@ tree = Path(sys.argv[1])
 PHASES = ["errors", "lexer", "parser", "ast_builder"]   # in pipeline order
 
 
+def find(name):
+    """`name`.py at the root (older trees) or in a phase directory."""
+    hits = [tree / f"{name}.py"] + sorted(tree.glob(f"*/{name}.py"))
+    return next((p for p in hits if p.exists() and p.parent.name != "tests"),
+                None)
+
+
 def imports(name):
-    mod = ast.parse((tree / f"{name}.py").read_text(encoding="utf-8"))
+    mod = ast.parse(find(name).read_text(encoding="utf-8"))
     found = set()
     for node in ast.walk(mod):
         if isinstance(node, ast.Import):
             found |= {a.name for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.module:
             found.add(node.module)
-    return found
+    # `lexical.lexer` and `from .symtab import ...` count as lexer / symtab
+    return {m.rsplit(".", 1)[-1] for m in found}
 
 
 def defs(name):
-    mod = ast.parse((tree / f"{name}.py").read_text(encoding="utf-8"))
+    mod = ast.parse(find(name).read_text(encoding="utf-8"))
     return {n.name for n in mod.body if isinstance(n, ast.FunctionDef)}
 
 

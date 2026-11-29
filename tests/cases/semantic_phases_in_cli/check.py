@@ -12,9 +12,16 @@ STEPS = {"symtab": "build_symtab", "resolver": "resolve",
          "typecheck": "check_types"}
 
 
+def find(name):
+    """`name`.py at the root (older trees) or in a phase directory."""
+    hits = [tree / f"{name}.py"] + sorted(tree.glob(f"*/{name}.py"))
+    return next((p for p in hits if p.exists() and p.parent.name != "tests"),
+                None)
+
+
 def parse(name):
-    path = tree / f"{name}.py"
-    return ast.parse(path.read_text(encoding="utf-8")) if path.exists() else None
+    path = find(name)
+    return ast.parse(path.read_text(encoding="utf-8")) if path else None
 
 
 def imports(mod):
@@ -24,7 +31,8 @@ def imports(mod):
             found |= {a.name for a in node.names}
         elif isinstance(node, ast.ImportFrom) and node.module:
             found.add(node.module)
-    return found
+    # `lexical.lexer` and `from .symtab import ...` count as lexer / symtab
+    return {m.rsplit(".", 1)[-1] for m in found}
 
 
 ok = True
