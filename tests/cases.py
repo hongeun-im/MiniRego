@@ -47,6 +47,10 @@ CASES = [
      "runs": [("cli", ["{case}/input.rego"])]},
 
     # Combined cases
+    # Design decision (2026-11-29): phases are chained in cli.py only
+    {"name": "phase_io_in_cli", "issues": [], "fixed_in": "448257b",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

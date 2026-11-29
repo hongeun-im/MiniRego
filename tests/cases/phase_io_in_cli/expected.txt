@@ -1,0 +1,11 @@
+$ check check.py
+rc=0
+--- stdout
+errors.py imports later phases: none
+lexer.py imports later phases: none
+parser.py imports later phases: none
+ast_builder.py imports later phases: none
+parser.py functions: ['parse_tree']
+ast_builder.build_ast: True
+cli.py imports: ['ast_builder', 'errors', 'lexer', 'parser']
+--- stderr

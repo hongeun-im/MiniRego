@@ -42,6 +42,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i14_usage_name` | #14 | 인자 없이 실행한 usage | `8c330c6` | `1acfc46` |
 | `i15_readme_requirements` | #15 | `check.py`: README, requirements.txt, .gitignore | `c1d8d56` | `5c2611a` |
 | `i16_else_prefix` | #16 | `elsewhere == 1`의 `Expr` 접두사 | `9f04332` | `d4182d1` |
+| `phase_io_in_cli` | (설계 결정) | `check.py`: phase 연결은 `cli.py`만, `parser.py`는 `parse_tree`만, 뒤 phase를 import하는 phase 없음 | `448257b` | `2a845c7` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 
