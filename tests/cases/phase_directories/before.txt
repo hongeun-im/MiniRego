@@ -1,0 +1,9 @@
+$ check check.py
+rc=1
+--- stdout
+./: ok
+lexical/: missing __init__.py, lexer.py
+syntax/: missing __init__.py, parser.py, ast_builder.py
+semantic/: missing __init__.py, symtab.py, resolver.py, typecheck.py, rego_builtins.py
+root .py/.lark: ['ast_builder.py', 'cli.py', 'errors.py', 'grammar.lark', 'grammar2.lark', 'lexer.py', 'parser.py', 'rego_ast.py', 'rego_builtins.py', 'resolver.py', 'symtab.py', 'tokens.lark', 'typecheck.py']
+--- stderr

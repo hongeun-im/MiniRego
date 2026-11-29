@@ -36,21 +36,31 @@ rego_parse_error (line 2, col 6): unexpected RBRACE '}' (expected one of: FALSE,
 
 ## 구성
 
-phase마다 module 하나씩 두고, 각 module은 자기 단계만 제공합니다. phase를 이어 붙이는 일은 `cli.py`만 합니다.
+phase마다 디렉터리를 하나씩 두고, 각 module은 자기 단계만 제공합니다. 여러 phase가 같이 쓰는 파일만 루트에 둡니다. phase를 이어 붙이는 일은 `cli.py`만 합니다.
+
+```
+cli.py  errors.py  rego_ast.py  grammar2.lark     공통 (루트)
+lexical/   lexer.py                             lexical analysis
+syntax/    parser.py  ast_builder.py            syntax analysis
+semantic/  symtab.py  resolver.py  typecheck.py  rego_builtins.py
+                                                semantic analysis
+```
 
 | 파일 | phase | 입력 → 출력 |
 | --- | --- | --- |
-| `lexer.py` | lexing | source → token stream (`tokens`, `dump_tokens`) |
-| `parser.py` | parsing | source → Lark parse tree (`parse_tree`) |
-| `ast_builder.py` | AST | parse tree → `rego_ast.Module` (`build_ast`, `dump_ast`) |
-| `symtab.py` | symbol table (S1) | `Module` → `SymbolTable` (`build_symtab`, `dump_symtab`): rule별 kind, arity, 정의 수, default |
-| `resolver.py` | name resolution (S3, S5) | `Module` + `SymbolTable` → 모든 `Var`·`Call`에 `.entry` (`resolve`, `dump_names`) |
-| `typecheck.py` | type checking (S7) | resolve된 `Module` → 식마다 `.type` (`check_types`, `dump_types`) |
-| `rego_builtins.py` | | built-in 함수와 연산자의 arity·type 표 (phase가 아닌 공유 데이터) |
-| `rego_ast.py` | | AST node 정의 (이름은 OPA AST를 따름) |
-| `errors.py` | | `RegoParseError`, 의미 분석용 `RegoCompileError` |
-| `cli.py` | | 명령줄 (`main(argv)`). phase를 연결하고 파일 입력·출력을 처리하는 유일한 곳 |
-| `grammar2.lark` | | 문법 (terminal과 production) |
+| `lexical/lexer.py` | lexing | source → token stream (`tokens`, `dump_tokens`) |
+| `syntax/parser.py` | parsing | source → Lark parse tree (`parse_tree`) |
+| `syntax/ast_builder.py` | AST | parse tree → `rego_ast.Module` (`build_ast`, `dump_ast`) |
+| `semantic/symtab.py` | symbol table (S1) | `Module` → `SymbolTable` (`build_symtab`, `dump_symtab`): rule별 kind, arity, 정의 수, default |
+| `semantic/resolver.py` | name resolution (S3, S5) | `Module` + `SymbolTable` → 모든 `Var`·`Call`에 `.entry` (`resolve`, `dump_names`) |
+| `semantic/typecheck.py` | type checking (S7) | resolve된 `Module` → 식마다 `.type` (`check_types`, `dump_types`) |
+| `semantic/rego_builtins.py` | | built-in 함수와 연산자의 arity·type 표 (phase가 아닌 데이터, 의미 분석 phase만 씀) |
+| `rego_ast.py` | 공통 | AST node 정의 (이름은 OPA AST를 따름). syntax가 만들고 semantic이 읽음 |
+| `errors.py` | 공통 | `RegoParseError`(lexical·syntax), `RegoCompileError`(semantic) |
+| `grammar2.lark` | 공통 | 문법. terminal은 lexer가, production은 parser가 씀 |
+| `cli.py` | 공통 | 명령줄 (`main(argv)`). phase를 연결하고 파일 입력·출력을 처리하는 유일한 곳 |
+
+`lexical/tokens.lark`와 `syntax/grammar.lark`는 첫 커밋의 분리된 문법 초안으로, 지금 코드에서는 쓰지 않습니다.
 
 parser는 Lark의 contextual lexer를 씁니다. 그래서 `contains`, `in` 같은 keyword도 keyword가 올 수 없는 자리에서는 `IDENT`가 됩니다. `--tokens`는 parser가 실제로 받는 token을 그대로 출력합니다.
 

@@ -65,6 +65,11 @@ CASES = [
     {"name": "semantic_phases_in_cli", "issues": [], "fixed_in": "d161464",
      "runs": [("check", "check.py")]},
 
+    # Design decision (2026-11-29): one directory per phase, shared files
+    # at the root
+    {"name": "phase_directories", "issues": [], "fixed_in": "a04dc87",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

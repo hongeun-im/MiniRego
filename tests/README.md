@@ -28,7 +28,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 
 | case | issue | 확인 방법 | fixed_in (통과 시작) | fixed_in^ (실패 재현) |
 | --- | --- | --- | --- | --- |
-| `i03_unused_imports` | #3 | `check.py`: 루트 `.py`의 미사용 import | `d4182d1` | `8c330c6` |
+| `i03_unused_imports` | #3 | `check.py`: 루트와 phase 디렉터리 `.py`의 미사용 import | `d4182d1` | `8c330c6` |
 | `i04_head_key_names` | #4 | `check.py`: `_HeadKey` 필드가 `_Head`·`Rule`과 같은지 | `4b0a901` | `99d740b` |
 | `i05_phase_modules` | #5 | `check.py`: lexer / parser / ast_builder를 따로 import·호출 | `5eb93e2` | `dd8ae54` |
 | `i06_cli_main` | #6 | `check.py`: `cli.main(argv)`의 반환값 | `8c330c6` | `1acfc46` |
@@ -47,10 +47,13 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `s3_name_resolution` | (의미 분석) | `--emit names`: 정상 정책과 S3·S5 오류 7종 | `6c59149` | `70b86a4` |
 | `s7_type_check` | (의미 분석) | `--emit types`: 정상 정책과 S7 type 오류 7개 | `d161464` | `6c59149` |
 | `semantic_phases_in_cli` | (설계 결정) | `check.py`: 의미 분석 phase도 뒤 phase를 import하지 않고, `cli.py`만 연결 | `d161464` | `6c59149` |
+| `phase_directories` | (설계 결정) | `check.py`: phase별 디렉터리(`lexical/`, `syntax/`, `semantic/`), 루트에는 공통 파일만 | `a04dc87` | `a0f5e63` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 
 의미 분석 case의 fail case는 해당 `--emit` 값이 아직 없어서 나는 argparse 오류입니다. `semantic_phases_in_cli`의 fail case는 `typecheck.py`가 없는 상태입니다.
+
+check.py는 module을 루트(옛 트리)와 phase 디렉터리(`a04dc87` 이후) 양쪽에서 찾습니다. 그래서 파일을 옮긴 뒤에도 옮기기 전 커밋의 fail/resolve case가 그대로 재현됩니다.
 
 `#9`는 팀 결정 전이라 현재 동작(두 입력 모두 `rego_parse_error`)만 fail case로 기록했습니다. 결정 후 `fixed_in`과 `expected.txt`를 추가합니다.
 
