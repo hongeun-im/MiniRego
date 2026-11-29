@@ -59,12 +59,12 @@ Module(package=data.authz)
    └─ Expr data.admins[role]
 --- stderr
 
-$ cli
-rc=2
+$ check ../i14_usage_name/check.py
+rc=0
 --- stdout
+rc: 2
+program in usage: cli.py
 --- stderr
-usage: cli.py [-h] [--tokens] policy
-cli.py: error: the following arguments are required: policy
 
 $ check ../i03_unused_imports/check.py
 rc=0

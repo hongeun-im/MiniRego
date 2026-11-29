@@ -1,5 +1,6 @@
-$ cli
+$ check check.py
 rc=1
 --- stdout
+rc: 1
+program in usage: python minirego_parser.py
 --- stderr
-usage: python minirego_parser.py policy.rego [--tokens]
