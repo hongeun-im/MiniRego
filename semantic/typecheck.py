@@ -19,9 +19,9 @@ Needs resolver.resolve to have run (it reads `.entry`). Error:
 
 import rego_ast as ast
 from errors import RegoCompileError
-from rego_builtins import OPERATORS, accepts, show
-from resolver import walk_names
-from symtab import SymbolTable
+from .rego_builtins import OPERATORS, accepts, show
+from .resolver import walk_names
+from .symtab import SymbolTable
 
 
 def _join(types):

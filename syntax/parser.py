@@ -16,7 +16,7 @@ from lark import Tree
 from lark.exceptions import UnexpectedInput
 
 from errors import from_lark
-from lexer import PARSER
+from lexical.lexer import PARSER
 
 
 def parse_tree(source: str) -> Tree:

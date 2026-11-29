@@ -11,7 +11,7 @@ from lark.exceptions import UnexpectedInput
 
 from errors import from_lark
 
-GRAMMAR_PATH = Path(__file__).with_name("grammar2.lark")
+GRAMMAR_PATH = Path(__file__).resolve().parent.parent / "grammar2.lark"
 GRAMMAR = GRAMMAR_PATH.read_text(encoding="utf-8")
 
 PARSER = Lark(GRAMMAR, parser="lalr", propagate_positions=True,

@@ -24,8 +24,8 @@ from dataclasses import dataclass
 
 import rego_ast as ast
 from errors import RegoCompileError
-from rego_builtins import BUILTINS
-from symtab import SymbolTable
+from .rego_builtins import BUILTINS
+from .symtab import SymbolTable
 
 
 @dataclass(eq=False)

@@ -2,12 +2,14 @@
 
 This is the only place that chains the phases and handles their input and
 output; each phase module exposes just its own step:
-    lexer.tokens(source)        source -> tokens
-    parser.parse_tree(source)   source -> parse tree
-    ast_builder.build_ast(tree) parse tree -> rego_ast.Module
-    symtab.build_symtab(module) module -> SymbolTable (+ .errors)
-    resolver.resolve(module, st)    sets .entry on Vars/Calls -> errors
-    typecheck.check_types(module, st) sets .type on expressions -> errors
+    lexical/lexer.tokens(source)          source -> tokens
+    syntax/parser.parse_tree(source)      source -> parse tree
+    syntax/ast_builder.build_ast(tree)    parse tree -> rego_ast.Module
+    semantic/symtab.build_symtab(module)  module -> SymbolTable (+ .errors)
+    semantic/resolver.resolve(module, st) sets .entry on Vars/Calls -> errors
+    semantic/typecheck.check_types(module, st)
+                                          sets .type on expressions -> errors
+Shared by several phases, at the root: errors.py, rego_ast.py, grammar2.lark.
 
 `--emit X` runs the phases up to X and prints X's output. Semantic errors of
 all phases that ran are printed together, by position (exit code 1).
@@ -16,13 +18,13 @@ all phases that ran are printed together, by position (exit code 1).
 import argparse
 import sys
 
-from ast_builder import build_ast, dump_ast
 from errors import RegoParseError
-from lexer import dump_tokens
-from parser import parse_tree
-from resolver import dump_names, resolve
-from symtab import build_symtab, dump_symtab
-from typecheck import check_types, dump_types
+from lexical.lexer import dump_tokens
+from semantic.resolver import dump_names, resolve
+from semantic.symtab import build_symtab, dump_symtab
+from semantic.typecheck import check_types, dump_types
+from syntax.ast_builder import build_ast, dump_ast
+from syntax.parser import parse_tree
 
 EMITS = ["tokens", "ast", "symbols", "names", "types"]   # in phase order
 
