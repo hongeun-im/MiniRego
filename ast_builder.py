@@ -231,17 +231,18 @@ def dump_ast(m: ast.Module) -> str:
         last = idx == len(items) - 1
         out.append(("└─ " if last else "├─ ") + _head_str(kind, it))
         pad = "   " if last else "│  "
-        children = []
+        children = []                          # (label, text) per child line
         if kind == "rule":
             if it.body is not None:
-                children += [str(e) for e in it.body]
+                children += [("Expr", str(e)) for e in it.body]
             for el in it.elses:
-                children.append("else" + (f" := {el.value}" if el.value is not None else "")
-                                + " { " + "; ".join(str(e) for e in el.body) + " }")
-        for j, c in enumerate(children):
-            out.append(pad + ("└─ " if j == len(children) - 1 else "├─ ") + "Expr " + c
-                       if not c.startswith("else") else
-                       pad + ("└─ " if j == len(children) - 1 else "├─ ") + c)
+                value = f" := {el.value}" if el.value is not None else ""
+                body = "; ".join(str(e) for e in el.body)
+                children.append(("else", f"{value} {{ {body} }}"))
+        for j, (label, text) in enumerate(children):
+            branch = "└─ " if j == len(children) - 1 else "├─ "
+            line = f"Expr {text}" if label == "Expr" else f"else{text}"
+            out.append(pad + branch + line)
     return "\n".join(out)
 
 
