@@ -16,7 +16,6 @@ touched).
 """
 
 import argparse
-import re
 import subprocess
 import sys
 import tarfile
