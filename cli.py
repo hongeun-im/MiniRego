@@ -7,6 +7,7 @@ output; each phase module exposes just its own step:
     ast_builder.build_ast(tree) parse tree -> rego_ast.Module
     symtab.build_symtab(module) module -> SymbolTable (+ .errors)
     resolver.resolve(module, st)    sets .entry on Vars/Calls -> errors
+    typecheck.check_types(module, st) sets .type on expressions -> errors
 
 `--emit X` runs the phases up to X and prints X's output. Semantic errors of
 all phases that ran are printed together, by position (exit code 1).
@@ -21,8 +22,9 @@ from lexer import dump_tokens
 from parser import parse_tree
 from resolver import dump_names, resolve
 from symtab import build_symtab, dump_symtab
+from typecheck import check_types, dump_types
 
-EMITS = ["tokens", "ast", "symbols", "names"]   # in phase order
+EMITS = ["tokens", "ast", "symbols", "names", "types"]   # in phase order
 
 
 def run_semantic(module, emit):
@@ -32,7 +34,10 @@ def run_semantic(module, emit):
     if emit == "symbols":
         return dump_symtab(st), errors
     errors += resolve(module, st)
-    return dump_names(module), errors
+    if emit == "names":
+        return dump_names(module), errors
+    errors += check_types(module, st)
+    return dump_types(module), errors
 
 
 def main(argv=None) -> int:
@@ -44,7 +49,7 @@ def main(argv=None) -> int:
                     help="print the token stream (same as --emit tokens)")
     ap.add_argument("--emit", choices=EMITS, default="ast",
                     help="phase whose output to print: tokens, ast, symbols "
-                         "(symbol table), names (name resolution)")
+                         "(symbol table), names (name resolution), types")
     args = ap.parse_args(argv)
     if args.tokens:
         args.emit = "tokens"
