@@ -1,0 +1,262 @@
+"""AST phase: Lark parse tree -> rego_ast.Module (semantic actions).
+
+Each method is named after a grammar rule or an `-> alias` in grammar2.lark.
+"""
+
+import json
+from dataclasses import dataclass
+from typing import List, Optional
+
+from lark import Transformer, v_args
+
+import rego_ast as ast
+
+
+# Small helper objects used only while building the AST.
+class _Default: pass
+
+@dataclass
+class _HeadArgs: args: list
+
+@dataclass
+class _HeadKey: kind: str; term: object
+
+@dataclass
+class _HeadValue: term: object
+
+@dataclass
+class _SomeIn: domain: object
+
+@dataclass
+class _Head:
+    name: str
+    args: Optional[list] = None
+    key_kind: Optional[str] = None
+    key: object = None
+    value: object = None
+
+
+def _at(node, meta):
+    if not meta.empty:
+        node.loc = (meta.line, meta.column)
+    return node
+
+
+def _binop(op):
+    def action(self, meta, children):
+        return _at(ast.BinOp(op, children[0], children[1]), meta)
+    return action
+
+
+def _package_ref(node):
+    """`package a.b` -> data.a.b  (every path element is a String)."""
+    terms = node.terms if isinstance(node, ast.Ref) else [node]
+    parts = [ast.String(t.name) if isinstance(t, ast.Var) else t for t in terms]
+    return ast.Ref([ast.Var("data")] + parts)
+
+
+@v_args(meta=True)
+class ASTBuilder(Transformer):
+
+    def start(self, meta, children):
+        return children[0]
+
+    # ---- module / imports
+    def module(self, meta, children):
+        pkg, *rest = children
+        return _at(ast.Module(
+            package=_at(_package_ref(pkg), meta),
+            imports=[c for c in rest if isinstance(c, ast.Import)],
+            rules=[c for c in rest if isinstance(c, ast.Rule)]), meta)
+
+    def import_stmt(self, meta, children):
+        path = children[0]
+        if not isinstance(path, ast.Ref):
+            path = ast.Ref([path])
+        alias = children[1].name if len(children) > 1 else None
+        return _at(ast.Import(path, alias), meta)
+
+    # ---- rules
+    def default_kw(self, meta, children):
+        return _Default()
+
+    def rule(self, meta, children):
+        default, head, body, elses = False, None, None, []
+        for c in children:
+            if isinstance(c, _Default):
+                default = True
+            elif isinstance(c, _Head):
+                head = c
+            elif isinstance(c, list):
+                body = c
+            elif isinstance(c, ast.Else):
+                elses.append(c)
+        return _at(ast.Rule(name=head.name, default=default, args=head.args,
+                            key_kind=head.key_kind, key=head.key,
+                            value=head.value, body=body, elses=elses), meta)
+
+    def rule_head(self, meta, children):
+        var, *rest = children
+        head = _Head(var.name)
+        for c in rest:
+            if isinstance(c, _HeadArgs):
+                head.args = c.args
+            elif isinstance(c, _HeadKey):
+                head.key_kind, head.key = c.kind, c.term
+            elif isinstance(c, _HeadValue):
+                head.value = c.term
+        return head
+
+    def head_args(self, meta, children):
+        return _HeadArgs(list(children))
+
+    def head_contains(self, meta, children):
+        return _HeadKey("contains", children[0])
+
+    def head_index(self, meta, children):
+        return _HeadKey("index", children[0])
+
+    def head_value(self, meta, children):
+        return _HeadValue(children[0])
+
+    def else_clause(self, meta, children):
+        value = children[0].term if isinstance(children[0], _HeadValue) else None
+        return _at(ast.Else(value, children[-1]), meta)
+
+    def body_single(self, meta, children):
+        return [children[0]]
+
+    def body_block(self, meta, children):
+        return children[0]
+
+    def query_block(self, meta, children):
+        return children[0]
+
+    def query(self, meta, children):
+        return list(children)
+
+    # ---- body lines
+    def lit_some(self, meta, children):
+        return _at(ast.Expr(False, children[0]), meta)
+
+    def lit_pos(self, meta, children):
+        return _at(ast.Expr(False, children[0]), meta)
+
+    def lit_neg(self, meta, children):
+        return _at(ast.Expr(True, children[0]), meta)
+
+    def some_decl(self, meta, children):
+        vars_ = [c for c in children if isinstance(c, ast.Var)]
+        domain = next((c.domain for c in children if isinstance(c, _SomeIn)), None)
+        return _at(ast.SomeDecl(vars_, domain), meta)
+
+    def some_in(self, meta, children):
+        return _SomeIn(children[0])
+
+    # ---- expressions
+    assign = _binop(":=")
+    unify = _binop("=")
+    bit_or = _binop("|")
+    bit_and = _binop("&")
+    eq = _binop("==")
+    neq = _binop("!=")
+    lt = _binop("<")
+    lte = _binop("<=")
+    gt = _binop(">")
+    gte = _binop(">=")
+    add = _binop("+")
+    sub = _binop("-")
+    mul = _binop("*")
+    div = _binop("/")
+    mod = _binop("%")
+
+    def neg(self, meta, children):
+        x = children[0]
+        if isinstance(x, ast.Number):          # fold `-1` into Number(-1)
+            return _at(ast.Number(-x.value), meta)
+        return _at(ast.UnaryMinus(x), meta)
+
+    # ---- terms
+    def ref(self, meta, children):
+        if len(children) == 1:                 # bare variable / call
+            return children[0]
+        return _at(ast.Ref(list(children)), meta)
+
+    def arg_dot(self, meta, children):
+        return _at(ast.String(children[0].name), meta)
+
+    def arg_index(self, meta, children):
+        return children[0]
+
+    def call(self, meta, children):
+        name, *args = children
+        return _at(ast.Call(name.name, args), meta)
+
+    def array(self, meta, children):
+        return _at(ast.Array(list(children)), meta)
+
+    def var(self, meta, children):
+        tok = children[0]
+        node = ast.Var(str(tok))
+        node.loc = (tok.line, tok.column)
+        return node
+
+    def number(self, meta, children):
+        t = str(children[0])
+        v = float(t) if any(c in t for c in ".eE") else int(t)
+        return _at(ast.Number(v), meta)
+
+    def string(self, meta, children):
+        raw = str(children[0])
+        try:
+            v = json.loads(raw)
+        except ValueError:
+            v = raw[1:-1]
+        return _at(ast.String(v), meta)
+
+    def true_(self, meta, children):
+        return _at(ast.Boolean(True), meta)
+
+    def false_(self, meta, children):
+        return _at(ast.Boolean(False), meta)
+
+    def null(self, meta, children):
+        return _at(ast.Null(), meta)
+
+
+def dump_ast(m: ast.Module) -> str:
+    out = [f"Module(package={m.package})"]
+    items = [("import", i) for i in m.imports] + [("rule", r) for r in m.rules]
+    for idx, (kind, it) in enumerate(items):
+        last = idx == len(items) - 1
+        out.append(("└─ " if last else "├─ ") + _head_str(kind, it))
+        pad = "   " if last else "│  "
+        children = []
+        if kind == "rule":
+            if it.body is not None:
+                children += [str(e) for e in it.body]
+            for el in it.elses:
+                children.append("else" + (f" := {el.value}" if el.value is not None else "")
+                                + " { " + "; ".join(str(e) for e in el.body) + " }")
+        for j, c in enumerate(children):
+            out.append(pad + ("└─ " if j == len(children) - 1 else "├─ ") + "Expr " + c
+                       if not c.startswith("else") else
+                       pad + ("└─ " if j == len(children) - 1 else "├─ ") + c)
+    return "\n".join(out)
+
+
+def _head_str(kind, n):
+    if kind == "import":
+        return f"Import({n.path}" + (f" as {n.alias}" if n.alias else "") + ")"
+    parts = ["default"] if n.default else []
+    parts.append(f"{n.kind}")
+    head = n.name
+    if n.args is not None:
+        head += "(" + ", ".join(map(str, n.args)) + ")"
+    if n.key_kind == "contains":
+        head += f" contains {n.key}"
+    elif n.key_kind == "index":
+        head += f"[{n.key}]"
+    if n.value is not None:
+        head += f" := {n.value}"
+    return f"Rule({', '.join(parts)}: {head})"
