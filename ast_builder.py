@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass
 from typing import Optional
 
-from lark import Transformer, v_args
+from lark import Transformer, Tree, v_args
 
 import rego_ast as ast
 
@@ -233,6 +233,10 @@ class ASTBuilder(Transformer):
 
     def null(self, meta, children):
         return _at(ast.Null(), meta)
+
+
+def build_ast(tree: Tree) -> ast.Module:
+    return ASTBuilder().transform(tree)
 
 
 def dump_ast(m: ast.Module) -> str:

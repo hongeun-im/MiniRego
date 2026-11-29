@@ -1,12 +1,19 @@
-"""Command line: print the token stream or the AST of a policy file."""
+"""Command line: print the token stream or the AST of a policy file.
+
+This is the only place that chains the phases and handles their input and
+output; each phase module exposes just its own step:
+    lexer.tokens(source)        source -> tokens
+    parser.parse_tree(source)   source -> parse tree
+    ast_builder.build_ast(tree) parse tree -> rego_ast.Module
+"""
 
 import argparse
 import sys
 
-from ast_builder import dump_ast
+from ast_builder import build_ast, dump_ast
 from errors import RegoParseError
 from lexer import dump_tokens
-from parser import parse
+from parser import parse_tree
 
 
 def main(argv=None) -> int:
@@ -29,7 +36,10 @@ def main(argv=None) -> int:
         return 1
 
     try:
-        print(dump_tokens(src) if args.tokens else dump_ast(parse(src)))
+        if args.tokens:
+            print(dump_tokens(src))
+        else:
+            print(dump_ast(build_ast(parse_tree(src))))
     except RegoParseError as e:
         print(e, file=sys.stderr)
         return 1

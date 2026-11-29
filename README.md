@@ -31,16 +31,16 @@ rego_parse_error (line 2, col 6): unexpected RBRACE '}' (expected one of: FALSE,
 
 ## 구성
 
-phase마다 module 하나씩 둡니다.
+phase마다 module 하나씩 두고, 각 module은 자기 단계만 제공합니다. phase를 이어 붙이는 일은 `cli.py`만 합니다.
 
 | 파일 | phase | 입력 → 출력 |
 | --- | --- | --- |
 | `lexer.py` | lexing | source → token stream (`tokens`, `dump_tokens`) |
-| `parser.py` | parsing | source → Lark parse tree (`parse_tree`), AST까지 (`parse`) |
-| `ast_builder.py` | AST | parse tree → `rego_ast.Module` (`ASTBuilder`, `dump_ast`) |
+| `parser.py` | parsing | source → Lark parse tree (`parse_tree`) |
+| `ast_builder.py` | AST | parse tree → `rego_ast.Module` (`build_ast`, `dump_ast`) |
 | `rego_ast.py` | | AST node 정의 (이름은 OPA AST를 따름) |
 | `errors.py` | | `RegoParseError` |
-| `cli.py` | | 명령줄 (`main(argv)`) |
+| `cli.py` | | 명령줄 (`main(argv)`). phase를 연결하고 파일 입력·출력을 처리하는 유일한 곳 |
 | `grammar2.lark` | | 문법 (terminal과 production) |
 
 parser는 Lark의 contextual lexer를 씁니다. 그래서 `contains`, `in` 같은 keyword도 keyword가 올 수 없는 자리에서는 `IDENT`가 됩니다. `--tokens`는 parser가 실제로 받는 token을 그대로 출력합니다.
