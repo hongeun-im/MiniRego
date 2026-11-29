@@ -4,13 +4,15 @@ The grammar file holds both the terminals (tokens) and the productions, so the
 Lark object built here is shared with parser.py.
 """
 
+from pathlib import Path
+
 from lark import Lark
 from lark.exceptions import UnexpectedInput
 
 from errors import from_lark
 
-with open("grammar2.lark") as f:
-    GRAMMAR = f.read()
+GRAMMAR_PATH = Path(__file__).with_name("grammar2.lark")
+GRAMMAR = GRAMMAR_PATH.read_text(encoding="utf-8")
 
 PARSER = Lark(GRAMMAR, parser="lalr", propagate_positions=True,
               maybe_placeholders=False)
