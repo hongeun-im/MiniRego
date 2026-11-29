@@ -28,6 +28,9 @@ class _HeadValue: term: object
 class _SomeIn: domain: object
 
 @dataclass
+class _CallArgs: args: list
+
+@dataclass
 class _Head:
     name: str
     args: Optional[list] = None
@@ -178,9 +181,18 @@ class ASTBuilder(Transformer):
 
     # ---- terms
     def ref(self, meta, children):
-        if len(children) == 1:                 # bare variable / call
-            return children[0]
-        return _at(ast.Ref(list(children)), meta)
+        # `a.b.f(x).c` -> Ref([Call("a.b.f", [x]), String("c")]): the terms
+        # before each call suffix become the call's name.
+        terms = []
+        for c in children:
+            if isinstance(c, _CallArgs):
+                name = terms[0] if len(terms) == 1 else ast.Ref(terms)
+                terms = [_at(ast.Call(str(name), c.args), meta)]
+            else:
+                terms.append(c)
+        if len(terms) == 1:                    # bare variable / call
+            return terms[0]
+        return _at(ast.Ref(terms), meta)
 
     def arg_dot(self, meta, children):
         return _at(ast.String(children[0].name), meta)
@@ -188,9 +200,8 @@ class ASTBuilder(Transformer):
     def arg_index(self, meta, children):
         return children[0]
 
-    def call(self, meta, children):
-        name, *args = children
-        return _at(ast.Call(name.name, args), meta)
+    def arg_call(self, meta, children):
+        return _CallArgs(list(children))
 
     def array(self, meta, children):
         return _at(ast.Array(list(children)), meta)

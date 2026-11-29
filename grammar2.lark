@@ -74,13 +74,12 @@ some_in: _IN expr
      | scalar
      | array
 
-ref: ref_head ref_arg*
-?ref_head: var
-         | call
+// A call is a ref suffix, so dotted names work: f(x), time.now_ns(), data.lib.f(x)
+ref: var ref_arg*
 ref_arg: _DOT var -> arg_dot
        | _LBRACK term _RBRACK -> arg_index
+       | _LPAREN [or_exp (_COMMA or_exp)*] _RPAREN -> arg_call
 
-call: var _LPAREN [or_exp (_COMMA or_exp)*] _RPAREN
 array: _LBRACK [or_exp (_COMMA or_exp)*] _RBRACK
 
 ?scalar: NUMBER -> number
