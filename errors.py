@@ -27,8 +27,9 @@ def from_lark(e: UnexpectedInput) -> RegoParseError:
     if isinstance(e, UnexpectedToken):
         t = e.token
         what = "EOF" if t.type == "$END" else f"{_tok_name(t.type)} {str(t)!r}"
-        exp = sorted({_tok_name(x) for x in e.expected})
-        hint = f" (expected one of: {', '.join(exp[:6])}{', ...' if len(exp) > 6 else ''})" if exp else ""
+        # e.accepts also lists keywords the contextual lexer matches via IDENT
+        exp = sorted({_tok_name(x) for x in (e.accepts or e.expected)})
+        hint = f" (expected one of: {', '.join(exp[:10])}{', ...' if len(exp) > 10 else ''})" if exp else ""
         return RegoParseError(f"unexpected {what}{hint}",
                               t.line or 0, t.column or 0)
     return RegoParseError("unexpected end of input", 0, 0)
