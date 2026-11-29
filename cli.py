@@ -1,5 +1,6 @@
 """Command line: print the token stream or the AST of a policy file."""
 
+import argparse
 import sys
 
 from ast_builder import dump_ast
@@ -8,14 +9,32 @@ from lexer import dump_tokens
 from parser import parse
 
 
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("usage: python minirego_parser.py policy.rego [--tokens]")
-    src = open(sys.argv[1], encoding="utf-8").read()
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        description="MiniRego front-end: print the AST (default) or tokens.")
+    ap.add_argument("policy", help="path to a .rego file")
+    ap.add_argument("--tokens", action="store_true",
+                    help="print the token stream instead of the AST")
+    args = ap.parse_args(argv)
+
     try:
-        if "--tokens" in sys.argv:
-            print(dump_tokens(src))
-        else:
-            print(dump_ast(parse(src)))
+        with open(args.policy, encoding="utf-8") as f:
+            src = f.read()
+    except OSError as e:
+        print(f"{ap.prog}: cannot read {args.policy}: {e.strerror}",
+              file=sys.stderr)
+        return 1
+    except UnicodeDecodeError:
+        print(f"{ap.prog}: {args.policy} is not UTF-8 text", file=sys.stderr)
+        return 1
+
+    try:
+        print(dump_tokens(src) if args.tokens else dump_ast(parse(src)))
     except RegoParseError as e:
-        sys.exit(str(e))
+        print(e, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
