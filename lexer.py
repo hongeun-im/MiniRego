@@ -18,6 +18,20 @@ PARSER = Lark(GRAMMAR, parser="lalr", propagate_positions=True,
               maybe_placeholders=False)
 
 
+def tokens(source: str):
+    """The tokens exactly as the parser receives them.
+
+    The parser uses Lark's contextual lexer, which picks terminals by parser
+    state (e.g. `contains` is IDENT where a keyword cannot appear), so the
+    stream comes from stepping the parser itself, not from PARSER.lex()
+    (that builds a separate basic lexer). A syntax error therefore also
+    stops the token dump.
+    """
+    ip = PARSER.parse_interactive(source)
+    yield from ip.iter_parse()
+    ip.feed_eof()
+
+
 _SHOW_VALUE = {"IDENT", "NUMBER", "STRING", "ASSIGN", "UNIFY", "EQ", "NEQ",
                "LT", "LTE", "GT", "GTE", "PLUS", "MINUS", "STAR", "SLASH",
                "PERCENT", "PIPE", "AMP"}
@@ -27,7 +41,7 @@ def dump_tokens(source: str) -> str:
     """Token list, one source line per output line (newlines are skipped)."""
     lines, cur, cur_line = [], [], None
     try:
-        for tok in PARSER.lex(source):
+        for tok in tokens(source):
             if tok.type in ("_NL", "COMMENT"):
                 continue
             name = tok.type.lstrip("_")
