@@ -77,7 +77,7 @@ parser는 Lark의 contextual lexer를 씁니다. 그래서 `contains`, `in` 같�
 
 지원하지 않는 것: object·set literal(#9에서 결정 중), comprehension, `every`, `with`, raw string(`` `...` ``).
 
-## 의미 분석
+## Semantic Analysis
 
 | phase | 하는 일 | 오류 |
 | --- | --- | --- |
