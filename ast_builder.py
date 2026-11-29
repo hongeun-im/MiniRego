@@ -19,7 +19,7 @@ class _Default: pass
 class _HeadArgs: args: list
 
 @dataclass
-class _HeadKey: kind: str; term: object
+class _HeadKey: key_kind: str; key: object
 
 @dataclass
 class _HeadValue: term: object
@@ -105,7 +105,7 @@ class ASTBuilder(Transformer):
             if isinstance(c, _HeadArgs):
                 head.args = c.args
             elif isinstance(c, _HeadKey):
-                head.key_kind, head.key = c.kind, c.term
+                head.key_kind, head.key = c.key_kind, c.key
             elif isinstance(c, _HeadValue):
                 head.value = c.term
         return head
