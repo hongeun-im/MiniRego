@@ -5,7 +5,7 @@ Each method is named after a grammar rule or an `-> alias` in grammar2.lark.
 
 import json
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Optional
 
 from lark import Transformer, v_args
 

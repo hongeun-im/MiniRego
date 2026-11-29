@@ -3,8 +3,8 @@
 Same code/format as OPA: rego_parse_error (line L, col C): msg
 """
 
-from lark.exceptions import (UnexpectedCharacters, UnexpectedEOF,
-                             UnexpectedInput, UnexpectedToken)
+from lark.exceptions import (UnexpectedCharacters, UnexpectedInput,
+                             UnexpectedToken)
 
 
 class RegoParseError(Exception):
