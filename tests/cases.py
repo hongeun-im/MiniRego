@@ -51,6 +51,20 @@ CASES = [
     {"name": "phase_io_in_cli", "issues": [], "fixed_in": "448257b",
      "runs": [("check", "check.py")]},
 
+    # Semantic analysis (2026-11-29): one case per phase, a valid policy
+    # (ok.rego) and one with every error the phase reports (error.rego)
+    {"name": "s1_symbol_table", "issues": [], "fixed_in": "70b86a4",
+     "runs": [("cli", ["{case}/ok.rego", "--emit", "symbols"]),
+              ("cli", ["{case}/error.rego", "--emit", "symbols"])]},
+    {"name": "s3_name_resolution", "issues": [], "fixed_in": "6c59149",
+     "runs": [("cli", ["{case}/ok.rego", "--emit", "names"]),
+              ("cli", ["{case}/error.rego", "--emit", "names"])]},
+    {"name": "s7_type_check", "issues": [], "fixed_in": "d161464",
+     "runs": [("cli", ["{case}/ok.rego", "--emit", "types"]),
+              ("cli", ["{case}/error.rego", "--emit", "types"])]},
+    {"name": "semantic_phases_in_cli", "issues": [], "fixed_in": "d161464",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

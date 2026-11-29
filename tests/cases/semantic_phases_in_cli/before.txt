@@ -1,0 +1,14 @@
+$ check check.py
+rc=1
+--- stdout
+errors.py imports later phases: none
+lexer.py imports later phases: none
+parser.py imports later phases: none
+ast_builder.py imports later phases: none
+symtab.py imports later phases: none
+symtab.build_symtab: True
+resolver.py imports later phases: none
+resolver.resolve: True
+typecheck.py: missing
+cli.py imports: ['ast_builder', 'errors', 'lexer', 'parser', 'resolver', 'symtab']
+--- stderr

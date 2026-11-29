@@ -39,12 +39,18 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i11_expected_keywords` | #11 | `x := }`의 "expected one of" | `61b7a88` | `10c7ad4` |
 | `i12_cwd_independent` | #12 | repo 밖 디렉터리에서 실행 | `1acfc46` | `5eb93e2` |
 | `i13_tokens_match_parser` | #13 | `contains == 1`의 `--tokens` | `10c7ad4` | `4b0a901` |
-| `i14_usage_name` | #14 | 인자 없이 실행한 usage | `8c330c6` | `1acfc46` |
+| `i14_usage_name` | #14 | `check.py`: 인자 없이 실행한 usage의 프로그램 이름 | `8c330c6` | `1acfc46` |
 | `i15_readme_requirements` | #15 | `check.py`: README, requirements.txt, .gitignore | `c1d8d56` | `5c2611a` |
 | `i16_else_prefix` | #16 | `elsewhere == 1`의 `Expr` 접두사 | `9f04332` | `d4182d1` |
 | `phase_io_in_cli` | (설계 결정) | `check.py`: phase 연결은 `cli.py`만, `parser.py`는 `parse_tree`만, 뒤 phase를 import하는 phase 없음 | `448257b` | `2a845c7` |
+| `s1_symbol_table` | (의미 분석) | `--emit symbols`: 정상 정책과 S1 오류 3종 | `70b86a4` | `027ad0f` |
+| `s3_name_resolution` | (의미 분석) | `--emit names`: 정상 정책과 S3·S5 오류 7종 | `6c59149` | `70b86a4` |
+| `s7_type_check` | (의미 분석) | `--emit types`: 정상 정책과 S7 type 오류 7개 | `d161464` | `6c59149` |
+| `semantic_phases_in_cli` | (설계 결정) | `check.py`: 의미 분석 phase도 뒤 phase를 import하지 않고, `cli.py`만 연결 | `d161464` | `6c59149` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
+
+의미 분석 case의 fail case는 해당 `--emit` 값이 아직 없어서 나는 argparse 오류입니다. `semantic_phases_in_cli`의 fail case는 `typecheck.py`가 없는 상태입니다.
 
 `#9`는 팀 결정 전이라 현재 동작(두 입력 모두 `rego_parse_error`)만 fail case로 기록했습니다. 결정 후 `fixed_in`과 `expected.txt`를 추가합니다.
 
