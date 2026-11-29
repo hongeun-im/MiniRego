@@ -1,6 +1,9 @@
 """Errors reported by the MiniRego front-end.
 
 Same code/format as OPA: rego_parse_error (line L, col C): msg
+Semantic phases report RegoCompileError with OPA's codes (rego_type_error,
+rego_compile_error); they collect every error instead of stopping at the
+first one.
 """
 
 from lark.exceptions import (UnexpectedCharacters, UnexpectedInput,
@@ -13,6 +16,13 @@ class RegoParseError(Exception):
     def __init__(self, msg, line, col):
         super().__init__(f"{self.code} (line {line}, col {col}): {msg}")
         self.msg, self.line, self.col = msg, line, col
+
+
+class RegoCompileError(Exception):
+    def __init__(self, code, msg, loc):
+        line, col = loc or (0, 0)
+        super().__init__(f"{code} (line {line}, col {col}): {msg}")
+        self.code, self.msg, self.line, self.col = code, msg, line, col
 
 
 def _tok_name(t):

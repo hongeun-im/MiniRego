@@ -1,10 +1,14 @@
-"""Command line: print the token stream or the AST of a policy file.
+"""Command line: run the phases on a policy file and print one phase's output.
 
 This is the only place that chains the phases and handles their input and
 output; each phase module exposes just its own step:
     lexer.tokens(source)        source -> tokens
     parser.parse_tree(source)   source -> parse tree
     ast_builder.build_ast(tree) parse tree -> rego_ast.Module
+    symtab.build_symtab(module) module -> SymbolTable (+ .errors)
+
+`--emit X` runs the phases up to X and prints X's output. Semantic errors of
+all phases that ran are printed together, by position (exit code 1).
 """
 
 import argparse
@@ -14,15 +18,31 @@ from ast_builder import build_ast, dump_ast
 from errors import RegoParseError
 from lexer import dump_tokens
 from parser import parse_tree
+from symtab import build_symtab, dump_symtab
+
+EMITS = ["tokens", "ast", "symbols"]   # in phase order
+
+
+def run_semantic(module, emit):
+    """Semantic phases up to `emit`: (output text, errors)."""
+    st = build_symtab(module)
+    errors = list(st.errors)
+    return dump_symtab(st), errors
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
-        description="MiniRego front-end: print the AST (default) or tokens.")
+        description="MiniRego front-end: print the output of one phase "
+                    "(default: the AST).")
     ap.add_argument("policy", help="path to a .rego file")
     ap.add_argument("--tokens", action="store_true",
-                    help="print the token stream instead of the AST")
+                    help="print the token stream (same as --emit tokens)")
+    ap.add_argument("--emit", choices=EMITS, default="ast",
+                    help="phase whose output to print: tokens, ast, symbols "
+                         "(symbol table)")
     args = ap.parse_args(argv)
+    if args.tokens:
+        args.emit = "tokens"
 
     try:
         with open(args.policy, encoding="utf-8") as f:
@@ -36,13 +56,25 @@ def main(argv=None) -> int:
         return 1
 
     try:
-        if args.tokens:
+        if args.emit == "tokens":
             print(dump_tokens(src))
-        else:
-            print(dump_ast(build_ast(parse_tree(src))))
+            return 0
+        module = build_ast(parse_tree(src))
     except RegoParseError as e:
         print(e, file=sys.stderr)
         return 1
+    if args.emit == "ast":
+        print(dump_ast(module))
+        return 0
+    out, errors = run_semantic(module, args.emit)
+    if errors:
+        errors.sort(key=lambda e: (e.line, e.col))
+        if len(errors) > 1:
+            print(f"{len(errors)} errors occurred:", file=sys.stderr)
+        for e in errors:
+            print(e, file=sys.stderr)
+        return 1
+    print(out)
     return 0
 
 
