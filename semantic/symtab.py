@@ -5,6 +5,7 @@ one per import. Rules in Rego may have several definitions with the same
 name (`allow if {...}` twice), so add_entry merges them and reports the
 combinations Rego forbids:
     multiple default rules       two `default` definitions of one rule
+    rules must not shadow input  a rule named `input` or `data`
     conflicting rules            one name defined with two kinds, or a
                                  function defined with two arities
 """
@@ -35,6 +36,9 @@ class ImportEntry:
     category = "import"
 
 
+# Root documents; a rule, argument or variable of that name would hide them.
+ROOT_NAMES = ("input", "data")
+
 # Imports that only switch on language features; they bind no name.
 _FEATURE_IMPORTS = ("future", "rego")
 
@@ -52,6 +56,10 @@ class SymbolTable:
         return self.entries.get(name)
 
     def add_entry(self, rule: ast.Rule):
+        if rule.name in ROOT_NAMES:
+            self._error("rego_compile_error",
+                        f"rules must not shadow {rule.name} "
+                        f"(use a different rule name)", rule.loc)
         e = self.entries.get(rule.name)
         arity = len(rule.args) if rule.args is not None else None
         if e is None or e.category != "rule":

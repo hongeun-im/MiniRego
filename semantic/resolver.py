@@ -13,7 +13,7 @@ of them. Declarations are collected before lookups, so order inside a body
 does not matter here (whether a var is bound *before* it is used is safety,
 a later phase). Errors:
     var x assigned above / declared above   `:=` or `some` redeclares x
-    variables must not shadow input|data
+    variables must not shadow input|data / args must not shadow input|data
     var x is undeclared                    bare var that nothing declares
     undefined ref: a.b                     ref whose head nothing declares
     undefined function f
@@ -79,6 +79,10 @@ class _Resolver:
         args = {}
         for a in rule.args or []:
             for v in _vars_in(a):
+                if v.name in ROOTS:
+                    self.error("rego_compile_error",
+                               f"args must not shadow {v.name} "
+                               f"(use a different variable name)", v.loc)
                 if v.name != WILDCARD:
                     args[v.name] = v.entry = Local(v.name, "arg")
         scope = self.declare(dict(args), rule.body or [])
