@@ -1,0 +1,7 @@
+$ cli {case}/input.rego --emit names
+rc=0
+--- stdout
+Rule user (line 5)
+Rule allow (line 7)
+    7:10 user -> rule complete
+--- stderr

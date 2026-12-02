@@ -87,7 +87,7 @@ parser는 Lark의 contextual lexer를 씁니다. 그래서 `contains`, `in` 같�
 
 | phase | 하는 일 | 오류 |
 | --- | --- | --- |
-| S1 symbol table | rule 이름마다 entry 하나 (`add_entry`·`lookup`). 같은 이름의 정의를 합치고, import도 entry로 넣음 | `multiple default rules`, `conflicting rules` (kind가 다르거나 function arity가 다름), `rules must not shadow input`, `import must not shadow import` |
+| S1 symbol table | rule 이름마다 entry 하나 (`add_entry`·`lookup`). 같은 이름의 정의를 합치고, import도 entry로 넣음 | `multiple default rules`, `conflicting rules` (kind가 다르거나 function arity가 다름), `rules must not shadow input`, `import must not shadow import`, `rule x conflicts with import` (#22 결정 B) |
 | S3, S5 name resolution | body의 모든 이름을 local(arg·`some`·`:=`·암묵적 binding), rule, import, `input`/`data`, built-in 중 하나로 분류. 점 없는 호출은 같은 package의 함수를 built-in보다 먼저 찾고, `data.<이 package>.f(...)`도 같은 함수로 해석 | `var x assigned above`, `var x declared above`, `arg x redeclared`, `var x referenced above`, `variables must not shadow input`, `args must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
 | S7 type checking | `any, null, boolean, number, string, array, object, set` 위에서 아래→위로 type을 계산 (synthesized attribute). `input`·`data`는 `any` | `count: invalid argument(s)` 처럼 연산자·built-in의 인자 type 불일치, `=` 양쪽 type이 다른 `match error` |
 

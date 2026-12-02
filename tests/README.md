@@ -51,6 +51,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i20_builtin_shadow` | #20 | `--emit names`: built-in과 같은 이름의 사용자 함수 `count` 호출이 `rule function` | `7238e6c` | `d01de09` |
 | `i21_root_shadow` | #21 | `--emit names`: `input` rule, `data` 인자가 오류 | `61874e7` | `7238e6c` |
 | `i22_duplicate_import` | #22 | `--emit symbols`: 같은 이름의 import 두 개가 오류 | `7945555` | `61874e7` |
+| `i22_import_rule_clash` | #22 | `--emit names`: import와 같은 이름의 rule이 오류 (결정 B) | `67034f8` | `11ef402` |
 | `i23_referenced_above` | #23 | `--emit names`: `var x referenced above`, 재선언 문구가 첫 선언 기준 | `e852ccf` | `7945555` |
 | `i24_match_error` | #24 | `--emit types`: `=` 양쪽 type이 다르면 `match error` | `2c95d32` | `9203771` |
 | `i25_argparse_quotes` | #25 | `check.py`: `run.py`가 3.13·3.14 argparse 문구를 같게 정규화 | `9203771` | `1f47b1a` |

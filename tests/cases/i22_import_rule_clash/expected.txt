@@ -1,0 +1,5 @@
+$ cli {case}/input.rego --emit names
+rc=1
+--- stdout
+--- stderr
+rego_compile_error (line 5, col 1): rule user conflicts with import input.user

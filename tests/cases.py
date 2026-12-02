@@ -60,6 +60,8 @@ CASES = [
      "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
     {"name": "i22_duplicate_import", "issues": [22], "fixed_in": "7945555",
      "runs": [("cli", ["{case}/input.rego", "--emit", "symbols"])]},
+    {"name": "i22_import_rule_clash", "issues": [22], "fixed_in": "67034f8",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
     {"name": "i23_referenced_above", "issues": [23], "fixed_in": "e852ccf",
      "runs": [("cli", ["{case}/referenced.rego", "--emit", "names"]),
               ("cli", ["{case}/redeclare.rego", "--emit", "names"])]},
