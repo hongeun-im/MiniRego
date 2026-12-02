@@ -87,8 +87,9 @@ class _Resolver:
                     self.error("rego_compile_error",
                                f"args must not shadow {v.name} "
                                f"(use a different variable name)", v.loc)
-                if v.name != WILDCARD:
-                    args[v.name] = v.entry = Local(v.name, "arg")
+                v.entry = Local(v.name, "arg")
+                if v.name != WILDCARD:          # `_` binds nothing
+                    args[v.name] = v.entry
         scope = self.declare(dict(args), rule.body or [])
         for t in (rule.key, rule.value):
             if t is not None:
