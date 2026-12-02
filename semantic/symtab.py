@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional
 
 import rego_ast as ast
-from errors import RegoCompileError
+from errors import RegoError
 
 
 @dataclass
@@ -58,20 +58,16 @@ class SymbolTable:
             e = RuleEntry(rule.name, rule.kind, arity)
             self.entries[rule.name] = e
         elif e.kind != rule.kind:
-            self._error("rego_type_error",
-                        f"conflicting rules {self.path(rule.name)} found "
-                        f"({e.kind} and {rule.kind})", rule.loc)
+            self._error("SEM002", rule.loc, path=self.path(rule.name),
+                        kind1=e.kind, kind2=rule.kind)
         elif e.arity != arity:
-            self._error("rego_type_error",
-                        f"conflicting rules {self.path(rule.name)} found "
-                        f"(arity {e.arity} and {arity})", rule.loc)
+            self._error("SEM003", rule.loc, path=self.path(rule.name),
+                        arity1=e.arity, arity2=arity)
         e.defs.append(rule)
         if rule.default:
             e.defaults += 1
             if e.defaults == 2:
-                self._error("rego_type_error",
-                            f"multiple default rules {self.path(rule.name)} "
-                            f"found", rule.loc)
+                self._error("SEM001", rule.loc, path=self.path(rule.name))
 
     def add_import(self, imp: ast.Import):
         head = imp.path.terms[0]
@@ -82,8 +78,8 @@ class SymbolTable:
                              else str(last))
         self.entries[name] = ImportEntry(name, imp.path)
 
-    def _error(self, code, msg, loc):
-        self.errors.append(RegoCompileError(code, msg, loc))
+    def _error(self, code, loc, **values):
+        self.errors.append(RegoError(code, loc, **values))
 
 
 def build_symtab(m: ast.Module) -> SymbolTable:

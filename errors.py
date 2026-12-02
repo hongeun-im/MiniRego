@@ -1,45 +1,82 @@
 """Errors reported by the MiniRego front-end.
 
-Same code/format as OPA: rego_parse_error (line L, col C): msg
-Semantic phases report RegoCompileError with OPA's codes (rego_type_error,
-rego_compile_error); they collect every error instead of stopping at the
-first one.
+Every error the compiler can find has a code in MESSAGES (listed with an
+example program in docs/errors.md). A phase reports an error by its code and
+the values its message needs:
+    RegoError("SEM007", var.loc, name="x")
+and cli.py prints it as one line, `<file>:<line>:<col>: error[SEM007]: ...`.
+
+The lexical and syntax phases stop at the first error (raise RegoLexError /
+RegoParseError); the semantic phases collect every error (RegoError) and
+return them.
 """
 
-from lark.exceptions import (UnexpectedCharacters, UnexpectedInput,
-                             UnexpectedToken)
+from lark.exceptions import UnexpectedCharacters, UnexpectedToken
+
+MESSAGES = {
+    # lexical analysis
+    "LEX001": "illegal character {char!r}",
+    "LEX002": "non-terminated string",
+    "LEX003": "file is not UTF-8 text",
+    # syntax analysis
+    "SYN001": "unexpected {found}{expected}",
+    # symbol table
+    "SEM001": "multiple default rules {path} found",
+    "SEM002": "conflicting rules {path} found ({kind1} and {kind2})",
+    "SEM003": "conflicting rules {path} found (arity {arity1} and {arity2})",
+    # name resolution
+    "SEM004": "var {name} assigned above",
+    "SEM005": "var {name} declared above",
+    "SEM006": "variables must not shadow {name} (use a different variable "
+              "name)",
+    "SEM007": "var {name} is undeclared",
+    "SEM008": "undefined ref: {ref}",
+    "SEM009": "function {path} used without arguments",
+    "SEM010": "undefined function {name}",
+    "SEM011": "{name}: arity mismatch (have {have}, want {want})",
+    "SEM012": "{name}: arity mismatch (have {have}, want {want})",
+    # type checking
+    "SEM013": "{name}: invalid argument(s): have ({have}), want {want}",
+}
 
 
-class RegoParseError(Exception):
-    code = "rego_parse_error"
+class RegoError(Exception):
+    def __init__(self, code, loc, **values):
+        self.code = code
+        self.line, self.col = loc or (0, 0)
+        self.msg = MESSAGES[code].format(**values)
+        super().__init__(f"{self.line}:{self.col}: error[{code}]: {self.msg}")
 
-    def __init__(self, msg, line, col):
-        super().__init__(f"{self.code} (line {line}, col {col}): {msg}")
-        self.msg, self.line, self.col = msg, line, col
+    def report(self, path):
+        """The line cli.py prints: `<path>:<line>:<col>: error[CODE]: msg`."""
+        return f"{path}:{self}"
 
 
-class RegoCompileError(Exception):
-    def __init__(self, code, msg, loc):
-        line, col = loc or (0, 0)
-        super().__init__(f"{code} (line {line}, col {col}): {msg}")
-        self.code, self.msg, self.line, self.col = code, msg, line, col
+class RegoLexError(RegoError):
+    """A lexical error: the source has no token at this position."""
+
+
+class RegoParseError(RegoError):
+    """A syntax error: the token here does not fit the grammar."""
 
 
 def _tok_name(t):
     return "EOF" if t == "$END" else t.lstrip("_")
 
 
-def from_lark(e: UnexpectedInput) -> RegoParseError:
+def from_lark(e):
+    """Lark's lexer/parser exception -> RegoLexError / RegoParseError."""
     if isinstance(e, UnexpectedCharacters):
         if e.char == '"':
-            return RegoParseError("non-terminated string", e.line, e.column)
-        return RegoParseError(f"illegal character {e.char!r}", e.line, e.column)
+            return RegoLexError("LEX002", (e.line, e.column))
+        return RegoLexError("LEX001", (e.line, e.column), char=e.char)
     if isinstance(e, UnexpectedToken):
         t = e.token
-        what = "EOF" if t.type == "$END" else f"{_tok_name(t.type)} {str(t)!r}"
+        found = "EOF" if t.type == "$END" else f"{_tok_name(t.type)} {str(t)!r}"
         # e.accepts also lists keywords the contextual lexer matches via IDENT
         exp = sorted({_tok_name(x) for x in (e.accepts or e.expected)})
-        hint = f" (expected one of: {', '.join(exp[:10])}{', ...' if len(exp) > 10 else ''})" if exp else ""
-        return RegoParseError(f"unexpected {what}{hint}",
-                              t.line or 0, t.column or 0)
-    return RegoParseError("unexpected end of input", 0, 0)
+        hint = (f" (expected one of: {', '.join(exp[:10])}"
+                f"{', ...' if len(exp) > 10 else ''})") if exp else ""
+        return RegoParseError("SYN001", (t.line or 0, t.column or 0),
+                              found=found, expected=hint)
+    raise e     # the LALR parser raises no other kind: a compiler bug

@@ -18,7 +18,7 @@ Needs resolver.resolve to have run (it reads `.entry`). Error:
 """
 
 import rego_ast as ast
-from errors import RegoCompileError
+from errors import RegoError
 from .rego_builtins import OPERATORS, accepts, show
 from .resolver import walk_names
 from .symtab import SymbolTable
@@ -159,10 +159,8 @@ class _Checker:
                 return result
         want = " or ".join("(" + ", ".join(map(show, p)) + ")"
                            for p, _ in sigs)
-        self.errors.append(RegoCompileError(
-            "rego_type_error",
-            f"{name}: invalid argument(s)\n\thave: ({', '.join(have)})"
-            f"\n\twant: {want}", node.loc))
+        self.errors.append(RegoError("SEM013", node.loc, name=name,
+                                     have=", ".join(have), want=want))
         return sigs[0][1]
 
 
