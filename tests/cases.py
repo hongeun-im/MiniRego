@@ -6,6 +6,8 @@ Each case has
             the recorded failing output at fixed_in^ (fail case, before.txt).
             None = not resolved yet: only the fail case is checked, at the
             working tree.
+  changed_in  (optional) later commits that change the output on purpose;
+            from each one on, expected@<sha>.txt replaces expected.txt
   runs      what to execute, in order. Their outputs are joined:
               ("cli", [args...])          the front-end CLI, cwd = repo root
               ("cli_outside", [args...])  the same, cwd = an empty temp dir
@@ -36,6 +38,7 @@ CASES = [
     {"name": "i10_dotted_calls", "issues": [10], "fixed_in": "99d740b",
      "runs": [("cli", ["{case}/input.rego"])]},
     {"name": "i11_expected_keywords", "issues": [11], "fixed_in": "61b7a88",
+     "changed_in": ["910c365"],          # #9: `{` may start an object
      "runs": [("cli", ["{case}/input.rego"])]},
     {"name": "i12_cwd_independent", "issues": [12], "fixed_in": "1acfc46",
      "runs": [("cli_outside", ["{repo}/policy.rego"])]},
@@ -75,6 +78,7 @@ CASES = [
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
+     "changed_in": ["910c365"],          # #9: `{` may start an object
      "runs": [("cli", ["{case}/input.rego"]),
               ("cli", ["{case}/input.rego", "--tokens"]),
               ("cli", ["{case}/error.rego"]),

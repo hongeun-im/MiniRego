@@ -71,6 +71,27 @@ def run_case(case, tree):
     return "\n".join(out)
 
 
+def is_ancestor(old, new):
+    """Commit `old` is `new` or before it (new=None: the working tree)."""
+    if new is None:
+        return True
+    return subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                           old, new], capture_output=True).returncode == 0
+
+
+def expected_name(case, sha=None):
+    """Resolve case file for commit `sha` (None: the working tree).
+
+    A later commit may change a case's output on purpose (e.g. #9 adds `{`
+    to "expected one of"). Such a case lists it in `changed_in`; from that
+    commit on, `expected@<sha>.txt` is the resolve case instead."""
+    name = "expected.txt"
+    for changed in case.get("changed_in", []):
+        if is_ancestor(changed, sha):
+            name = f"expected@{changed}.txt"
+    return name
+
+
 def check(case, tree, which, record):
     """Compare with expected.txt / before.txt. Returns True when equal."""
     path = HERE / "cases" / case["name"] / which
@@ -101,7 +122,7 @@ def main(argv=None):
             tree = export_tree(a.at, d)
             for c in cases:
                 ok = run_case(c, tree) == (HERE / "cases" / c["name"]
-                                           / "expected.txt").read_text(encoding="utf-8") \
+                                           / expected_name(c, a.at)).read_text(encoding="utf-8") \
                     if c["fixed_in"] else False
                 print(f"{'pass' if ok else 'FAIL'}  {c['name']}")
         return 0
@@ -115,13 +136,16 @@ def main(argv=None):
             bad += not ok
             continue
         if not a.history:
-            ok = check(c, ROOT, "expected.txt", a.record)
+            ok = check(c, ROOT, expected_name(c), a.record)
             print(f"{'ok  ' if ok else 'BAD '} {c['name']} ({issues}): "
                   f"resolve case on the working tree")
             bad += not ok
             continue
-        for sha, which, label in ((c["fixed_in"], "expected.txt", "passes"),
-                                  (c["fixed_in"] + "^", "before.txt", "fails")):
+        runs = [(c["fixed_in"], "expected.txt", "passes"),
+                (c["fixed_in"] + "^", "before.txt", "fails")]
+        runs += [(sha, expected_name(c, sha), "passes (changed output)")
+                 for sha in c.get("changed_in", [])]
+        for sha, which, label in runs:
             with tempfile.TemporaryDirectory() as d:
                 ok = check(c, export_tree(sha, d), which, a.record)
             print(f"{'ok  ' if ok else 'BAD '} {c['name']} ({issues}): "
