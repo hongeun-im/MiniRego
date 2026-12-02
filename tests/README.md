@@ -34,7 +34,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i06_cli_main` | #6 | `check.py`: `cli.main(argv)`의 반환값 | `8c330c6` | `1acfc46` |
 | `i07_head_value_expr` | #7 | `x := 1 + 2`, `[1+1, ...]` | `e5b5a5c` | `4365cc5` |
 | `i08_negative_head_value` | #8 | `x := -1`, `[-1, -2]` | `e5b5a5c` | `4365cc5` |
-| `i09_object_set_literals` | #9 | object·set literal | 미해결 | 작업 트리 (fail case만) |
+| `i09_object_set_literals` | #9 | object literal은 parse·type check, set literal은 `rego_parse_error` (결정 (a)) | `910c365` | `86dd33a` |
 | `i10_dotted_calls` | #10 | `time.now_ns()`, `data.lib.f(1)`, `array.concat(...)` | `99d740b` | `9f04332` |
 | `i11_expected_keywords` | #11 | `x := }`의 "expected one of" | `61b7a88` | `10c7ad4` |
 | `i12_cwd_independent` | #12 | repo 밖 디렉터리에서 실행 | `1acfc46` | `5eb93e2` |
@@ -55,7 +55,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 
 check.py는 module을 루트(옛 트리)와 phase 디렉터리(`a04dc87` 이후) 양쪽에서 찾습니다. 그래서 파일을 옮긴 뒤에도 옮기기 전 커밋의 fail/resolve case가 그대로 재현됩니다.
 
-`#9`는 팀 결정 전이라 현재 동작(두 입력 모두 `rego_parse_error`)만 fail case로 기록했습니다. 결정 후 `fixed_in`과 `expected.txt`를 추가합니다.
+`#9`는 (a) object만 지원으로 결정했습니다. set literal은 resolve case에서도 `rego_parse_error`가 기대 출력입니다.
 
 `all_open_issues`의 직전 커밋 `5c2611a`에서는 `.gitignore` 검사만 실패합니다. 다른 이슈들이 실패하는 모습은 `--at dd8ae54`로 볼 수 있습니다.
 
