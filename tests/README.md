@@ -20,7 +20,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 
 `--history`와 `--at`은 `git archive`로 과거 커밋을 임시 폴더에 풀어 실행하므로 작업 트리는 바뀌지 않습니다. 모두 기대대로면 종료 코드 0입니다.
 
-의도적으로 출력이 바뀐 case(예: `a0996dd`의 오류 형식 변경)는 `cases.py`의 `changes`에 그 커밋을 적고, 그 커밋부터의 출력을 `expected.<sha>.txt`에 둡니다. 작업 트리는 가장 최근 파일과 비교하고, `--history`는 각 변경 커밋에서 새 출력, 그 직전 커밋에서 이전 출력을 추가로 확인합니다. `272eb58`(#26 문구)로 `s3_name_resolution`의 출력이 다시 바뀌었습니다. `a0996dd`로 출력이 바뀐 case: `i06_cli_main`, `i11_expected_keywords`, `s1_symbol_table`, `s3_name_resolution`, `s7_type_check`, `tokens_syntax_error`, `all_open_issues`.
+의도적으로 출력이 바뀐 case(예: `a0996dd`의 오류 형식 변경)는 `cases.py`의 `changes`에 그 커밋을 적고, 그 커밋부터의 출력을 `expected.<sha>.txt`에 둡니다. 작업 트리는 가장 최근 파일과 비교하고, `--history`는 각 변경 커밋에서 새 출력, 그 직전 커밋에서 이전 출력을 추가로 확인합니다. `048014f`(token 한 줄에 하나, kind·text·line·column)로 `i05_phase_modules`, `i13_tokens_match_parser`, `exit_codes`, `all_open_issues`의 `--tokens` 출력이 바뀌었습니다. `272eb58`(#26 문구)로 `s3_name_resolution`의 출력이 다시 바뀌었습니다. `a0996dd`로 출력이 바뀐 case: `i06_cli_main`, `i11_expected_keywords`, `s1_symbol_table`, `s3_name_resolution`, `s7_type_check`, `tokens_syntax_error`, `all_open_issues`.
 
 출력을 바꾸는 수정을 했다면 `--record`로 다시 기록할 수 있지만, 기록된 파일의 diff를 반드시 직접 확인해야 합니다.
 

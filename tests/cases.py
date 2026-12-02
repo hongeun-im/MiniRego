@@ -24,6 +24,7 @@ CASES = [
     {"name": "i04_head_key_names", "issues": [4], "fixed_in": "4b0a901",
      "runs": [("check", "check.py")]},
     {"name": "i05_phase_modules", "issues": [5], "fixed_in": "5eb93e2",
+     "changes": ["048014f"],
      "runs": [("check", "check.py")]},
     {"name": "i06_cli_main", "issues": [6], "fixed_in": "8c330c6",
      "changes": ["a0996dd"],
@@ -42,6 +43,7 @@ CASES = [
     {"name": "i12_cwd_independent", "issues": [12], "fixed_in": "1acfc46",
      "runs": [("cli_outside", ["{repo}/policy.rego"])]},
     {"name": "i13_tokens_match_parser", "issues": [13], "fixed_in": "10c7ad4",
+     "changes": ["048014f"],
      "runs": [("cli", ["{case}/input.rego", "--tokens"])]},
     {"name": "i14_usage_name", "issues": [14], "fixed_in": "8c330c6",
      "runs": [("check", "check.py")]},
@@ -90,6 +92,7 @@ CASES = [
     # program, 2 for a bad or unreadable one (empty, strange characters, not
     # UTF-8, missing), never a traceback; one line per error with a code
     {"name": "exit_codes", "issues": [], "fixed_in": "a0996dd",
+     "changes": ["048014f"],
      "runs": [("cli", ["{repo}/policy.rego", "--emit", "tokens"]),
               ("cli", ["{repo}/policy.rego", "--emit", "ast"]),
               ("cli", ["{repo}/policy.rego", "--emit", "types"]),
@@ -120,7 +123,7 @@ CASES = [
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
-     "changes": ["a0996dd"],
+     "changes": ["a0996dd", "048014f"],
      "runs": [("cli", ["{case}/input.rego"]),
               ("cli", ["{case}/input.rego", "--tokens"]),
               ("cli", ["{case}/error.rego"]),
