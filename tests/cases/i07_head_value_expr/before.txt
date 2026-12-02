@@ -1,0 +1,5 @@
+$ cli {case}/input.rego
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 2, col 8): unexpected PLUS '+' (expected one of: ELSE, EOF, IF, LBRACE, NL)

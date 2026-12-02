@@ -1,0 +1,62 @@
+# 테스트셋
+
+모든 case는 재현 가능하도록 입력과 출력을 파일로 고정했고, 각 case마다 resolve case와 fail case가 함께 있습니다.
+
+- **resolve case** (`expected.txt`): 수정 커밋(`fixed_in`)과 그 이후 모든 커밋에서 이 출력이 나와야 합니다.
+- **fail case** (`before.txt`): 수정 직전 커밋(`fixed_in^`)에서 실제로 나오는 출력입니다. 문제가 재현되는 모습입니다.
+
+case 목록과 `fixed_in`은 `tests/cases.py`, 입력·기대 출력·검사 스크립트는 `tests/cases/<case>/`에 있습니다.
+
+## 실행
+
+repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만듭니다).
+
+```sh
+.venv/bin/python tests/run.py              # 작업 트리에서 resolve case
+.venv/bin/python tests/run.py --history    # 각 case를 fixed_in(통과)과 fixed_in^(실패)에서
+.venv/bin/python tests/run.py --at <sha>   # 커밋 하나에서 case별 pass/FAIL
+.venv/bin/python tests/run.py -k i16       # 이름에 i16이 들어간 case만
+```
+
+`--history`와 `--at`은 `git archive`로 과거 커밋을 임시 폴더에 풀어 실행하므로 작업 트리는 바뀌지 않습니다. 모두 기대대로면 종료 코드 0입니다.
+
+출력을 바꾸는 수정을 했다면 `--record`로 다시 기록할 수 있지만, 기록된 파일의 diff를 반드시 직접 확인해야 합니다.
+
+## case
+
+통과 불가 시점은 `fixed_in` 이전의 모든 커밋입니다. `--history`는 그중 바로 직전 커밋(`fixed_in^`)에서 `before.txt`와 같은 출력이 나오는지 확인합니다.
+
+| case | issue | 확인 방법 | fixed_in (통과 시작) | fixed_in^ (실패 재현) |
+| --- | --- | --- | --- | --- |
+| `i03_unused_imports` | #3 | `check.py`: 루트와 phase 디렉터리 `.py`의 미사용 import | `d4182d1` | `8c330c6` |
+| `i04_head_key_names` | #4 | `check.py`: `_HeadKey` 필드가 `_Head`·`Rule`과 같은지 | `4b0a901` | `99d740b` |
+| `i05_phase_modules` | #5 | `check.py`: lexer / parser / ast_builder를 따로 import·호출 | `5eb93e2` | `dd8ae54` |
+| `i06_cli_main` | #6 | `check.py`: `cli.main(argv)`의 반환값 | `8c330c6` | `1acfc46` |
+| `i07_head_value_expr` | #7 | `x := 1 + 2`, `[1+1, ...]` | `e5b5a5c` | `4365cc5` |
+| `i08_negative_head_value` | #8 | `x := -1`, `[-1, -2]` | `e5b5a5c` | `4365cc5` |
+| `i09_object_set_literals` | #9 | object·set literal | 미해결 | 작업 트리 (fail case만) |
+| `i10_dotted_calls` | #10 | `time.now_ns()`, `data.lib.f(1)`, `array.concat(...)` | `99d740b` | `9f04332` |
+| `i11_expected_keywords` | #11 | `x := }`의 "expected one of" | `61b7a88` | `10c7ad4` |
+| `i12_cwd_independent` | #12 | repo 밖 디렉터리에서 실행 | `1acfc46` | `5eb93e2` |
+| `i13_tokens_match_parser` | #13 | `contains == 1`의 `--tokens` | `10c7ad4` | `4b0a901` |
+| `i14_usage_name` | #14 | `check.py`: 인자 없이 실행한 usage의 프로그램 이름 | `8c330c6` | `1acfc46` |
+| `i15_readme_requirements` | #15 | `check.py`: README, requirements.txt, .gitignore | `c1d8d56` | `5c2611a` |
+| `i16_else_prefix` | #16 | `elsewhere == 1`의 `Expr` 접두사 | `9f04332` | `d4182d1` |
+| `phase_io_in_cli` | (설계 결정) | `check.py`: phase 연결은 `cli.py`만, `parser.py`는 `parse_tree`만, 뒤 phase를 import하는 phase 없음 | `448257b` | `2a845c7` |
+| `s1_symbol_table` | (의미 분석) | `--emit symbols`: 정상 정책과 S1 오류 3종 | `70b86a4` | `027ad0f` |
+| `s3_name_resolution` | (의미 분석) | `--emit names`: 정상 정책과 S3·S5 오류 7종 | `6c59149` | `70b86a4` |
+| `s7_type_check` | (의미 분석) | `--emit types`: 정상 정책과 S7 type 오류 7개 | `d161464` | `6c59149` |
+| `semantic_phases_in_cli` | (설계 결정) | `check.py`: 의미 분석 phase도 뒤 phase를 import하지 않고, `cli.py`만 연결 | `d161464` | `6c59149` |
+| `phase_directories` | (설계 결정) | `check.py`: phase별 디렉터리(`lexical/`, `syntax/`, `semantic/`), 루트에는 공통 파일만 | `a04dc87` | `a0f5e63` |
+| `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
+| `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
+
+의미 분석 case의 fail case는 해당 `--emit` 값이 아직 없어서 나는 argparse 오류입니다. `semantic_phases_in_cli`의 fail case는 `typecheck.py`가 없는 상태입니다.
+
+check.py는 module을 루트(옛 트리)와 phase 디렉터리(`a04dc87` 이후) 양쪽에서 찾습니다. 그래서 파일을 옮긴 뒤에도 옮기기 전 커밋의 fail/resolve case가 그대로 재현됩니다.
+
+`#9`는 팀 결정 전이라 현재 동작(두 입력 모두 `rego_parse_error`)만 fail case로 기록했습니다. 결정 후 `fixed_in`과 `expected.txt`를 추가합니다.
+
+`all_open_issues`의 직전 커밋 `5c2611a`에서는 `.gitignore` 검사만 실패합니다. 다른 이슈들이 실패하는 모습은 `--at dd8ae54`로 볼 수 있습니다.
+
+확인 환경: Python 3.14.4, lark 1.3.1. traceback은 마지막 줄만 비교해서 Python·lark 버전에 따른 줄 번호 차이를 무시합니다.

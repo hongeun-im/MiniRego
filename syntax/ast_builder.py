@@ -1,72 +1,16 @@
-"""Parser for MiniRego: Lark (LALR) grammar + parse-tree -> AST builder.
+"""AST phase: Lark parse tree -> rego_ast.Module (semantic actions).
 
-Pipeline:  source text --Lark--> parse tree --ASTBuilder--> rego_ast.Module
-
-Conventions (same as the S-language skeleton):
-* `rule: a b c`  production, `|` separates alternatives.
-* `?rule`        inlined when it produces exactly one child (precedence chains).
-* `alt -> name`  the ASTBuilder method `name` is called for that alternative.
-* `_TERMINAL`    terminals starting with `_` are filtered out of the tree, so
-                 the builder only receives the children that matter.
-                 IDENT, NUMBER and STRING are the only terminals that are kept.
+Each method is named after a grammar rule or an `-> alias` in grammar2.lark.
 """
 
 import json
-import sys
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Optional
 
-from lark import Lark, Transformer, v_args
-from lark.exceptions import (UnexpectedCharacters, UnexpectedEOF,
-                             UnexpectedInput, UnexpectedToken)
+from lark import Transformer, Tree, v_args
 
 import rego_ast as ast
 
-# ---------------------------------------------------------------------------
-# 1. Grammar
-# ---------------------------------------------------------------------------
-
-with open("grammar2.lark") as f:
-    GRAMMAR = f.read()
-
-PARSER = Lark(GRAMMAR, parser="lalr", propagate_positions=True,
-              maybe_placeholders=False)
-
-
-# ---------------------------------------------------------------------------
-# 2. Errors (same code/format as OPA: rego_parse_error (line L, col C): msg)
-# ---------------------------------------------------------------------------
-
-class RegoParseError(Exception):
-    code = "rego_parse_error"
-
-    def __init__(self, msg, line, col):
-        super().__init__(f"{self.code} (line {line}, col {col}): {msg}")
-        self.msg, self.line, self.col = msg, line, col
-
-
-def _tok_name(t):
-    return "EOF" if t == "$END" else t.lstrip("_")
-
-
-def _convert(e: UnexpectedInput) -> RegoParseError:
-    if isinstance(e, UnexpectedCharacters):
-        if e.char == '"':
-            return RegoParseError("non-terminated string", e.line, e.column)
-        return RegoParseError(f"illegal character {e.char!r}", e.line, e.column)
-    if isinstance(e, UnexpectedToken):
-        t = e.token
-        what = "EOF" if t.type == "$END" else f"{_tok_name(t.type)} {str(t)!r}"
-        exp = sorted({_tok_name(x) for x in e.expected})
-        hint = f" (expected one of: {', '.join(exp[:6])}{', ...' if len(exp) > 6 else ''})" if exp else ""
-        return RegoParseError(f"unexpected {what}{hint}",
-                              t.line or 0, t.column or 0)
-    return RegoParseError("unexpected end of input", 0, 0)
-
-
-# ---------------------------------------------------------------------------
-# 3. Semantic actions: parse tree -> AST (see rego_ast.py)
-# ---------------------------------------------------------------------------
 
 # Small helper objects used only while building the AST.
 class _Default: pass
@@ -75,13 +19,16 @@ class _Default: pass
 class _HeadArgs: args: list
 
 @dataclass
-class _HeadKey: kind: str; term: object
+class _HeadKey: key_kind: str; key: object
 
 @dataclass
 class _HeadValue: term: object
 
 @dataclass
 class _SomeIn: domain: object
+
+@dataclass
+class _CallArgs: args: list
 
 @dataclass
 class _Head:
@@ -158,7 +105,7 @@ class ASTBuilder(Transformer):
             if isinstance(c, _HeadArgs):
                 head.args = c.args
             elif isinstance(c, _HeadKey):
-                head.key_kind, head.key = c.kind, c.term
+                head.key_kind, head.key = c.key_kind, c.key
             elif isinstance(c, _HeadValue):
                 head.value = c.term
         return head
@@ -234,9 +181,18 @@ class ASTBuilder(Transformer):
 
     # ---- terms
     def ref(self, meta, children):
-        if len(children) == 1:                 # bare variable / call
-            return children[0]
-        return _at(ast.Ref(list(children)), meta)
+        # `a.b.f(x).c` -> Ref([Call("a.b.f", [x]), String("c")]): the terms
+        # before each call suffix become the call's name.
+        terms = []
+        for c in children:
+            if isinstance(c, _CallArgs):
+                name = terms[0] if len(terms) == 1 else ast.Ref(terms)
+                terms = [_at(ast.Call(str(name), c.args), meta)]
+            else:
+                terms.append(c)
+        if len(terms) == 1:                    # bare variable / call
+            return terms[0]
+        return _at(ast.Ref(terms), meta)
 
     def arg_dot(self, meta, children):
         return _at(ast.String(children[0].name), meta)
@@ -244,9 +200,8 @@ class ASTBuilder(Transformer):
     def arg_index(self, meta, children):
         return children[0]
 
-    def call(self, meta, children):
-        name, *args = children
-        return _at(ast.Call(name.name, args), meta)
+    def arg_call(self, meta, children):
+        return _CallArgs(list(children))
 
     def array(self, meta, children):
         return _at(ast.Array(list(children)), meta)
@@ -280,42 +235,8 @@ class ASTBuilder(Transformer):
         return _at(ast.Null(), meta)
 
 
-# ---------------------------------------------------------------------------
-# 4. Public API + dumps
-# ---------------------------------------------------------------------------
-
-def parse(source: str) -> ast.Module:
-    try:
-        tree = PARSER.parse(source)
-    except UnexpectedInput as e:
-        raise _convert(e) from None
+def build_ast(tree: Tree) -> ast.Module:
     return ASTBuilder().transform(tree)
-
-
-_SHOW_VALUE = {"IDENT", "NUMBER", "STRING", "ASSIGN", "UNIFY", "EQ", "NEQ",
-               "LT", "LTE", "GT", "GTE", "PLUS", "MINUS", "STAR", "SLASH",
-               "PERCENT", "PIPE", "AMP"}
-
-
-def dump_tokens(source: str) -> str:
-    """Token list, one source line per output line (newlines are skipped)."""
-    lines, cur, cur_line = [], [], None
-    try:
-        for tok in PARSER.lex(source):
-            if tok.type in ("_NL", "COMMENT"):
-                continue
-            name = tok.type.lstrip("_")
-            text = f"{name}({tok.value})" if name in _SHOW_VALUE else name
-            if cur_line is not None and tok.line != cur_line:
-                lines.append(" ".join(cur)); cur = []
-            cur_line = tok.line
-            cur.append(f"{text}({tok.line}:{tok.column})")
-    except UnexpectedInput as e:
-        raise _convert(e) from None
-    if cur:
-        lines.append(" ".join(cur))
-    lines.append("EOF")
-    return "\n".join(lines)
 
 
 def dump_ast(m: ast.Module) -> str:
@@ -325,17 +246,18 @@ def dump_ast(m: ast.Module) -> str:
         last = idx == len(items) - 1
         out.append(("└─ " if last else "├─ ") + _head_str(kind, it))
         pad = "   " if last else "│  "
-        children = []
+        children = []                          # (label, text) per child line
         if kind == "rule":
             if it.body is not None:
-                children += [str(e) for e in it.body]
+                children += [("Expr", str(e)) for e in it.body]
             for el in it.elses:
-                children.append("else" + (f" := {el.value}" if el.value is not None else "")
-                                + " { " + "; ".join(str(e) for e in el.body) + " }")
-        for j, c in enumerate(children):
-            out.append(pad + ("└─ " if j == len(children) - 1 else "├─ ") + "Expr " + c
-                       if not c.startswith("else") else
-                       pad + ("└─ " if j == len(children) - 1 else "├─ ") + c)
+                value = f" := {el.value}" if el.value is not None else ""
+                body = "; ".join(str(e) for e in el.body)
+                children.append(("else", f"{value} {{ {body} }}"))
+        for j, (label, text) in enumerate(children):
+            branch = "└─ " if j == len(children) - 1 else "├─ "
+            line = f"Expr {text}" if label == "Expr" else f"else{text}"
+            out.append(pad + branch + line)
     return "\n".join(out)
 
 
@@ -354,16 +276,3 @@ def _head_str(kind, n):
     if n.value is not None:
         head += f" := {n.value}"
     return f"Rule({', '.join(parts)}: {head})"
-
-
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("usage: python minirego_parser.py policy.rego [--tokens]")
-    src = open(sys.argv[1], encoding="utf-8").read()
-    try:
-        if "--tokens" in sys.argv:
-            print(dump_tokens(src))
-        else:
-            print(dump_ast(parse(src)))
-    except RegoParseError as e:
-        sys.exit(str(e))

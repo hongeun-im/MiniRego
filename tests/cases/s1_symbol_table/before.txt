@@ -1,0 +1,13 @@
+$ cli {case}/ok.rego --emit symbols
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] policy
+cli.py: error: unrecognized arguments: --emit symbols
+
+$ cli {case}/error.rego --emit symbols
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] policy
+cli.py: error: unrecognized arguments: --emit symbols

@@ -1,0 +1,49 @@
+$ cli {case}/ok.rego --emit names
+rc=0
+--- stdout
+Rule allow (line 5)
+Rule allow (line 7)
+    8:10 role -> local(some)
+    8:18 input -> root
+     9:5 data -> root
+    9:17 role -> local(some)
+Rule allow (line 12)
+    13:5 x -> local(:=)
+   13:10 input -> root
+   13:22 i -> local(implicit)
+    14:6 a -> local(implicit)
+    14:9 _ -> local(implicit)
+   14:14 x -> local(:=)
+    15:5 count() -> builtin
+   15:11 input -> root
+   15:26 i -> local(implicit)
+    16:5 a -> local(implicit)
+    17:5 l.check() -> external
+   17:13 x -> local(:=)
+    18:5 double() -> rule function
+   18:12 i -> local(implicit)
+Rule names (line 21)
+   21:16 n -> local(:=)
+    22:5 n -> local(:=)
+   22:10 lower() -> builtin
+   22:16 input -> root
+   22:28 _ -> local(implicit)
+    23:5 startswith() -> builtin
+   23:16 n -> local(:=)
+Rule double (line 26)
+    26:8 x -> local(arg)
+   26:14 x -> local(arg)
+--- stderr
+
+$ cli {case}/error.rego --emit names
+rc=1
+--- stdout
+--- stderr
+7 errors occurred:
+rego_compile_error (line 5, col 5): var x assigned above
+rego_compile_error (line 6, col 5): var y is undeclared
+rego_compile_error (line 7, col 5): undefined ref: foo.bar
+rego_type_error (line 8, col 5): undefined function nosuch
+rego_type_error (line 9, col 5): count: arity mismatch (have 2 arguments, want 1)
+rego_type_error (line 10, col 5): f: arity mismatch (have 2 arguments, want 1)
+rego_compile_error (line 11, col 5): variables must not shadow input (use a different variable name)

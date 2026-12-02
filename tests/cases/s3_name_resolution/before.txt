@@ -1,0 +1,13 @@
+$ cli {case}/ok.rego --emit names
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] [--emit {tokens,ast,symbols}] policy
+cli.py: error: argument --emit: invalid choice: 'names' (choose from tokens, ast, symbols)
+
+$ cli {case}/error.rego --emit names
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] [--emit {tokens,ast,symbols}] policy
+cli.py: error: argument --emit: invalid choice: 'names' (choose from tokens, ast, symbols)

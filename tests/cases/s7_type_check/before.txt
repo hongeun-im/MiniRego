@@ -1,0 +1,13 @@
+$ cli {case}/ok.rego --emit types
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] [--emit {tokens,ast,symbols,names}] policy
+cli.py: error: argument --emit: invalid choice: 'types' (choose from tokens, ast, symbols, names)
+
+$ cli {case}/error.rego --emit types
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] [--emit {tokens,ast,symbols,names}] policy
+cli.py: error: argument --emit: invalid choice: 'types' (choose from tokens, ast, symbols, names)

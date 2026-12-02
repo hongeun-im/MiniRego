@@ -1,0 +1,10 @@
+$ cli {case}/input.rego
+rc=0
+--- stdout
+Module(package=data.a)
+├─ Rule(complete: allow)
+│  └─ Expr time.now_ns() > 0
+├─ Rule(complete: p)
+│  └─ Expr data.lib.f(1) == 2
+└─ Rule(complete: r := array.concat([1], [2]))
+--- stderr

@@ -1,0 +1,12 @@
+$ cli_outside {repo}/policy.rego
+rc=0
+--- stdout
+Module(package=data.authz)
+├─ Rule(default, complete: allow := false)
+├─ Rule(complete: allow)
+│  ├─ Expr input.method == "GET"
+│  └─ Expr input.path[0] == "public"
+└─ Rule(complete: allow)
+   ├─ Expr some role in input.user.roles
+   └─ Expr data.admins[role]
+--- stderr

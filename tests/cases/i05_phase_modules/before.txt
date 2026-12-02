@@ -1,0 +1,5 @@
+$ check check.py
+rc=1
+--- stdout
+--- stderr
+ModuleNotFoundError: No module named 'ast_builder'

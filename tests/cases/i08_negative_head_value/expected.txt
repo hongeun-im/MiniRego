@@ -1,0 +1,7 @@
+$ cli {case}/input.rego
+rc=0
+--- stdout
+Module(package=data.a)
+├─ Rule(complete: x := -1)
+└─ Rule(complete: y := [-1, -2])
+--- stderr

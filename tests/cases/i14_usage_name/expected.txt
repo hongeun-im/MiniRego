@@ -1,0 +1,6 @@
+$ check check.py
+rc=0
+--- stdout
+rc: 2
+program in usage: cli.py
+--- stderr
