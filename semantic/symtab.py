@@ -6,6 +6,7 @@ name (`allow if {...}` twice), so add_entry merges them and reports the
 combinations Rego forbids:
     multiple default rules       two `default` definitions of one rule
     rules must not shadow input  a rule named `input` or `data`
+    import must not shadow import   two imports bind the same name
     conflicting rules            one name defined with two kinds, or a
                                  function defined with two arities
 """
@@ -88,6 +89,11 @@ class SymbolTable:
         last = imp.path.terms[-1]
         name = imp.alias or (last.value if isinstance(last, ast.String)
                              else str(last))
+        prev = self.entries.get(name)
+        if prev is not None:            # only imports are added so far
+            self._error("rego_compile_error",
+                        f"import must not shadow import {prev.path}", imp.loc)
+            return
         self.entries[name] = ImportEntry(name, imp.path)
 
     def _error(self, code, msg, loc):
