@@ -1,0 +1,23 @@
+$ cli {case}/keyword.rego --tokens
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 3, col 6): unexpected RBRACE '}' (expected one of: IDENT, LBRACK, LPAREN, MINUS, NUMBER, STRING)
+
+$ cli {case}/keyword.rego
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 3, col 6): unexpected RBRACE '}' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
+
+$ cli {case}/eof.rego --tokens
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 1, col 1): unexpected EOF (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NL, NOT, NULL, NUMBER, RBRACE, ...)
+
+$ cli {case}/eof.rego
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 4, col 9): unexpected EOF (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NL, NOT, NULL, NUMBER, RBRACE, ...)

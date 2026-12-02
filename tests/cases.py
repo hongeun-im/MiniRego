@@ -70,6 +70,14 @@ CASES = [
     {"name": "phase_directories", "issues": [], "fixed_in": "a04dc87",
      "runs": [("check", "check.py")]},
 
+    # Error handling (2026-12-02): a syntax error reported by --tokens is the
+    # one the parser reports (expected keywords, EOF position)
+    {"name": "tokens_syntax_error", "issues": [], "fixed_in": "2b76d74",
+     "runs": [("cli", ["{case}/keyword.rego", "--tokens"]),
+              ("cli", ["{case}/keyword.rego"]),
+              ("cli", ["{case}/eof.rego", "--tokens"]),
+              ("cli", ["{case}/eof.rego"])]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

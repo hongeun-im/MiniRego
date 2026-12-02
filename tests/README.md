@@ -48,6 +48,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `s7_type_check` | (의미 분석) | `--emit types`: 정상 정책과 S7 type 오류 7개 | `d161464` | `6c59149` |
 | `semantic_phases_in_cli` | (설계 결정) | `check.py`: 의미 분석 phase도 뒤 phase를 import하지 않고, `cli.py`만 연결 | `d161464` | `6c59149` |
 | `phase_directories` | (설계 결정) | `check.py`: phase별 디렉터리(`lexical/`, `syntax/`, `semantic/`), 루트에는 공통 파일만 | `a04dc87` | `a0f5e63` |
+| `tokens_syntax_error` | (오류 처리) | `x := }`와 닫히지 않은 `{`의 `--tokens`·기본 출력이 같은지 (expected 목록의 FALSE·NULL·TRUE, EOF 위치) | `2b76d74` | `86dd33a` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 
