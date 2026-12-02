@@ -42,27 +42,19 @@ def tokens(source: str):
         raise
 
 
-_SHOW_VALUE = {"IDENT", "NUMBER", "STRING", "ASSIGN", "UNIFY", "EQ", "NEQ",
-               "LT", "LTE", "GT", "GTE", "PLUS", "MINUS", "STAR", "SLASH",
-               "PERCENT", "PIPE", "AMP"}
-
-
 def dump_tokens(source: str) -> str:
-    """Token list, one source line per output line (newlines are skipped)."""
-    lines, cur, cur_line = [], [], None
+    """One token per line: `line:col  KIND  'text'`, then EOF at the end of
+    the input. Newlines and comments are skipped."""
+    rows, end = [], (1, 1)
     try:
         for tok in tokens(source):
-            if tok.type in ("_NL", "COMMENT"):
-                continue
-            name = tok.type.lstrip("_")
-            text = f"{name}({tok.value})" if name in _SHOW_VALUE else name
-            if cur_line is not None and tok.line != cur_line:
-                lines.append(" ".join(cur)); cur = []
-            cur_line = tok.line
-            cur.append(f"{text}({tok.line}:{tok.column})")
+            end = (tok.end_line, tok.end_column)
+            if tok.type not in ("_NL", "COMMENT"):
+                rows.append((f"{tok.line}:{tok.column}", tok.type.lstrip("_"),
+                             repr(str(tok))))
     except UnexpectedInput as e:
         raise from_lark(e) from None
-    if cur:
-        lines.append(" ".join(cur))
-    lines.append("EOF")
-    return "\n".join(lines)
+    rows.append((f"{end[0]}:{end[1]}", "EOF", "''"))
+    pos_w = max(len(r[0]) for r in rows)
+    kind_w = max(len(r[1]) for r in rows)
+    return "\n".join(f"{p:<{pos_w}}  {k:<{kind_w}}  {t}" for p, k, t in rows)
