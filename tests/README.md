@@ -36,7 +36,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i08_negative_head_value` | #8 | `x := -1`, `[-1, -2]` | `e5b5a5c` | `4365cc5` |
 | `i09_object_set_literals` | #9 | object literal은 parse·type check, set literal은 `rego_parse_error` (결정 (a)) | `910c365` | `86dd33a` |
 | `i10_dotted_calls` | #10 | `time.now_ns()`, `data.lib.f(1)`, `array.concat(...)` | `99d740b` | `9f04332` |
-| `i11_expected_keywords` | #11 | `x := }`의 "expected one of" (`910c365`부터 `expected@910c365.txt`) | `61b7a88` | `10c7ad4` |
+| `i11_expected_keywords` | #11 | `x := }`의 "expected one of" (`910c365`부터 `expected.910c365.txt`) | `61b7a88` | `10c7ad4` |
 | `i12_cwd_independent` | #12 | repo 밖 디렉터리에서 실행 | `1acfc46` | `5eb93e2` |
 | `i13_tokens_match_parser` | #13 | `contains == 1`의 `--tokens` | `10c7ad4` | `4b0a901` |
 | `i14_usage_name` | #14 | `check.py`: 인자 없이 실행한 usage의 프로그램 이름 | `8c330c6` | `1acfc46` |
@@ -59,7 +59,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i31_comment_check` | #31 | `check.py`: `dump_tokens`에 `COMMENT` 검사가 없고, 주석이 있어도 token 출력이 같음 | `e808eb3` | `5486c1e` |
 | `crash_deep_nesting` | (crash) | `check.py`: 2000단계 중첩 입력이 traceback 대신 `rego_parse_error` | `9778ddd` | `cf0fc38` |
 | `crash_rule_chain` | (crash) | `check.py`: rule 1000개 연쇄(`p1 := p2`, ...)가 traceback 없이 type check | `6e51d69` | `9778ddd` |
-| `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 (`910c365`부터 `expected@910c365.txt`) | `c1d8d56` | `5c2611a` |
+| `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 (`910c365`부터 `expected.910c365.txt`) | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 
 의미 분석 case의 fail case는 해당 `--emit` 값이 아직 없어서 나는 argparse 오류입니다. `semantic_phases_in_cli`의 fail case는 `typecheck.py`가 없는 상태입니다.
@@ -70,7 +70,7 @@ check.py는 module을 루트(옛 트리)와 phase 디렉터리(`a04dc87` 이후)
 
 `all_open_issues`의 직전 커밋 `5c2611a`에서는 `.gitignore` 검사만 실패합니다. 다른 이슈들이 실패하는 모습은 `--at dd8ae54`로 볼 수 있습니다.
 
-의도한 출력 변경: 뒤 커밋이 case의 출력을 일부러 바꾸면 `cases.py`의 `changed_in`에 그 커밋을 적고, 그 커밋부터는 `expected@<sha>.txt`를 resolve case로 씁니다. `--history`는 `changed_in` 커밋에서도 통과하는지 확인합니다. #9(`910c365`)가 term 자리의 "expected one of"에 `LBRACE`를 더해서 `i11_expected_keywords`, `all_open_issues`가 여기에 해당합니다.
+의도한 출력 변경: 뒤 커밋이 case의 출력을 일부러 바꾸면 `cases.py`의 `changes`에 그 커밋을 적고, 그 커밋부터는 `expected.<sha>.txt`를 resolve case로 씁니다. `--history`는 그 커밋에서 새 출력이, 직전 커밋에서 이전 출력이 나오는지도 확인합니다. #9(`910c365`)가 term 자리의 "expected one of"에 `LBRACE`를 더해서 `i11_expected_keywords`, `all_open_issues`가 여기에 해당합니다.
 
 `s3_name_resolution`의 `error.rego` 9번째 줄은 #26에 따라 `count(1, 2)`에서 `count(1, 2, 3)`으로 바꿨습니다. OPA는 인자가 하나 더 많은 호출을 output argument 형태로 받기 때문입니다. 입력만 바뀌었으므로 `fixed_in`은 그대로입니다.
 
