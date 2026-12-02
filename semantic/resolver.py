@@ -187,9 +187,13 @@ class _Resolver:
             self.error("SEM010", c.loc, name=c.name)
         elif e.category != "external" and e.arity != len(c.args):
             n = len(c.args)
-            self.error("SEM011" if e.category == "builtin" else "SEM012",
-                       c.loc, name=c.name, want=e.arity,
-                       have=f"{n} argument{'s' if n != 1 else ''}")
+            have = f"{n} argument{'s' if n != 1 else ''}"
+            if e.category == "builtin":
+                self.error("SEM011", c.loc, name=c.name, have=have,
+                           want=e.arity)
+            else:
+                self.error("SEM012", c.loc, path=self.st.path(c.name),
+                           have=have, want=e.arity)
 
 
 def _children(node):

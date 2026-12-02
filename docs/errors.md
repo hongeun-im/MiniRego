@@ -43,7 +43,7 @@ programs stay in sync.
 
 | Code | Message | Cause | Example |
 | --- | --- | --- | --- |
-| SEM001 | `multiple default rules <path> found` | a second `default` for the same rule | `default allow := false` and `default allow := true` |
+| SEM001 | `multiple default rules <path> found` | every `default` after the first for the same rule (one error each) | `default allow := false` and `default allow := true` |
 | SEM002 | `conflicting rules <path> found (<kind> and <kind>)` | one name defined as two kinds of rule (complete, partial_set, partial_object, function) | `users contains "alice"` and `users := ["bob"]` |
 | SEM003 | `conflicting rules <path> found (arity <n> and <m>)` | one function defined with two numbers of arguments | `f(x) := x` and `f(x, y) := x + y` |
 
@@ -59,7 +59,7 @@ programs stay in sync.
 | SEM009 | `function <path> used without arguments` | a function rule used as a value | `f == 1` |
 | SEM010 | `undefined function f` | a call to a name that is neither a built-in nor a function rule | `is_admin(input.user)` |
 | SEM011 | `count: arity mismatch (have 3 arguments, want 1)` | a built-in called with the wrong number of arguments | `count(1, 2, 3)` |
-| SEM012 | `f: arity mismatch (have 2 arguments, want 1)` | a function rule called with the wrong number of arguments | `f(1, 2)` for `f(x) := x` |
+| SEM012 | `function <path> has arity 1, got 2 arguments` | a function rule called with the wrong number of arguments | `f(1, 2)` for `f(x) := x` |
 
 ### Type checking
 

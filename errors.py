@@ -34,7 +34,7 @@ MESSAGES = {
     "SEM009": "function {path} used without arguments",
     "SEM010": "undefined function {name}",
     "SEM011": "{name}: arity mismatch (have {have}, want {want})",
-    "SEM012": "{name}: arity mismatch (have {have}, want {want})",
+    "SEM012": "function {path} has arity {want}, got {have}",
     # type checking
     "SEM013": "{name}: invalid argument(s): have ({have}), want {want}",
 }

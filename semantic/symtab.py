@@ -4,7 +4,7 @@ One entry per rule name (kind, arity, number of definitions, default) and
 one per import. Rules in Rego may have several definitions with the same
 name (`allow if {...}` twice), so add_entry merges them and reports the
 combinations Rego forbids:
-    multiple default rules       two `default` definitions of one rule
+    multiple default rules       every `default` after the first of one rule
     conflicting rules            one name defined with two kinds, or a
                                  function defined with two arities
 """
@@ -66,7 +66,7 @@ class SymbolTable:
         e.defs.append(rule)
         if rule.default:
             e.defaults += 1
-            if e.defaults == 2:
+            if e.defaults >= 2:         # each extra default is its own error
                 self._error("SEM001", rule.loc, path=self.path(rule.name))
 
     def add_import(self, imp: ast.Import):
