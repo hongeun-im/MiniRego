@@ -7,6 +7,8 @@ combinations Rego forbids:
     multiple default rules       two `default` definitions of one rule
     rules must not shadow input  a rule named `input` or `data`
     import must not shadow import   two imports bind the same name
+    rule x conflicts with import    a rule has the name an import binds
+                                    (#22, team decision B)
     conflicting rules            one name defined with two kinds, or a
                                  function defined with two arities
 """
@@ -62,8 +64,13 @@ class SymbolTable:
                         f"rules must not shadow {rule.name} "
                         f"(use a different rule name)", rule.loc)
         e = self.entries.get(rule.name)
+        if e is not None and e.category == "import":
+            self._error("rego_compile_error",
+                        f"rule {rule.name} conflicts with import {e.path}",
+                        rule.loc)
+            return                      # the name stays the import
         arity = len(rule.args) if rule.args is not None else None
-        if e is None or e.category != "rule":
+        if e is None:
             e = RuleEntry(rule.name, rule.kind, arity)
             self.entries[rule.name] = e
         elif e.kind != rule.kind:
