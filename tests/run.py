@@ -10,6 +10,11 @@
                                         from the trees used (review the diff!)
     -k NAME                             only cases whose name contains NAME
 
+A case whose output was changed on purpose after fixed_in (e.g. a new error
+format) lists those commits in "changes"; expected.<sha>.txt is its output
+from <sha> on. --history then also checks each change: the new output at
+<sha>, the previous one at <sha>^.
+
 Exit code 0 when every checked case is as expected. Needs git for --history
 and --at (old trees are taken with `git archive`, the working tree is not
 touched).
@@ -71,6 +76,17 @@ def run_case(case, tree):
     return "\n".join(out)
 
 
+def expected_files(case):
+    """[(sha, file)]: the expected output from each commit on, oldest first."""
+    return [(case["fixed_in"], "expected.txt")] + [
+        (sha, f"expected.{sha}.txt") for sha in case.get("changes", [])]
+
+
+def is_ancestor(a, b):
+    return subprocess.run(["git", "-C", str(ROOT), "merge-base",
+                           "--is-ancestor", a, b]).returncode == 0
+
+
 def check(case, tree, which, record):
     """Compare with expected.txt / before.txt. Returns True when equal."""
     path = HERE / "cases" / case["name"] / which
@@ -100,9 +116,11 @@ def main(argv=None):
         with tempfile.TemporaryDirectory() as d:
             tree = export_tree(a.at, d)
             for c in cases:
-                ok = run_case(c, tree) == (HERE / "cases" / c["name"]
-                                           / "expected.txt").read_text(encoding="utf-8") \
-                    if c["fixed_in"] else False
+                files = [f for sha, f in expected_files(c)
+                         if is_ancestor(sha, a.at)] if c["fixed_in"] else []
+                ok = bool(files) and run_case(c, tree) == (
+                    HERE / "cases" / c["name"] / files[-1]).read_text(
+                        encoding="utf-8")
                 print(f"{'pass' if ok else 'FAIL'}  {c['name']}")
         return 0
 
@@ -115,13 +133,17 @@ def main(argv=None):
             bad += not ok
             continue
         if not a.history:
-            ok = check(c, ROOT, "expected.txt", a.record)
+            ok = check(c, ROOT, expected_files(c)[-1][1], a.record)
             print(f"{'ok  ' if ok else 'BAD '} {c['name']} ({issues}): "
                   f"resolve case on the working tree")
             bad += not ok
             continue
-        for sha, which, label in ((c["fixed_in"], "expected.txt", "passes"),
-                                  (c["fixed_in"] + "^", "before.txt", "fails")):
+        steps = [(c["fixed_in"], "expected.txt", "passes"),
+                 (c["fixed_in"] + "^", "before.txt", "fails")]
+        files = expected_files(c)
+        for (_, old), (sha, new) in zip(files, files[1:]):
+            steps += [(sha, new, "new output"), (sha + "^", old, "old output")]
+        for sha, which, label in steps:
             with tempfile.TemporaryDirectory() as d:
                 ok = check(c, export_tree(sha, d), which, a.record)
             print(f"{'ok  ' if ok else 'BAD '} {c['name']} ({issues}): "

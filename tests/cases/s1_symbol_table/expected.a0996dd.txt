@@ -1,0 +1,19 @@
+$ cli {case}/ok.rego --emit symbols
+rc=0
+--- stdout
+SymbolTable(data.authz)
+├─ r: import data.lib.roles
+├─ user: import input.user
+├─ allow: rule complete, defs=3, default=1
+├─ deny: rule partial_set, defs=1
+├─ port: rule partial_object, defs=1
+└─ double: rule function, arity=1, defs=2
+--- stderr
+
+$ cli {case}/error.rego --emit symbols
+rc=2
+--- stdout
+--- stderr
+{case}/error.rego:5:1: error[SEM001]: multiple default rules data.authz.allow found
+{case}/error.rego:9:1: error[SEM002]: conflicting rules data.authz.p found (partial_set and complete)
+{case}/error.rego:13:1: error[SEM003]: conflicting rules data.authz.f found (arity 1 and 2)
