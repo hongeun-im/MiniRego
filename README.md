@@ -73,16 +73,22 @@ parser는 Lark의 contextual lexer를 씁니다. 그래서 `contains`, `in` 같�
 | body | `if { ... }`, 중괄호 없는 `if expr`, 줄바꿈 또는 `;`로 구분 | `allow if input.ok` |
 | body 식 | `some x [in xs]`, `not`, `:=`, `=` | `some role in input.user.roles` |
 | 연산자 | `\|`, `&`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `/`, `%`, 단항 `-` | `x := (1 + 2) * 3` |
-| term | ref(`a.b[c]`), 함수 호출(점 이름 포함), number, string, `true`/`false`/`null`, array | `time.now_ns()`, `[1, -2]` |
+| term | ref(`a.b[c]`), 함수 호출(점 이름 포함), number, string, `true`/`false`/`null`, array, object | `time.now_ns()`, `[1, -2]`, `{"role": "admin", "level": 3}` |
 
-지원하지 않는 것: object·set literal(#9에서 결정 중), comprehension, `every`, `with`, raw string(`` `...` ``).
+지원하지 않는 것:
+
+- set literal `{1, 2}` (#9 결정 (a)). 중괄호 없는 body(`allow if expr`)와 함께 쓰면 `allow if {x}`가 body와 set 두 가지로 읽혀 LALR(1) conflict가 생기기 때문입니다. partial set rule(`p contains x if ...`)은 지원합니다.
+- output argument 형태의 호출 `count(xs, n)` (결과를 마지막 인자에 bind). 인자 수가 arity와 다르면 `arity mismatch`입니다.
+- 여러 줄에 걸친 array·object literal. `[`·`{` 안에서는 줄을 바꿀 수 없습니다.
+- comprehension, `every`, `with`, raw string(`` `...` ``).
+- 200단계보다 깊게 중첩된 식. Python 재귀 한도에 걸리기 전에 `nesting too deep`으로 거부합니다.
 
 ## Semantic Analysis
 
 | phase | 하는 일 | 오류 |
 | --- | --- | --- |
-| S1 symbol table | rule 이름마다 entry 하나 (`add_entry`·`lookup`). 같은 이름의 정의를 합치고, import도 entry로 넣음 | `multiple default rules`, `conflicting rules` (kind가 다르거나 function arity가 다름) |
-| S3, S5 name resolution | body의 모든 이름을 local(arg·`some`·`:=`·암묵적 binding), rule, import, `input`/`data`, built-in 중 하나로 분류 | `var x assigned above`, `var x declared above`, `variables must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
-| S7 type checking | `any, null, boolean, number, string, array, object, set` 위에서 아래→위로 type을 계산 (synthesized attribute). `input`·`data`는 `any` | `count: invalid argument(s)` 처럼 연산자·built-in의 인자 type 불일치 |
+| S1 symbol table | rule 이름마다 entry 하나 (`add_entry`·`lookup`). 같은 이름의 정의를 합치고, import도 entry로 넣음 | `multiple default rules`, `conflicting rules` (kind가 다르거나 function arity가 다름), `rules must not shadow input`, `import must not shadow import` |
+| S3, S5 name resolution | body의 모든 이름을 local(arg·`some`·`:=`·암묵적 binding), rule, import, `input`/`data`, built-in 중 하나로 분류. 점 없는 호출은 같은 package의 함수를 built-in보다 먼저 찾고, `data.<이 package>.f(...)`도 같은 함수로 해석 | `var x assigned above`, `var x declared above`, `arg x redeclared`, `var x referenced above`, `variables must not shadow input`, `args must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
+| S7 type checking | `any, null, boolean, number, string, array, object, set` 위에서 아래→위로 type을 계산 (synthesized attribute). `input`·`data`는 `any` | `count: invalid argument(s)` 처럼 연산자·built-in의 인자 type 불일치, `=` 양쪽 type이 다른 `match error` |
 
-name resolution은 body 안의 순서를 보지 않습니다. 변수가 쓰이기 *전에* bind되는지는 safety phase(다음 단계)가 맡습니다. 오류 문구는 OPA 형식을 따랐지만 아직 `opa check`로 대조하지 않았습니다.
+name resolution은 `var x referenced above`(앞 줄에서 쓴 이름을 뒤에서 `:=`·`some`으로 선언)만 body 안의 순서를 봅니다. 변수가 쓰이기 *전에* bind되는지는 safety phase(다음 단계)가 맡습니다. 오류 문구는 OPA 형식을 따랐지만 아직 `opa check`로 대조하지 않았습니다.
