@@ -50,6 +50,8 @@ CASES = [
      "runs": [("check", "check.py")]},
     {"name": "i16_else_prefix", "issues": [16], "fixed_in": "9f04332",
      "runs": [("cli", ["{case}/input.rego"])]},
+    {"name": "i25_argparse_quotes", "issues": [25], "fixed_in": "9203771",
+     "runs": [("check", "check.py")]},
 
     # Combined cases
     # Design decision (2026-11-29): phases are chained in cli.py only

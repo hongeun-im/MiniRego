@@ -14,8 +14,10 @@ attribute computed from its children (types in rego_builtins.TYPES).
     call / operator   the result in rego_builtins after checking each
                       argument against its parameter; any fits every
                       parameter
-Needs resolver.resolve to have run (it reads `.entry`). Error:
+Needs resolver.resolve to have run (it reads `.entry`). Errors:
     f: invalid argument(s)   with the argument types it got and wanted
+    match error              `a = b` whose sides have different types (only
+                             the top-level type: no element types)
 """
 
 import rego_ast as ast
@@ -92,6 +94,10 @@ class _Checker:
             self.bind(b.left, right)
         if b.op == "=" and right == "any":
             self.bind(b.right, left)
+        if b.op == "=" and "any" not in (left, right) and left != right:
+            self.errors.append(RegoCompileError(      # never true
+                "rego_type_error",
+                f"match error\n\tleft  : {left}\n\tright : {right}", b.loc))
         b.type = "boolean"
 
     def bind(self, target, t):
