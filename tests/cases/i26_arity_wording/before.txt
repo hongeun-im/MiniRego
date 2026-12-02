@@ -1,0 +1,6 @@
+$ cli {case}/input.rego --emit names
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:6:5: error[SEM012]: f: arity mismatch (have 2 arguments, want 1)
+{case}/input.rego:7:5: error[SEM011]: count: arity mismatch (have 3 arguments, want 1)

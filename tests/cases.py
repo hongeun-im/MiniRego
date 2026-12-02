@@ -62,7 +62,7 @@ CASES = [
      "runs": [("cli", ["{case}/ok.rego", "--emit", "symbols"]),
               ("cli", ["{case}/error.rego", "--emit", "symbols"])]},
     {"name": "s3_name_resolution", "issues": [], "fixed_in": "6c59149",
-     "changes": ["a0996dd"],
+     "changes": ["a0996dd", "272eb58"],
      "runs": [("cli", ["{case}/ok.rego", "--emit", "names"]),
               ("cli", ["{case}/error.rego", "--emit", "names"])]},
     {"name": "s7_type_check", "issues": [], "fixed_in": "d161464",
@@ -109,6 +109,13 @@ CASES = [
     # in the case folder that triggers it
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
      "runs": [("check", "check.py")]},
+
+    # Error wording decided 2026-12-02: every extra default is its own error
+    # (#28, not once per name as in OPA); OPA's arity text for user functions
+    {"name": "i28_rule_conflicts", "issues": [28], "fixed_in": "272eb58",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "symbols"])]},
+    {"name": "i26_arity_wording", "issues": [26], "fixed_in": "272eb58",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
 
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
