@@ -54,12 +54,16 @@ WILDCARD = "_"
 
 
 def _vars_in(node):
-    """Vars of a pattern: `x`, `[x, [y, _]]`."""
+    """Vars of a pattern: `x`, `[x, [y, _]]`, `{"k": x}` (values only;
+    object keys are not patterns)."""
     if isinstance(node, ast.Var):
         yield node
     elif isinstance(node, ast.Array):
         for item in node.items:
             yield from _vars_in(item)
+    elif isinstance(node, ast.Object):
+        for _, value in node.items:
+            yield from _vars_in(value)
 
 
 class _Resolver:
@@ -206,6 +210,8 @@ def _children(node):
         return [node.operand]
     if isinstance(node, ast.Array):
         return node.items
+    if isinstance(node, ast.Object):
+        return [t for item in node.items for t in item]
     if isinstance(node, ast.Ref):
         return node.terms
     if isinstance(node, ast.Call):

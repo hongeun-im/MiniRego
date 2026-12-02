@@ -206,6 +206,12 @@ class ASTBuilder(Transformer):
     def array(self, meta, children):
         return _at(ast.Array(list(children)), meta)
 
+    def object(self, meta, children):
+        return _at(ast.Object(list(children)), meta)
+
+    def obj_item(self, meta, children):
+        return (children[0], children[1])
+
     def var(self, meta, children):
         tok = children[0]
         node = ast.Var(str(tok))

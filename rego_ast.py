@@ -10,7 +10,7 @@ which is what `dump_ast` in parser.py prints.
 import json
 import re
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -64,6 +64,15 @@ class Array(Node):
 
     def __str__(self):
         return "[" + ", ".join(map(str, self.items)) + "]"
+
+
+@dataclass
+class Object(Node):
+    """`{k: v, ...}`; items are (key, value) pairs in source order."""
+    items: List[Tuple[Node, Node]]
+
+    def __str__(self):
+        return "{" + ", ".join(f"{k}: {v}" for k, v in self.items) + "}"
 
 
 @dataclass

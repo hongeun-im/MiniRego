@@ -2,7 +2,8 @@
 
 Bottom-up inference: every expression node gets `.type`, a synthesized
 attribute computed from its children (types in rego_builtins.TYPES).
-    literals          their own type; arrays are `array` (no element types)
+    literals          their own type; arrays are `array`, objects `object`
+                      (no element types)
     input / data      any (no schema)
     local var         the type of what it was bound to (`x := 1` -> number),
                       taken in body order; `some x` and implicit vars are any
@@ -117,6 +118,11 @@ class _Checker:
             for item in n.items:
                 self.infer(item)
             return "array"
+        if isinstance(n, ast.Object):
+            for key, value in n.items:
+                self.infer(key)
+                self.infer(value)
+            return "object"
         if isinstance(n, ast.Var):
             e = getattr(n, "entry", None)
             if e is None:

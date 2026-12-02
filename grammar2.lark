@@ -73,6 +73,7 @@ some_in: _IN expr
 ?term: ref
      | scalar
      | array
+     | object
 
 // A call is a ref suffix, so dotted names work: f(x), time.now_ns(), data.lib.f(x)
 ref: var ref_arg*
@@ -81,6 +82,12 @@ ref_arg: _DOT var -> arg_dot
        | _LPAREN [or_exp (_COMMA or_exp)*] _RPAREN -> arg_call
 
 array: _LBRACK [or_exp (_COMMA or_exp)*] _RBRACK
+
+// Object only (#9): the `:` after the first key tells it from a braced body.
+// Set literals `{1, 2}` are not supported: with the brace-less body
+// (`if literal`), `allow if {x}` would read both as a body and as a set.
+object: _LBRACE [obj_item (_COMMA obj_item)*] _RBRACE
+obj_item: or_exp _COLON or_exp
 
 ?scalar: NUMBER -> number
        | STRING -> string
@@ -129,6 +136,7 @@ _LPAREN: "("
 _RPAREN: ")"
 _DOT:    "."
 _COMMA:  ","
+_COLON:  ":"
 _SEMI:   ";"
 
 IDENT:   /[A-Za-z_][A-Za-z0-9_]*/
