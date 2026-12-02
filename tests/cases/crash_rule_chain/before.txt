@@ -1,0 +1,6 @@
+$ check check.py
+rc=1
+--- stdout
+rules: rc=1, 0 lines, first:  RecursionError: maximum recursion depth exceeded
+functions: rc=1, 0 lines, first:  RecursionError: maximum recursion depth exceeded
+--- stderr

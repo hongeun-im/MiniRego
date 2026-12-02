@@ -1,0 +1,8 @@
+$ check check.py
+rc=1
+--- stdout
+array: rc=1 RecursionError: maximum recursion depth exceeded
+minus: rc=1 RecursionError: maximum recursion depth exceeded
+plus: rc=1 RecursionError: maximum recursion depth exceeded
+object: rc=1 RecursionError: maximum recursion depth exceeded
+--- stderr

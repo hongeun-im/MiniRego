@@ -1,0 +1,7 @@
+$ cli {case}/input.rego --emit names
+rc=1
+--- stdout
+--- stderr
+2 errors occurred:
+rego_compile_error (line 3, col 1): rules must not shadow input (use a different rule name)
+rego_compile_error (line 5, col 3): args must not shadow data (use a different variable name)

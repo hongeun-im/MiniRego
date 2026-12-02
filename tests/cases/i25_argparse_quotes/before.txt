@@ -1,0 +1,7 @@
+$ check check.py
+rc=1
+--- stdout
+3.13 line keeps quotes after normalizing: True
+3.14 line keeps quotes after normalizing: False
+differ
+--- stderr

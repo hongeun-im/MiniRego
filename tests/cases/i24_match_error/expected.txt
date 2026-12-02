@@ -1,0 +1,11 @@
+$ cli {case}/input.rego --emit types
+rc=1
+--- stdout
+--- stderr
+2 errors occurred:
+rego_type_error (line 4, col 5): match error
+	left  : number
+	right : string
+rego_type_error (line 6, col 5): match error
+	left  : number
+	right : string

@@ -1,0 +1,8 @@
+$ check check.py
+rc=0
+--- stdout
+dump_tokens checks COMMENT: False
+PACKAGE(1:1) IDENT(a)(1:9)
+IDENT(x)(3:1) ASSIGN(:=)(3:3) NUMBER(1)(3:6)
+EOF
+--- stderr

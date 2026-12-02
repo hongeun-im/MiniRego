@@ -1,0 +1,13 @@
+$ cli {case}/referenced.rego --emit names
+rc=1
+--- stdout
+--- stderr
+rego_compile_error (line 5, col 5): var x referenced above
+
+$ cli {case}/redeclare.rego --emit names
+rc=1
+--- stdout
+--- stderr
+2 errors occurred:
+rego_compile_error (line 5, col 5): var x declared above
+rego_compile_error (line 9, col 5): arg y redeclared

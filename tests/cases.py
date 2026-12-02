@@ -53,6 +53,30 @@ CASES = [
     {"name": "i25_argparse_quotes", "issues": [25], "fixed_in": "9203771",
      "runs": [("check", "check.py")]},
 
+    # Bug fixes on the bugfix branch (2026-12-02)
+    {"name": "i20_builtin_shadow", "issues": [20], "fixed_in": "7238e6c",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i21_root_shadow", "issues": [21], "fixed_in": "61874e7",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i22_duplicate_import", "issues": [22], "fixed_in": "7945555",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "symbols"])]},
+    {"name": "i23_referenced_above", "issues": [23], "fixed_in": "e852ccf",
+     "runs": [("cli", ["{case}/referenced.rego", "--emit", "names"]),
+              ("cli", ["{case}/redeclare.rego", "--emit", "names"])]},
+    {"name": "i24_match_error", "issues": [24], "fixed_in": "2c95d32",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "types"])]},
+    {"name": "i27_own_abs_call", "issues": [27], "fixed_in": "cf0fc38",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i29_wildcard_arg", "issues": [29], "fixed_in": "5486c1e",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i31_comment_check", "issues": [31], "fixed_in": "e808eb3",
+     "runs": [("check", "check.py")]},
+    # Crashes (Python traceback instead of an error message)
+    {"name": "crash_deep_nesting", "issues": [], "fixed_in": "9778ddd",
+     "runs": [("check", "check.py")]},
+    {"name": "crash_rule_chain", "issues": [], "fixed_in": "6e51d69",
+     "runs": [("check", "check.py")]},
+
     # Combined cases
     # Design decision (2026-11-29): phases are chained in cli.py only
     {"name": "phase_io_in_cli", "issues": [], "fixed_in": "448257b",

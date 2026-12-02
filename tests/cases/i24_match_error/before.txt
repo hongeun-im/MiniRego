@@ -1,0 +1,14 @@
+$ cli {case}/input.rego --emit types
+rc=0
+--- stdout
+Rule allow: boolean
+  Expr 1 = "a" : boolean
+  Expr x := 1 : boolean
+  Expr x = "b" : boolean
+  local x : number
+Rule ok: boolean
+  Expr y := 1 : boolean
+  Expr y = 2 : boolean
+  Expr input.z = "s" : boolean
+  local y : number
+--- stderr

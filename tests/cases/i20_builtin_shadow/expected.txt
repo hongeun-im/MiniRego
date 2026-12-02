@@ -1,0 +1,8 @@
+$ cli {case}/input.rego --emit names
+rc=0
+--- stdout
+Rule count (line 3)
+     3:7 x -> local(arg)
+Rule allow (line 5)
+    5:10 count() -> rule function
+--- stderr

@@ -44,6 +44,6 @@ rego_compile_error (line 5, col 5): var x assigned above
 rego_compile_error (line 6, col 5): var y is undeclared
 rego_compile_error (line 7, col 5): undefined ref: foo.bar
 rego_type_error (line 8, col 5): undefined function nosuch
-rego_type_error (line 9, col 5): count: arity mismatch (have 2 arguments, want 1)
+rego_type_error (line 9, col 5): count: arity mismatch (have 3 arguments, want 1)
 rego_type_error (line 10, col 5): f: arity mismatch (have 2 arguments, want 1)
 rego_compile_error (line 11, col 5): variables must not shadow input (use a different variable name)

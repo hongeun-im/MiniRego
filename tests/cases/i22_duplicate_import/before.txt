@@ -1,0 +1,7 @@
+$ cli {case}/input.rego --emit symbols
+rc=0
+--- stdout
+SymbolTable(data.a)
+├─ user: import data.x.user
+└─ allow: rule complete, defs=1
+--- stderr

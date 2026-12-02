@@ -36,7 +36,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i08_negative_head_value` | #8 | `x := -1`, `[-1, -2]` | `e5b5a5c` | `4365cc5` |
 | `i09_object_set_literals` | #9 | object literal은 parse·type check, set literal은 `rego_parse_error` (결정 (a)) | `910c365` | `86dd33a` |
 | `i10_dotted_calls` | #10 | `time.now_ns()`, `data.lib.f(1)`, `array.concat(...)` | `99d740b` | `9f04332` |
-| `i11_expected_keywords` | #11 | `x := }`의 "expected one of" | `61b7a88` | `10c7ad4` |
+| `i11_expected_keywords` | #11 | `x := }`의 "expected one of" (`910c365`부터 `expected@910c365.txt`) | `61b7a88` | `10c7ad4` |
 | `i12_cwd_independent` | #12 | repo 밖 디렉터리에서 실행 | `1acfc46` | `5eb93e2` |
 | `i13_tokens_match_parser` | #13 | `contains == 1`의 `--tokens` | `10c7ad4` | `4b0a901` |
 | `i14_usage_name` | #14 | `check.py`: 인자 없이 실행한 usage의 프로그램 이름 | `8c330c6` | `1acfc46` |
@@ -48,7 +48,18 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `s7_type_check` | (의미 분석) | `--emit types`: 정상 정책과 S7 type 오류 7개 | `d161464` | `6c59149` |
 | `semantic_phases_in_cli` | (설계 결정) | `check.py`: 의미 분석 phase도 뒤 phase를 import하지 않고, `cli.py`만 연결 | `d161464` | `6c59149` |
 | `phase_directories` | (설계 결정) | `check.py`: phase별 디렉터리(`lexical/`, `syntax/`, `semantic/`), 루트에는 공통 파일만 | `a04dc87` | `a0f5e63` |
-| `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
+| `i20_builtin_shadow` | #20 | `--emit names`: built-in과 같은 이름의 사용자 함수 `count` 호출이 `rule function` | `7238e6c` | `d01de09` |
+| `i21_root_shadow` | #21 | `--emit names`: `input` rule, `data` 인자가 오류 | `61874e7` | `7238e6c` |
+| `i22_duplicate_import` | #22 | `--emit symbols`: 같은 이름의 import 두 개가 오류 | `7945555` | `61874e7` |
+| `i23_referenced_above` | #23 | `--emit names`: `var x referenced above`, 재선언 문구가 첫 선언 기준 | `e852ccf` | `7945555` |
+| `i24_match_error` | #24 | `--emit types`: `=` 양쪽 type이 다르면 `match error` | `2c95d32` | `9203771` |
+| `i25_argparse_quotes` | #25 | `check.py`: `run.py`가 3.13·3.14 argparse 문구를 같게 정규화 | `9203771` | `1f47b1a` |
+| `i27_own_abs_call` | #27 | `--emit names`: `data.a.f(1, 2)`(자기 package 함수)의 arity 검사 | `cf0fc38` | `e808eb3` |
+| `i29_wildcard_arg` | #29 | `--emit names`: 인자의 `_`가 `local(arg)` | `5486c1e` | `2c95d32` |
+| `i31_comment_check` | #31 | `check.py`: `dump_tokens`에 `COMMENT` 검사가 없고, 주석이 있어도 token 출력이 같음 | `e808eb3` | `5486c1e` |
+| `crash_deep_nesting` | (crash) | `check.py`: 2000단계 중첩 입력이 traceback 대신 `rego_parse_error` | `9778ddd` | `cf0fc38` |
+| `crash_rule_chain` | (crash) | `check.py`: rule 1000개 연쇄(`p1 := p2`, ...)가 traceback 없이 type check | `6e51d69` | `9778ddd` |
+| `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 (`910c365`부터 `expected@910c365.txt`) | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 
 의미 분석 case의 fail case는 해당 `--emit` 값이 아직 없어서 나는 argparse 오류입니다. `semantic_phases_in_cli`의 fail case는 `typecheck.py`가 없는 상태입니다.
@@ -59,4 +70,8 @@ check.py는 module을 루트(옛 트리)와 phase 디렉터리(`a04dc87` 이후)
 
 `all_open_issues`의 직전 커밋 `5c2611a`에서는 `.gitignore` 검사만 실패합니다. 다른 이슈들이 실패하는 모습은 `--at dd8ae54`로 볼 수 있습니다.
 
-확인 환경: Python 3.14.4, lark 1.3.1. traceback은 마지막 줄만 비교해서 Python·lark 버전에 따른 줄 번호 차이를 무시합니다.
+의도한 출력 변경: 뒤 커밋이 case의 출력을 일부러 바꾸면 `cases.py`의 `changed_in`에 그 커밋을 적고, 그 커밋부터는 `expected@<sha>.txt`를 resolve case로 씁니다. `--history`는 `changed_in` 커밋에서도 통과하는지 확인합니다. #9(`910c365`)가 term 자리의 "expected one of"에 `LBRACE`를 더해서 `i11_expected_keywords`, `all_open_issues`가 여기에 해당합니다.
+
+`s3_name_resolution`의 `error.rego` 9번째 줄은 #26에 따라 `count(1, 2)`에서 `count(1, 2, 3)`으로 바꿨습니다. OPA는 인자가 하나 더 많은 호출을 output argument 형태로 받기 때문입니다. 입력만 바뀌었으므로 `fixed_in`은 그대로입니다.
+
+확인 환경: Python 3.14.4, lark 1.3.1. argparse의 choice 따옴표 차이(3.13)는 `run.py`가 비교 전에 없앱니다(#25). traceback은 마지막 줄만 비교해서 Python·lark 버전에 따른 줄 번호 차이를 무시합니다.
