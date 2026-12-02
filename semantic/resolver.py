@@ -183,11 +183,13 @@ class _Resolver:
         for a in c.args:
             self.term(a, scope)
         head = c.name.split(".")[0]
-        e = BUILTINS.get(c.name)
-        if e is None and "." not in c.name:
+        e = None
+        if "." not in c.name:               # own functions shadow built-ins
             e = self.st.lookup(c.name)
             if e is not None and getattr(e, "kind", None) != "function":
                 e = None
+        if e is None:
+            e = BUILTINS.get(c.name)
         if e is None and "." in c.name and (
                 head == "data" or getattr(self.st.lookup(head), "category",
                                           None) == "import"):
