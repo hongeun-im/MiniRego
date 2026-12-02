@@ -7,7 +7,7 @@ Lark object built here is shared with parser.py.
 from pathlib import Path
 
 from lark import Lark
-from lark.exceptions import UnexpectedInput
+from lark.exceptions import UnexpectedInput, UnexpectedToken
 
 from errors import from_lark
 
@@ -25,11 +25,21 @@ def tokens(source: str):
     state (e.g. `contains` is IDENT where a keyword cannot appear), so the
     stream comes from stepping the parser itself, not from PARSER.lex()
     (that builds a separate basic lexer). A syntax error therefore also
-    stops the token dump.
+    stops the token dump, and is reported as PARSER.parse() reports it.
     """
     ip = PARSER.parse_interactive(source)
-    yield from ip.iter_parse()
-    ip.feed_eof()
+    last = None
+    try:
+        for last in ip.iter_parse():
+            yield last
+        ip.feed_eof(last)       # EOF at the last token, as PARSER.parse() does
+    except UnexpectedToken as e:
+        # PARSER.parse() attaches the parser state to the error, which is how
+        # e.accepts also lists keywords the contextual lexer matches via
+        # IDENT; the interactive path does not, so attach it here.
+        if e.interactive_parser is None:
+            e.interactive_parser = ip
+        raise
 
 
 _SHOW_VALUE = {"IDENT", "NUMBER", "STRING", "ASSIGN", "UNIFY", "EQ", "NEQ",
