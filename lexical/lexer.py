@@ -42,7 +42,7 @@ def dump_tokens(source: str) -> str:
     lines, cur, cur_line = [], [], None
     try:
         for tok in tokens(source):
-            if tok.type in ("_NL", "COMMENT"):
+            if tok.type == "_NL":       # comments are %ignore-d by the grammar
                 continue
             name = tok.type.lstrip("_")
             text = f"{name}({tok.value})" if name in _SHOW_VALUE else name
