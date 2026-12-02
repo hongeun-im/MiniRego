@@ -16,6 +16,7 @@ touched).
 """
 
 import argparse
+import re
 import subprocess
 import sys
 import tarfile
@@ -43,6 +44,10 @@ def export_tree(sha, dest):
 def _normalize(text, case_dir, repo, cwd):
     text = (text.replace(str(case_dir), "{case}").replace(str(repo), "<repo>")
             .replace(str(cwd), "<cwd>"))
+    # argparse quotes the choices from Python 3.13 down, not in 3.14 (#25)
+    text = re.sub(r"\(choose from ([^)]*)\)",
+                  lambda m: "(choose from " + m.group(1).replace("'", "") + ")",
+                  text)
     if "Traceback (most recent call last)" in text:
         # line numbers inside tracebacks depend on the Python/lark version
         text = text.rstrip("\n").splitlines()[-1] + "\n"
