@@ -6,7 +6,8 @@ Every Var and Call in a rule gets `.entry`, a plain attribute like `loc`:
     RuleEntry / ImportEntry   from the symbol table
     Root     `input` or `data`
     Builtin  from rego_builtins.BUILTINS
-    External a call through `data.` or an import (not checked further)
+    External a call through `data.` or an import (not checked further),
+             except `data.<this package>.f(...)`, which is the RuleEntry of f
 
 Each body (and each `else` body) is one scope; function arguments are in all
 of them. Declarations are collected before lookups; only `referenced above`
@@ -208,6 +209,11 @@ class _Resolver:
                 e = None
         if e is None:
             e = BUILTINS.get(c.name)
+        own = f"{self.st.package}."
+        if e is None and c.name.startswith(own) and "." not in c.name[len(own):]:
+            e = self.st.lookup(c.name[len(own):])   # data.<this package>.f(...)
+            if getattr(e, "kind", None) != "function":
+                e = None                # another module may define it
         if e is None and "." in c.name and (
                 head == "data" or getattr(self.st.lookup(head), "category",
                                           None) == "import"):
