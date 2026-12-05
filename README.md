@@ -62,8 +62,6 @@ semantic/  symtab.py  resolver.py  typecheck.py  rego_builtins.py
 | `grammar2.lark` | 공통 | 문법. terminal은 lexer가, production은 parser가 씀 |
 | `cli.py` | 공통 | 명령줄 (`main(argv)`). phase를 연결하고 파일 입력·출력을 처리하는 유일한 곳 |
 
-`lexical/tokens.lark`와 `syntax/grammar.lark`는 첫 커밋의 분리된 문법 초안으로, 지금 코드에서는 쓰지 않습니다.
-
 parser는 Lark의 contextual lexer를 씁니다. 그래서 `contains`, `in` 같은 keyword도 keyword가 올 수 없는 자리에서는 `IDENT`가 됩니다. `--tokens`는 parser가 실제로 받는 token을 그대로 출력합니다.
 
 ## 지원하는 Rego subset
