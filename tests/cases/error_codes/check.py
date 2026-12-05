@@ -11,7 +11,7 @@ sys.path.insert(0, str(tree))
 from errors import MESSAGES  # noqa: E402
 
 doc = tree / "docs" / "errors.md"
-in_doc = (re.findall(r"^\| ((?:LEX|SYN|SEM)\d{3}) \|", doc.read_text("utf-8"),
+in_doc = (re.findall(r"^\| ((?:LEX|SYN|SEM|IR)\d{3}) \|", doc.read_text("utf-8"),
                      re.M) if doc.exists() else [])
 programs = sorted(p.stem for p in here.glob("*.rego"))
 print("docs/errors.md:", "ok" if sorted(in_doc) == sorted(MESSAGES)
@@ -20,7 +20,8 @@ print("programs:", "ok" if programs == sorted(MESSAGES)
       else f"differ from MESSAGES: {sorted(set(programs) ^ set(MESSAGES))}")
 for code in programs:
     p = subprocess.run([sys.executable, str(tree / "cli.py"),
-                        str(here / f"{code}.rego"), "--emit", "types"],
+                        str(here / f"{code}.rego"), "--emit",
+                        "ir" if code.startswith("IR") else "types"],
                        capture_output=True, text=True)
     got = re.findall(r"error\[(\w+)\]", p.stderr)
     print(f"{code}: rc={p.returncode} codes={got}")

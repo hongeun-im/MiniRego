@@ -55,6 +55,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `error_codes` | #19 | `check.py`: `docs/errors.md`·`errors.MESSAGES`·code별 프로그램(`<code>.rego`)이 같은 code 목록이고, 각 프로그램이 자기 code를 냄 | `b738c75` | `a0996dd` |
 | `i28_rule_conflicts` | #28 | `--emit symbols`: 충돌하는 정의와 두 번째 이후의 `default`가 각각 한 줄 (OPA와 달리 이름당 한 번이 아님) | `272eb58` | `d142b3a` |
 | `i26_arity_wording` | #26 | `--emit names`: 사용자 함수 arity 오류가 OPA 문구 `function data.a.f has arity 1, got 2 arguments` | `272eb58` | `d142b3a` |
+| `ir_errors` | (오류 처리) | `--emit ir`: 정상 정책, 순환 rule, 너무 큰 수가 IR001 (#33 merge 직후의 `ImportError` 해결) | `5bce2b9` | `26b1d15` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 

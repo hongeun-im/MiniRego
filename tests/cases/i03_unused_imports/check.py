@@ -1,5 +1,6 @@
 """#3: no module of the front-end (root and phase directories, not tests/)
-imports a name it never uses."""
+imports a name it never uses. A package's __init__.py re-exports what it
+imports, so it is not checked."""
 import ast
 import sys
 from pathlib import Path
@@ -7,7 +8,8 @@ from pathlib import Path
 tree = Path(sys.argv[1])
 unused = []
 paths = sorted(tree.glob("*.py")) + sorted(
-    p for p in tree.glob("*/*.py") if p.parent.name != "tests")
+    p for p in tree.glob("*/*.py")
+    if p.parent.name != "tests" and p.name != "__init__.py")
 for path in paths:
     mod = ast.parse(path.read_text(encoding="utf-8"))
     imported = {}

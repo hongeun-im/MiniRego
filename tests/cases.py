@@ -111,6 +111,7 @@ CASES = [
     # Every code in docs/errors.md is in errors.MESSAGES and has a program
     # in the case folder that triggers it
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
+     "changes": ["5bce2b9"],
      "runs": [("check", "check.py")]},
 
     # Error wording decided 2026-12-02: every extra default is its own error
@@ -119,6 +120,13 @@ CASES = [
      "runs": [("cli", ["{case}/input.rego", "--emit", "symbols"])]},
     {"name": "i26_arity_wording", "issues": [26], "fixed_in": "272eb58",
      "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+
+    # After #33 (2026-12-05): cli.py runs again (the merge imported the
+    # removed RegoCompileError) and IR errors have a code, IR001
+    {"name": "ir_errors", "issues": [], "fixed_in": "5bce2b9",
+     "runs": [("cli", ["{repo}/policy.rego", "--emit", "ir"]),
+              ("cli", ["{case}/../error_codes/IR001.rego", "--emit", "ir"]),
+              ("cli", ["{case}/huge_number.rego", "--emit", "ir"])]},
 
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
