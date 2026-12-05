@@ -52,7 +52,6 @@ With the virtual environment active on any platform, choose the output you want.
 `python cli.py myfile.src` prints the AST by default. `--tokens` is shorthand for `--emit tokens`.
 
 To use `run.sh` on Windows, follow the WSL instructions above or run `sh ./run.sh --phase lex myfile.src` in Git Bash with `python3` and the project dependencies installed.
-```
 
 ### Tests and diagnostics
 
