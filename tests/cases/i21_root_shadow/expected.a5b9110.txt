@@ -1,0 +1,6 @@
+$ cli {case}/input.rego --emit names
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:3:1: error[SEM014]: rules must not shadow input (use a different rule name)
+{case}/input.rego:5:3: error[SEM015]: args must not shadow data (use a different variable name)

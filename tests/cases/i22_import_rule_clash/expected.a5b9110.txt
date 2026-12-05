@@ -1,0 +1,5 @@
+$ cli {case}/input.rego --emit names
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:5:1: error[SEM017]: rule user conflicts with import input.user

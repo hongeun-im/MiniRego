@@ -1,0 +1,5 @@
+$ cli {case}/input.rego --emit symbols
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:4:1: error[SEM016]: import must not shadow import input.user

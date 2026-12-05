@@ -1,0 +1,8 @@
+$ check check.py
+rc=0
+--- stdout
+array: rc=2 2:201: error[SYN002]: nesting too deep (more than 200 levels)
+minus: rc=2 2:201: error[SYN002]: nesting too deep (more than 200 levels)
+plus: rc=2 2:7230: error[SYN002]: nesting too deep (more than 200 levels)
+object: rc=2 2:589: error[SYN002]: nesting too deep (more than 200 levels)
+--- stderr

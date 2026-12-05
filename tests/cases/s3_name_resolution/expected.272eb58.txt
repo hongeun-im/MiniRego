@@ -43,6 +43,6 @@ rc=2
 {case}/error.rego:6:5: error[SEM007]: var y is undeclared
 {case}/error.rego:7:5: error[SEM008]: undefined ref: foo.bar
 {case}/error.rego:8:5: error[SEM010]: undefined function nosuch
-{case}/error.rego:9:5: error[SEM011]: count: arity mismatch (have 2 arguments, want 1)
+{case}/error.rego:9:5: error[SEM011]: count: arity mismatch (have 3 arguments, want 1)
 {case}/error.rego:10:5: error[SEM012]: function data.authz.f has arity 1, got 2 arguments
 {case}/error.rego:11:5: error[SEM006]: variables must not shadow input (use a different variable name)
