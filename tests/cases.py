@@ -135,6 +135,13 @@ CASES = [
     {"name": "dead_code", "issues": [], "fixed_in": "6f6079b",
      "runs": [("check", "check.py")]},
 
+    # IR (#32, 2026-12-03): the three-address code of a policy with an
+    # if/else chain and loops; 2d12524 broke cli.py (ImportError), 5bce2b9
+    # fixed it
+    {"name": "ir01_if_and_loop", "issues": [], "fixed_in": "bb0fd3d",
+     "changes": ["2d12524", "5bce2b9"],
+     "runs": [("cli", ["{case}/ok.rego", "--emit", "ir"])]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
