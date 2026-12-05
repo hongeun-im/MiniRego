@@ -56,6 +56,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `i28_rule_conflicts` | #28 | `--emit symbols`: 충돌하는 정의와 두 번째 이후의 `default`가 각각 한 줄 (OPA와 달리 이름당 한 번이 아님) | `272eb58` | `d142b3a` |
 | `i26_arity_wording` | #26 | `--emit names`: 사용자 함수 arity 오류가 OPA 문구 `function data.a.f has arity 1, got 2 arguments` | `272eb58` | `d142b3a` |
 | `ir_errors` | (오류 처리) | `--emit ir`: 정상 정책, 순환 rule, 너무 큰 수가 IR001 (#33 merge 직후의 `ImportError` 해결) | `5bce2b9` | `26b1d15` (#33 merge, `2d12524`부터 `ImportError`) |
+| `dead_code` | (dead code) | `check.py`: 모든 `.lark` 파일을 어떤 module이 읽고, module 수준의 상수·함수·class가 어딘가에서 쓰임 (grammar 규칙 이름의 builder method 포함) | `6f6079b` | `964d6c7` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 | `c1d8d56` | `5c2611a` |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 

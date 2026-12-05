@@ -130,6 +130,11 @@ CASES = [
               ("cli", ["{case}/../error_codes/IR001.rego", "--emit", "ir"]),
               ("cli", ["{case}/huge_number.rego", "--emit", "ir"])]},
 
+    # Dead code (2026-12-05, demo checklist): every grammar file is read and
+    # every module-level name is used
+    {"name": "dead_code", "issues": [], "fixed_in": "6f6079b",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
