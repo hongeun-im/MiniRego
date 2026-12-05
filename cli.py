@@ -12,13 +12,19 @@ output; each phase module exposes just its own step:
 ir/generator.generate_ir(module, st)  analyzed module -> three-address code
 Shared by several phases, at the root: errors.py, rego_ast.py, grammar2.lark.
 
-`--emit X` runs the phases up to X and prints X's output. Semantic errors of
-all phases that ran are printed together, by position (exit code 1).
+`--emit X` runs the phases up to X and prints X's output. Errors are printed
+one per line, `<file>:<line>:<col>: error[CODE]: message` (codes in
+errors.py and docs/errors.md); semantic errors of all phases that ran are
+printed together, by position.
+
+Exit code: 0 the program is good (output printed), 2 the program is bad or
+cannot be read (errors printed), 1 the compiler itself failed (a bug).
 """
 
 import argparse
 import sys
 
+from errors import RegoError
 from errors import RegoCompileError, RegoParseError
 from lexical.lexer import dump_tokens
 from semantic.resolver import dump_names, resolve
@@ -52,6 +58,31 @@ def run_semantic(module, emit):
 
 
 def main(argv=None) -> int:
+    # The tree passes recurse once per nesting level (`- - - 1`); the default
+    # limit (1000) is reached by about 500 levels.
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 10000))
+    try:
+        return run(argv)
+    except Exception as e:      # a bug in a phase: no traceback, exit 1
+        print(f"internal compiler error: {type(e).__name__}: {e}",
+              file=sys.stderr)
+        return 1
+
+
+def read_source(path):
+    """The file's text; a RegoError when it is not UTF-8 text."""
+    with open(path, "rb") as f:
+        data = f.read()
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as e:
+        before = data[:e.start]
+        line = before.count(b"\n") + 1
+        col = len(before) - (before.rfind(b"\n") + 1) + 1
+        raise RegoError("LEX003", (line, col)) from None
+
+
+def run(argv) -> int:
     ap = argparse.ArgumentParser(
         description="Print one MiniRego compiler phase (the AST by default).")
     ap.add_argument("policy", help="path to a .rego file")
@@ -65,35 +96,26 @@ def main(argv=None) -> int:
         args.emit = "tokens"
 
     try:
-        with open(args.policy, encoding="utf-8") as f:
-            src = f.read()
-    except OSError as e:
-        print(f"{ap.prog}: cannot read {args.policy}: {e.strerror}",
-              file=sys.stderr)
-        return 1
-    except UnicodeDecodeError:
-        print(f"{ap.prog}: {args.policy} is not UTF-8 text", file=sys.stderr)
-        return 1
-
-    try:
+        src = read_source(args.policy)
         if args.emit == "tokens":
             print(dump_tokens(src))
             return 0
         module = build_ast(parse_tree(src))
-    except RegoParseError as e:
-        print(e, file=sys.stderr)
-        return 1
+    except OSError as e:
+        print(f"{args.policy}: cannot read file: {e.strerror}",
+              file=sys.stderr)
+        return 2
+    except RegoError as e:      # lexical or syntax error: the first one
+        print(e.report(args.policy), file=sys.stderr)
+        return 2
     if args.emit == "ast":
         print(dump_ast(module))
         return 0
     out, errors = run_semantic(module, args.emit)
     if errors:
-        errors.sort(key=lambda e: (e.line, e.col))
-        if len(errors) > 1:
-            print(f"{len(errors)} errors occurred:", file=sys.stderr)
-        for e in errors:
-            print(e, file=sys.stderr)
-        return 1
+        for e in sorted(errors, key=lambda e: (e.line, e.col)):
+            print(e.report(args.policy), file=sys.stderr)
+        return 2
     print(out)
     return 0
 

@@ -1,0 +1,5 @@
+$ cli {case}/input.rego
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:2:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)

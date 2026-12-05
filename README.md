@@ -17,7 +17,7 @@ python -m venv .venv
 .venv/bin/python cli.py policy.rego --emit types     # type checking 결과
 ```
 
-`--emit X`는 X까지의 phase를 실행하고 X의 출력을 보여 줍니다. 의미 분석 오류는 실행한 phase들의 오류를 위치 순으로 모두 출력하고 종료 코드 1을 반환합니다.
+`--emit X`는 X까지의 phase를 실행하고 X의 출력을 보여 줍니다. `--tokens`는 token 하나당 한 줄(`line:col  KIND  'text'`)로 출력합니다.
 
 테스트 (case 목록, fail/resolve 기준, 커밋별 실행 방법은 `tests/README.md`):
 
@@ -26,11 +26,13 @@ python -m venv .venv
 .venv/bin/python tests/run.py --history
 ```
 
-문법 오류는 OPA와 같은 형식으로 출력하고 종료 코드 1을 반환합니다.
+오류는 한 줄에 하나씩 `<file>:<line>:<col>: error[<code>]: <message>` 형식으로 출력합니다. lexical·syntax 오류는 첫 오류에서 멈추고, 의미 분석 오류는 실행한 phase들의 오류를 위치 순으로 모두 출력합니다. code 목록은 `docs/errors.md`에 있습니다.
 
 ```
-rego_parse_error (line 2, col 6): unexpected RBRACE '}' (expected one of: FALSE, IDENT, ...)
+policy.rego:2:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, IDENT, ...)
 ```
+
+종료 코드: 정상 0, 잘못된 프로그램(빈 파일, 이상한 문자, UTF-8이 아닌 파일, 없는 파일 포함) 2, 컴파일러 내부 오류 1 (traceback 없이 한 줄).
 
 `lark[interegular]`는 문법을 `strict=True`로 검사할 때만 필요합니다. 실행에는 `lark==1.3.1`만 있으면 됩니다.
 
@@ -56,7 +58,7 @@ semantic/  symtab.py  resolver.py  typecheck.py  rego_builtins.py
 | `semantic/typecheck.py` | type checking (S7) | resolve된 `Module` → 식마다 `.type` (`check_types`, `dump_types`) |
 | `semantic/rego_builtins.py` | | built-in 함수와 연산자의 arity·type 표 (phase가 아닌 데이터, 의미 분석 phase만 씀) |
 | `rego_ast.py` | 공통 | AST node 정의 (이름은 OPA AST를 따름). syntax가 만들고 semantic이 읽음 |
-| `errors.py` | 공통 | `RegoParseError`(lexical·syntax), `RegoCompileError`(semantic) |
+| `errors.py` | 공통 | 모든 오류의 code와 문구(`MESSAGES`), `RegoError`와 `RegoLexError`·`RegoParseError` |
 | `grammar2.lark` | 공통 | 문법. terminal은 lexer가, production은 parser가 씀 |
 | `cli.py` | 공통 | 명령줄 (`main(argv)`). phase를 연결하고 파일 입력·출력을 처리하는 유일한 곳 |
 

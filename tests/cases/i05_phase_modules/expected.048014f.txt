@@ -1,0 +1,7 @@
+$ check check.py
+rc=0
+--- stdout
+lexer.dump_tokens: 1:1    PACKAGE  'package'
+parser.parse_tree: start
+ast_builder.ASTBuilder: Module
+--- stderr

@@ -6,6 +6,8 @@ Each case has
             the recorded failing output at fixed_in^ (fail case, before.txt).
             None = not resolved yet: only the fail case is checked, at the
             working tree.
+  changes   (optional) later commits that changed the output on purpose;
+            expected.<sha>.txt is the output from that commit on
   runs      what to execute, in order. Their outputs are joined:
               ("cli", [args...])          the front-end CLI, cwd = repo root
               ("cli_outside", [args...])  the same, cwd = an empty temp dir
@@ -22,8 +24,10 @@ CASES = [
     {"name": "i04_head_key_names", "issues": [4], "fixed_in": "4b0a901",
      "runs": [("check", "check.py")]},
     {"name": "i05_phase_modules", "issues": [5], "fixed_in": "5eb93e2",
+     "changes": ["048014f"],
      "runs": [("check", "check.py")]},
     {"name": "i06_cli_main", "issues": [6], "fixed_in": "8c330c6",
+     "changes": ["a0996dd"],
      "runs": [("check", "check.py")]},
     {"name": "i07_head_value_expr", "issues": [7], "fixed_in": "e5b5a5c",
      "runs": [("cli", ["{case}/input.rego"])]},
@@ -34,10 +38,12 @@ CASES = [
     {"name": "i10_dotted_calls", "issues": [10], "fixed_in": "99d740b",
      "runs": [("cli", ["{case}/input.rego"])]},
     {"name": "i11_expected_keywords", "issues": [11], "fixed_in": "61b7a88",
+     "changes": ["a0996dd"],
      "runs": [("cli", ["{case}/input.rego"])]},
     {"name": "i12_cwd_independent", "issues": [12], "fixed_in": "1acfc46",
      "runs": [("cli_outside", ["{repo}/policy.rego"])]},
     {"name": "i13_tokens_match_parser", "issues": [13], "fixed_in": "10c7ad4",
+     "changes": ["048014f"],
      "runs": [("cli", ["{case}/input.rego", "--tokens"])]},
     {"name": "i14_usage_name", "issues": [14], "fixed_in": "8c330c6",
      "runs": [("check", "check.py")]},
@@ -54,12 +60,15 @@ CASES = [
     # Semantic analysis (2026-11-29): one case per phase, a valid policy
     # (ok.rego) and one with every error the phase reports (error.rego)
     {"name": "s1_symbol_table", "issues": [], "fixed_in": "70b86a4",
+     "changes": ["a0996dd"],
      "runs": [("cli", ["{case}/ok.rego", "--emit", "symbols"]),
               ("cli", ["{case}/error.rego", "--emit", "symbols"])]},
     {"name": "s3_name_resolution", "issues": [], "fixed_in": "6c59149",
+     "changes": ["a0996dd", "272eb58"],
      "runs": [("cli", ["{case}/ok.rego", "--emit", "names"]),
               ("cli", ["{case}/error.rego", "--emit", "names"])]},
     {"name": "s7_type_check", "issues": [], "fixed_in": "d161464",
+     "changes": ["a0996dd"],
      "runs": [("cli", ["{case}/ok.rego", "--emit", "types"]),
               ("cli", ["{case}/error.rego", "--emit", "types"])]},
     {"name": "semantic_phases_in_cli", "issues": [], "fixed_in": "d161464",
@@ -70,9 +79,51 @@ CASES = [
     {"name": "phase_directories", "issues": [], "fixed_in": "a04dc87",
      "runs": [("check", "check.py")]},
 
+    # Error handling (2026-12-02): a syntax error reported by --tokens is the
+    # one the parser reports (expected keywords, EOF position)
+    {"name": "tokens_syntax_error", "issues": [], "fixed_in": "2b76d74",
+     "changes": ["a0996dd"],
+     "runs": [("cli", ["{case}/keyword.rego", "--tokens"]),
+              ("cli", ["{case}/keyword.rego"]),
+              ("cli", ["{case}/eof.rego", "--tokens"]),
+              ("cli", ["{case}/eof.rego"])]},
+
+    # Error handling (2026-12-02, demo checklist): exit code 0 for a good
+    # program, 2 for a bad or unreadable one (empty, strange characters, not
+    # UTF-8, missing), never a traceback; one line per error with a code
+    {"name": "exit_codes", "issues": [], "fixed_in": "a0996dd",
+     "changes": ["048014f"],
+     "runs": [("cli", ["{repo}/policy.rego", "--emit", "tokens"]),
+              ("cli", ["{repo}/policy.rego", "--emit", "ast"]),
+              ("cli", ["{repo}/policy.rego", "--emit", "types"]),
+              ("cli", ["{case}/empty.rego", "--emit", "tokens"]),
+              ("cli", ["{case}/empty.rego", "--emit", "ast"]),
+              ("cli", ["{case}/empty.rego", "--emit", "types"]),
+              ("cli", ["{case}/garbage.rego", "--emit", "tokens"]),
+              ("cli", ["{case}/garbage.rego", "--emit", "ast"]),
+              ("cli", ["{case}/garbage.rego", "--emit", "types"]),
+              ("cli", ["{case}/binary.rego", "--emit", "tokens"]),
+              ("cli", ["{case}/binary.rego", "--emit", "ast"]),
+              ("cli", ["{case}/binary.rego", "--emit", "types"]),
+              ("cli", ["{case}/no_such_file.rego", "--emit", "tokens"]),
+              ("cli", ["{case}/no_such_file.rego", "--emit", "ast"]),
+              ("cli", ["{case}/no_such_file.rego", "--emit", "types"])]},
+    # Every code in docs/errors.md is in errors.MESSAGES and has a program
+    # in the case folder that triggers it
+    {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
+     "runs": [("check", "check.py")]},
+
+    # Error wording decided 2026-12-02: every extra default is its own error
+    # (#28, not once per name as in OPA); OPA's arity text for user functions
+    {"name": "i28_rule_conflicts", "issues": [28], "fixed_in": "272eb58",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "symbols"])]},
+    {"name": "i26_arity_wording", "issues": [26], "fixed_in": "272eb58",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
+     "changes": ["a0996dd", "048014f"],
      "runs": [("cli", ["{case}/input.rego"]),
               ("cli", ["{case}/input.rego", "--tokens"]),
               ("cli", ["{case}/error.rego"]),
