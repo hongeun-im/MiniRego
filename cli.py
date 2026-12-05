@@ -25,7 +25,6 @@ import argparse
 import sys
 
 from errors import RegoError
-from errors import RegoCompileError, RegoParseError
 from lexical.lexer import dump_tokens
 from semantic.resolver import dump_names, resolve
 from semantic.symtab import build_symtab, dump_symtab
@@ -53,7 +52,7 @@ def run_semantic(module, emit):
         try:
             return dump_ir(generate_ir(module, st)), []
         except GenerationError as e:
-            return "", [RegoCompileError("rego_compile_error", str(e), e.loc)]
+            return "", [RegoError("IR001", e.loc, msg=str(e))]
     return dump_types(module), errors
 
 

@@ -67,6 +67,14 @@ programs stay in sync.
 | --- | --- | --- | --- |
 | SEM013 | `upper: invalid argument(s): have (number), want (string)` | a built-in or operator applied to arguments of the wrong type; `want` lists every accepted signature | `upper(10)`, `"a" + 1` |
 
+## Intermediate representation (`IR`)
+
+Only with `--emit ir`, after the semantic phases found no error.
+
+| Code | Message | Cause | Example |
+| --- | --- | --- | --- |
+| IR001 | `recursive rules: allow -> admin -> allow` | the program cannot be turned into three-address code; the message says why (rules that depend on each other in a cycle, a number too large to represent) | `allow if admin` and `admin if allow`, `x := 1e999` |
+
 ## Not program errors
 
 These are printed without a code and also exit with 2, since the program was

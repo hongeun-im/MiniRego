@@ -37,6 +37,8 @@ MESSAGES = {
     "SEM012": "function {path} has arity {want}, got {have}",
     # type checking
     "SEM013": "{name}: invalid argument(s): have ({have}), want {want}",
+    # intermediate representation (three-address code)
+    "IR001": "{msg}",
 }
 
 
