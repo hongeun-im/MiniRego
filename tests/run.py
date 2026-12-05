@@ -22,6 +22,7 @@ touched).
 """
 
 import argparse
+import re
 import subprocess
 import sys
 import tarfile
@@ -32,6 +33,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from cases import CASES  # noqa: E402
+
+
+def case_dir(case):
+    """tests/issues/<name> for a case named after an issue (i<number>_...),
+    tests/cases/<name> for the others."""
+    sub = "issues" if re.match(r"i\d", case["name"]) else "cases"
+    return HERE / sub / case["name"]
 
 
 def export_tree(sha, dest):
@@ -58,20 +66,20 @@ def _normalize(text, case_dir, repo, cwd):
 def run_case(case, tree):
     """Output of all runs of `case` against source tree `tree`."""
     cli = tree / "cli.py" if (tree / "cli.py").exists() else tree / "parser.py"
-    case_dir = HERE / "cases" / case["name"]
+    cdir = case_dir(case)
     out = []
     for kind, arg in case["runs"]:
         with tempfile.TemporaryDirectory() as outside:
             if kind == "check":
-                cmd, cwd = [sys.executable, str(case_dir / arg), str(tree)], tree
+                cmd, cwd = [sys.executable, str(cdir / arg), str(tree)], tree
             else:
-                args = [a.replace("{case}", str(case_dir)).replace("{repo}", str(tree))
+                args = [a.replace("{case}", str(cdir)).replace("{repo}", str(tree))
                         for a in arg]
                 cmd = [sys.executable, str(cli)] + args
                 cwd = Path(outside) if kind == "cli_outside" else tree
             p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
             shown = " ".join(["$", kind] + ([arg] if kind == "check" else arg))
-            norm = lambda t: _normalize(t, case_dir, tree, cwd)  # noqa: E731
+            norm = lambda t: _normalize(t, cdir, tree, cwd)  # noqa: E731
             out.append(f"{norm(shown)}\nrc={p.returncode}\n"
                        f"--- stdout\n{norm(p.stdout)}--- stderr\n{norm(p.stderr)}")
     return "\n".join(out)
@@ -97,7 +105,7 @@ def parents(sha):
 
 def check(case, tree, which, record):
     """Compare with expected.txt / before.txt. Returns True when equal."""
-    path = HERE / "cases" / case["name"] / which
+    path = case_dir(case) / which
     got = run_case(case, tree)
     if record:
         path.write_text(got, encoding="utf-8")
@@ -127,7 +135,7 @@ def main(argv=None):
                 files = [f for sha, f in expected_files(c)
                          if is_ancestor(sha, a.at)] if c["fixed_in"] else []
                 ok = bool(files) and run_case(c, tree) == (
-                    HERE / "cases" / c["name"] / files[-1]).read_text(
+                    case_dir(c) / files[-1]).read_text(
                         encoding="utf-8")
                 print(f"{'pass' if ok else 'FAIL'}  {c['name']}")
         return 0

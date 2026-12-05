@@ -59,27 +59,27 @@ Module(package=data.authz)
    └─ Expr data.admins[role]
 --- stderr
 
-$ check ../i14_usage_name/check.py
+$ check ../../issues/i14_usage_name/check.py
 rc=0
 --- stdout
 rc: 2
 program in usage: cli.py
 --- stderr
 
-$ check ../i03_unused_imports/check.py
+$ check ../../issues/i03_unused_imports/check.py
 rc=0
 --- stdout
 no unused imports
 --- stderr
 
-$ check ../i04_head_key_names/check.py
+$ check ../../issues/i04_head_key_names/check.py
 rc=0
 --- stdout
 _HeadKey: ['key_kind', 'key']
 same as _Head and Rule
 --- stderr
 
-$ check ../i05_phase_modules/check.py
+$ check ../../issues/i05_phase_modules/check.py
 rc=0
 --- stdout
 lexer.dump_tokens: PACKAGE(1:1) IDENT(authz)(1:9)
@@ -87,14 +87,14 @@ parser.parse_tree: start
 ast_builder.ASTBuilder: Module
 --- stderr
 
-$ check ../i06_cli_main/check.py
+$ check ../../issues/i06_cli_main/check.py
 rc=0
 --- stdout
 main(['policy.rego']) -> 0
 main(['no_such_file.rego']) -> 1
 --- stderr
 
-$ check ../i15_readme_requirements/check.py
+$ check ../../issues/i15_readme_requirements/check.py
 rc=1
 --- stdout
 README.md: present

@@ -5,7 +5,7 @@
 - **resolve case** (`expected.txt`): 수정 커밋(`fixed_in`)과 그 이후 모든 커밋에서 이 출력이 나와야 합니다.
 - **fail case** (`before.txt`): 수정 직전 커밋(`fixed_in^`)에서 실제로 나오는 출력입니다. 문제가 재현되는 모습입니다.
 
-case 목록과 `fixed_in`은 `tests/cases.py`, 입력·기대 출력·검사 스크립트는 `tests/cases/<case>/`에 있습니다.
+case 목록과 `fixed_in`은 `tests/cases.py`에 있습니다. 입력·기대 출력·검사 스크립트는 GitHub issue를 재현하는 case(`i<번호>_...`)면 `tests/issues/<case>/`, 나머지는 `tests/cases/<case>/`에 있습니다.
 
 ## 실행
 
