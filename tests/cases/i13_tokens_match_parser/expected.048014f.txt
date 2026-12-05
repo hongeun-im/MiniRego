@@ -1,0 +1,14 @@
+$ cli {case}/input.rego --tokens
+rc=0
+--- stdout
+1:1   PACKAGE  'package'
+1:9   IDENT    'a'
+2:1   IDENT    'allow'
+2:7   IF       'if'
+2:10  LBRACE   '{'
+2:12  IDENT    'contains'
+2:21  EQ       '=='
+2:24  NUMBER   '1'
+2:26  RBRACE   '}'
+3:1   EOF      ''
+--- stderr

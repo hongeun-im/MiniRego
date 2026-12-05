@@ -12,8 +12,9 @@
 
 A case whose output was changed on purpose after fixed_in (e.g. a new error
 format) lists those commits in "changes"; expected.<sha>.txt is its output
-from <sha> on. --history then also checks each change: the new output at
-<sha>, the previous one at <sha>^.
+from <sha> on (list them oldest first). --history then also checks each
+change: the new output at <sha>, and at each parent of <sha> (both parents of
+a merge) the newest expected output that is already in that parent.
 
 Exit code 0 when every checked case is as expected. Needs git for --history
 and --at (old trees are taken with `git archive`, the working tree is not
@@ -92,6 +93,13 @@ def is_ancestor(a, b):
                            "--is-ancestor", a, b]).returncode == 0
 
 
+def parents(sha):
+    out = subprocess.run(["git", "-C", str(ROOT), "rev-list", "--parents",
+                          "-n", "1", sha], check=True, capture_output=True,
+                         text=True).stdout.split()
+    return out[1:]
+
+
 def check(case, tree, which, record):
     """Compare with expected.txt / before.txt. Returns True when equal."""
     path = HERE / "cases" / case["name"] / which
@@ -146,8 +154,12 @@ def main(argv=None):
         steps = [(c["fixed_in"], "expected.txt", "passes"),
                  (c["fixed_in"] + "^", "before.txt", "fails")]
         files = expected_files(c)
-        for (_, old), (sha, new) in zip(files, files[1:]):
-            steps += [(sha, new, "new output"), (sha + "^", old, "old output")]
+        for sha, new in files[1:]:
+            steps.append((sha, new, "new output"))
+            for parent in parents(sha):
+                old = [f for s, f in files if s != sha and is_ancestor(s, parent)]
+                if old:
+                    steps.append((parent[:7], old[-1], "old output"))
         for sha, which, label in steps:
             with tempfile.TemporaryDirectory() as d:
                 ok = check(c, export_tree(sha, d), which, a.record)

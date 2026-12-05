@@ -1,6 +1,7 @@
 """Input nested 2000 levels deep (arrays, objects, unary minus, a long `+`
-chain) must give a rego_parse_error, not a Python RecursionError traceback.
+chain) must give a syntax error (rego_parse_error, later SYN002), not a Python RecursionError traceback.
 The inputs are generated here so the case folder stays small."""
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,7 @@ with tempfile.TemporaryDirectory() as d:
         p = subprocess.run([sys.executable, str(cli), str(f), "--emit", "types"],
                            cwd=tree, capture_output=True, text=True)
         last = (p.stderr.strip().splitlines() or [""])[-1]
+        last = re.sub(r"^\S+\.rego:", "", last)     # temp file path
         print(f"{name}: rc={p.returncode} {last}")
         ok &= "Traceback" not in p.stderr
 sys.exit(0 if ok else 1)

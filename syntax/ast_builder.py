@@ -255,8 +255,7 @@ def _check_depth(tree: Tree):
         if depth > MAX_DEPTH:
             line, col = (node.meta.line, node.meta.column) \
                 if not node.meta.empty else (0, 0)
-            raise RegoParseError(f"nesting too deep (more than {MAX_DEPTH} "
-                                 f"levels)", line, col)
+            raise RegoParseError("SYN002", (line, col), limit=MAX_DEPTH)
         stack.extend((c, depth + 1) for c in node.children
                      if isinstance(c, Tree))
 

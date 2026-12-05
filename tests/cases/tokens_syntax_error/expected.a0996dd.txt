@@ -1,0 +1,23 @@
+$ cli {case}/keyword.rego --tokens
+rc=2
+--- stdout
+--- stderr
+{case}/keyword.rego:3:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
+
+$ cli {case}/keyword.rego
+rc=2
+--- stdout
+--- stderr
+{case}/keyword.rego:3:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
+
+$ cli {case}/eof.rego --tokens
+rc=2
+--- stdout
+--- stderr
+{case}/eof.rego:4:9: error[SYN001]: unexpected EOF (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NL, NOT, NULL, NUMBER, RBRACE, ...)
+
+$ cli {case}/eof.rego
+rc=2
+--- stdout
+--- stderr
+{case}/eof.rego:4:9: error[SYN001]: unexpected EOF (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NL, NOT, NULL, NUMBER, RBRACE, ...)

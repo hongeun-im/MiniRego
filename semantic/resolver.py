@@ -28,7 +28,7 @@ is safety, a later phase). Errors:
 from dataclasses import dataclass
 
 import rego_ast as ast
-from errors import RegoCompileError
+from errors import RegoError
 from .rego_builtins import BUILTINS
 from .symtab import SymbolTable
 
@@ -76,8 +76,8 @@ class _Resolver:
         self.st = st
         self.errors = []
 
-    def error(self, code, msg, loc):
-        self.errors.append(RegoCompileError(code, msg, loc))
+    def error(self, code, loc, **values):
+        self.errors.append(RegoError(code, loc, **values))
 
     # ---- scopes
     def rule(self, rule: ast.Rule):
@@ -85,9 +85,7 @@ class _Resolver:
         for a in rule.args or []:
             for v in _vars_in(a):
                 if v.name in ROOTS:
-                    self.error("rego_compile_error",
-                               f"args must not shadow {v.name} "
-                               f"(use a different variable name)", v.loc)
+                    self.error("SEM015", v.loc, name=v.name)
                 v.entry = Local(v.name, "arg")
                 if v.name != WILDCARD:          # `_` binds nothing
                     args[v.name] = v.entry
@@ -127,16 +125,12 @@ class _Resolver:
         if var.name == WILDCARD:
             return
         if var.name in ROOTS:
-            self.error("rego_compile_error",
-                       f"variables must not shadow {var.name} "
-                       f"(use a different variable name)", var.loc)
-        elif var.name in scope:         # wording follows the first declaration
-            self.error("rego_compile_error",
-                       _REDECLARED[scope[var.name].decl].format(var.name),
-                       var.loc)
+            self.error("SEM006", var.loc, name=var.name)
+        elif var.name in scope:         # the code follows the first declaration
+            self.error(_REDECLARED[scope[var.name].decl], var.loc,
+                       name=var.name)
         elif var.name in seen:
-            self.error("rego_compile_error",
-                       f"var {var.name} referenced above", var.loc)
+            self.error("SEM018", var.loc, name=var.name)
         scope[var.name] = Local(var.name, decl)
 
     def implicit(self, node):
@@ -188,15 +182,12 @@ class _Resolver:
         v.entry = self.lookup(v.name, scope)
         if v.entry is not None:
             if v.entry.category == "rule" and v.entry.kind == "function":
-                self.error("rego_type_error",
-                           f"function {self.st.path(v.name)} used without "
-                           f"arguments", v.loc)
+                self.error("SEM009", v.loc, path=self.st.path(v.name))
             return
         if ref is not None:
-            self.error("rego_compile_error", f"undefined ref: {ref}", v.loc)
+            self.error("SEM008", v.loc, ref=ref)
         else:
-            self.error("rego_compile_error", f"var {v.name} is undeclared",
-                       v.loc)
+            self.error("SEM007", v.loc, name=v.name)
 
     def call(self, c, scope):
         for a in c.args:
@@ -220,17 +211,19 @@ class _Resolver:
             e = External(c.name)
         c.entry = e
         if e is None:
-            self.error("rego_type_error", f"undefined function {c.name}",
-                       c.loc)
+            self.error("SEM010", c.loc, name=c.name)
         elif e.category != "external" and e.arity != len(c.args):
-            self.error("rego_type_error",
-                       f"{c.name}: arity mismatch (have {len(c.args)} "
-                       f"argument{'s' if len(c.args) != 1 else ''}, "
-                       f"want {e.arity})", c.loc)
+            n = len(c.args)
+            have = f"{n} argument{'s' if n != 1 else ''}"
+            if e.category == "builtin":
+                self.error("SEM011", c.loc, name=c.name, have=have,
+                           want=e.arity)
+            else:
+                self.error("SEM012", c.loc, path=self.st.path(e.name),
+                           have=have, want=e.arity)
 
 
-_REDECLARED = {"arg": "arg {} redeclared", "some": "var {} declared above",
-               ":=": "var {} assigned above"}
+_REDECLARED = {"arg": "SEM019", "some": "SEM005", ":=": "SEM004"}
 
 
 def _var_nodes(node):

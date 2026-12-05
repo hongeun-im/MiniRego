@@ -1,0 +1,8 @@
+$ cli {case}/input.rego --emit symbols
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:5:1: error[SEM002]: conflicting rules data.a.p found (complete and partial_set)
+{case}/input.rego:7:1: error[SEM002]: conflicting rules data.a.p found (complete and partial_set)
+{case}/input.rego:11:1: error[SEM001]: multiple default rules data.a.q found
+{case}/input.rego:13:1: error[SEM001]: multiple default rules data.a.q found

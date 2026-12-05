@@ -1,0 +1,35 @@
+$ cli {case}/ok.rego --emit types
+rc=0
+--- stdout
+Rule limit: number
+Rule limit: number
+  Expr input.premium : any
+Rule allow: boolean
+  Expr n := count(input.items) : boolean
+  Expr (n + 1) <= limit : boolean
+  Expr name := concat("-", ["a", "b"]) : boolean
+  Expr upper(name) != "" : boolean
+  Expr total := (sum([1, 2, 3]) * 2) : boolean
+  Expr total > 0 : boolean
+  Expr count(blocked) == 0 : boolean
+  local n : number
+  local name : string
+  local total : number
+Rule blocked: set
+  Expr some u in input.users : any
+  Expr u.banned : any
+  local u : any
+Rule msg: string
+--- stderr
+
+$ cli {case}/error.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/error.rego:4:5: error[SEM013]: count: invalid argument(s): have (number), want (array|object|set|string)
+{case}/error.rego:5:5: error[SEM013]: plus: invalid argument(s): have (string, number), want (number, number)
+{case}/error.rego:7:5: error[SEM013]: mul: invalid argument(s): have (string, number), want (number, number)
+{case}/error.rego:8:5: error[SEM013]: upper: invalid argument(s): have (number), want (string)
+{case}/error.rego:9:5: error[SEM013]: minus: invalid argument(s): have (string), want (number)
+{case}/error.rego:10:5: error[SEM013]: plus: invalid argument(s): have (set, number), want (number, number)
+{case}/error.rego:19:8: error[SEM013]: count: invalid argument(s): have (number), want (array|object|set|string)

@@ -1,0 +1,113 @@
+$ cli {repo}/policy.rego --emit tokens
+rc=0
+--- stdout
+PACKAGE(1:1) IDENT(authz)(1:9)
+DEFAULT(3:1) IDENT(allow)(3:9) ASSIGN(:=)(3:15) FALSE(3:18)
+IDENT(allow)(5:1) IF(5:7) LBRACE(5:10)
+IDENT(input)(6:5) DOT(6:10) IDENT(method)(6:11) EQ(==)(6:18) STRING("GET")(6:21)
+IDENT(input)(7:5) DOT(7:10) IDENT(path)(7:11) LBRACK(7:15) NUMBER(0)(7:16) RBRACK(7:17) EQ(==)(7:19) STRING("public")(7:22)
+RBRACE(8:1)
+IDENT(allow)(10:1) IF(10:7) LBRACE(10:10)
+SOME(11:5) IDENT(role)(11:10) IN(11:15) IDENT(input)(11:18) DOT(11:23) IDENT(user)(11:24) DOT(11:28) IDENT(roles)(11:29)
+IDENT(data)(12:5) DOT(12:9) IDENT(admins)(12:10) LBRACK(12:16) IDENT(role)(12:17) RBRACK(12:21)
+RBRACE(13:1)
+EOF
+--- stderr
+
+$ cli {repo}/policy.rego --emit ast
+rc=0
+--- stdout
+Module(package=data.authz)
+├─ Rule(default, complete: allow := false)
+├─ Rule(complete: allow)
+│  ├─ Expr input.method == "GET"
+│  └─ Expr input.path[0] == "public"
+└─ Rule(complete: allow)
+   ├─ Expr some role in input.user.roles
+   └─ Expr data.admins[role]
+--- stderr
+
+$ cli {repo}/policy.rego --emit types
+rc=0
+--- stdout
+Rule allow: boolean
+Rule allow: boolean
+  Expr input.method == "GET" : boolean
+  Expr input.path[0] == "public" : boolean
+Rule allow: boolean
+  Expr some role in input.user.roles : any
+  Expr data.admins[role] : any
+  local role : any
+--- stderr
+
+$ cli {case}/empty.rego --emit tokens
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 1, col 1): unexpected EOF (expected one of: NL, PACKAGE)
+
+$ cli {case}/empty.rego --emit ast
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 1, col 1): unexpected EOF (expected one of: NL, PACKAGE)
+
+$ cli {case}/empty.rego --emit types
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 1, col 1): unexpected EOF (expected one of: NL, PACKAGE)
+
+$ cli {case}/garbage.rego --emit tokens
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 1, col 1): illegal character '@'
+
+$ cli {case}/garbage.rego --emit ast
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 1, col 1): illegal character '@'
+
+$ cli {case}/garbage.rego --emit types
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 1, col 1): illegal character '@'
+
+$ cli {case}/binary.rego --emit tokens
+rc=1
+--- stdout
+--- stderr
+cli.py: {case}/binary.rego is not UTF-8 text
+
+$ cli {case}/binary.rego --emit ast
+rc=1
+--- stdout
+--- stderr
+cli.py: {case}/binary.rego is not UTF-8 text
+
+$ cli {case}/binary.rego --emit types
+rc=1
+--- stdout
+--- stderr
+cli.py: {case}/binary.rego is not UTF-8 text
+
+$ cli {case}/no_such_file.rego --emit tokens
+rc=1
+--- stdout
+--- stderr
+cli.py: cannot read {case}/no_such_file.rego: No such file or directory
+
+$ cli {case}/no_such_file.rego --emit ast
+rc=1
+--- stdout
+--- stderr
+cli.py: cannot read {case}/no_such_file.rego: No such file or directory
+
+$ cli {case}/no_such_file.rego --emit types
+rc=1
+--- stdout
+--- stderr
+cli.py: cannot read {case}/no_such_file.rego: No such file or directory
