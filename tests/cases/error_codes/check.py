@@ -16,9 +16,13 @@ in_doc = (re.findall(r"^\| ((?:LEX|SYN|SEM|IR)\d{3}) \|", doc.read_text("utf-8")
 programs = sorted(p.stem for p in here.glob("*.rego"))
 print("docs/errors.md:", "ok" if sorted(in_doc) == sorted(MESSAGES)
       else f"differs from MESSAGES: {sorted(set(in_doc) ^ set(MESSAGES))}")
-print("programs:", "ok" if programs == sorted(MESSAGES)
-      else f"differ from MESSAGES: {sorted(set(programs) ^ set(MESSAGES))}")
-for code in programs:
+# only the codes of this tree: programs for codes added later are skipped, so
+# older commits still give their recorded output
+missing = sorted(set(MESSAGES) - set(programs))
+print("programs:", "ok" if not missing else f"missing for {missing}")
+for code in sorted(MESSAGES):
+    if code in missing:
+        continue
     p = subprocess.run([sys.executable, str(tree / "cli.py"),
                         str(here / f"{code}.rego"), "--emit",
                         "ir" if code.startswith("IR") else "types"],

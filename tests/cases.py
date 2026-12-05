@@ -111,7 +111,9 @@ CASES = [
     # Every code in docs/errors.md is in errors.MESSAGES and has a program
     # in the case folder that triggers it
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
-     "changes": ["5bce2b9"],
+     # 2d12524: merging main into jinhyun for #33 broke cli.py (ImportError);
+     # 5bce2b9: IR001
+     "changes": ["2d12524", "5bce2b9"],
      "runs": [("check", "check.py")]},
 
     # Error wording decided 2026-12-02: every extra default is its own error
