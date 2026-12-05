@@ -1,0 +1,23 @@
+$ check check.py
+rc=0
+--- stdout
+docs/errors.md: ok
+programs: ok
+LEX001: rc=1 codes=[]
+LEX002: rc=1 codes=[]
+LEX003: rc=1 codes=[]
+SEM001: rc=1 codes=[]
+SEM002: rc=1 codes=[]
+SEM003: rc=1 codes=[]
+SEM004: rc=1 codes=[]
+SEM005: rc=1 codes=[]
+SEM006: rc=1 codes=[]
+SEM007: rc=1 codes=[]
+SEM008: rc=1 codes=[]
+SEM009: rc=1 codes=[]
+SEM010: rc=1 codes=[]
+SEM011: rc=1 codes=[]
+SEM012: rc=1 codes=[]
+SEM013: rc=1 codes=[]
+SYN001: rc=1 codes=[]
+--- stderr

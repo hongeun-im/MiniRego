@@ -1,0 +1,17 @@
+$ cli {repo}/policy.rego --emit ir
+rc=1
+--- stdout
+--- stderr
+ImportError: cannot import name 'RegoCompileError' from 'errors' (<repo>/errors.py)
+
+$ cli {case}/../error_codes/IR001.rego --emit ir
+rc=1
+--- stdout
+--- stderr
+ImportError: cannot import name 'RegoCompileError' from 'errors' (<repo>/errors.py)
+
+$ cli {case}/huge_number.rego --emit ir
+rc=1
+--- stdout
+--- stderr
+ImportError: cannot import name 'RegoCompileError' from 'errors' (<repo>/errors.py)
