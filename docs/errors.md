@@ -28,6 +28,7 @@ programs stay in sync.
 | LEX001 | `illegal character '@'` | a character that starts no token | `allow if input.user == @admin` |
 | LEX002 | `non-terminated string` | a `"` string that does not end on its line | `msg := "hello` |
 | LEX003 | `file is not UTF-8 text` | the file is not valid UTF-8; the position is the first bad byte | a Latin-1 `é` (byte `0xE9`) |
+| LEX004 | `illegal escape sequence \q in string` | a `\` in a string not followed by one of `" \ / b f n r t` or `u` and four hex digits; the position is the `\` | `msg := "a\qb"` |
 
 ## Syntax analysis (`SYN`)
 

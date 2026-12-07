@@ -1,0 +1,11 @@
+$ cli {case}/input.rego --emit tokens
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:1:1: error[LEX001]: illegal character '\ufeff'
+
+$ cli {case}/input.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:1:1: error[LEX001]: illegal character '\ufeff'
