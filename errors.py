@@ -18,6 +18,7 @@ MESSAGES = {
     "LEX001": "illegal character {char!r}",
     "LEX002": "non-terminated string",
     "LEX003": "file is not UTF-8 text",
+    "LEX004": "illegal escape sequence {seq} in string",
     # syntax analysis
     "SYN001": "unexpected {found}{expected}",
     "SYN002": "nesting too deep (more than {limit} levels)",
