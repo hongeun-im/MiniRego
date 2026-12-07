@@ -186,6 +186,9 @@ CASES = [
     {"name": "run_sh", "issues": [], "fixed_in": "83a6257",
      "runs": [("check", "check.py")]},
 
+    {"name": "i44_rule_chain_ir", "issues": [44], "fixed_in": "a7109bf",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

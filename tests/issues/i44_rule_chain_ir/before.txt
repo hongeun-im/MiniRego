@@ -1,0 +1,8 @@
+$ check check.py
+rc=0
+--- stdout
+chain --emit types: rc=0
+chain --emit ir: rc=1 internal compiler error: RecursionError: maximum recursion depth exceeded
+cycle --emit types: rc=0
+cycle --emit ir: rc=2 2:1: error[IR001]: recursive rules: p -> q -> r -> p
+--- stderr

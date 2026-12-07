@@ -2,7 +2,8 @@
 the four phases with exit codes 0 and 2, and when its Python cannot import
 lark it prints one line and exits 1 instead of a traceback. python3 and
 python on PATH are replaced by stubs that runs this interpreter (with or without its
-site-packages), so the result does not depend on the machine."""
+site-packages) and a .venv in the tree is hidden, so the result does not
+depend on the machine."""
 import os
 import subprocess
 import sys
@@ -25,8 +26,14 @@ def call(args, site=True):
             stub.write_text(f'#!/bin/sh\nexec "{sys.executable}"{flag} "$@"\n')
             stub.chmod(0o755)
         env = dict(os.environ, PATH=f"{d}:{os.environ.get('PATH', '')}")
-        p = subprocess.run(["sh", str(run)] + args, cwd=tree, env=env,
-                           capture_output=True, text=True)
+        # the tree without a .venv of its own, so python3 on PATH is used
+        copy = Path(d) / "tree"
+        copy.mkdir()
+        for entry in tree.iterdir():
+            if entry.name != ".venv":
+                (copy / entry.name).symlink_to(entry)
+        p = subprocess.run(["sh", str(copy / "run.sh")] + args, cwd=copy,
+                           env=env, capture_output=True, text=True)
     err = p.stderr.strip().splitlines()
     last = err[-1] if err else ""
     return p.returncode, len(p.stdout.splitlines()), last

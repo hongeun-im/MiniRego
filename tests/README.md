@@ -68,6 +68,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `crash_deep_nesting` | (crash) | `check.py`: 2000단계 중첩 입력이 traceback 대신 syntax error (`a5b9110`부터 `SYN002`) | `9778ddd` | `cf0fc38` |
 | `crash_rule_chain` | (crash) | `check.py`: rule 1000개 연쇄(`p1 := p2`, ...)가 traceback 없이 type check | `6e51d69` | `9778ddd` |
 | `run_sh` | (실행) | `check.py`: `run.sh`의 shebang·실행 권한, 네 phase의 exit code, lark가 없을 때 traceback 없이 한 줄과 exit 1 (`python3`를 이 interpreter로 바꾼 stub 사용) | `83a6257` | `e87b0e7` |
+| `i44_rule_chain_ir` | #44 | `check.py`: rule 12000개 연쇄가 `--emit ir`에서 RecursionError 없이 TAC, 순환은 그대로 IR001 | `a7109bf` | `b2fe9ba` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 (`910c365`부터 `expected.910c365.txt`) | `c1d8d56` | `5c2611a` |
 | `ir_errors` | (오류 처리) | `--emit ir`: 정상 정책, 순환 rule, 너무 큰 수가 IR001 (#33 merge 직후의 `ImportError` 해결) | `5bce2b9` | `26b1d15` (#33 merge, `2d12524`부터 `ImportError`) |
 | `dead_code` | (dead code) | `check.py`: 모든 `.lark` 파일을 어떤 module이 읽고, module 수준의 상수·함수·class가 어딘가에서 쓰임 (grammar 규칙 이름의 builder method 포함) | `6f6079b` | `964d6c7` |
