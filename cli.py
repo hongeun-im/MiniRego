@@ -57,9 +57,6 @@ def run_semantic(module, emit):
 
 
 def main(argv=None) -> int:
-    # The tree passes recurse once per nesting level (`- - - 1`); the default
-    # limit (1000) is reached by about 500 levels.
-    sys.setrecursionlimit(max(sys.getrecursionlimit(), 10000))
     try:
         return run(argv)
     except Exception as e:      # a bug in a phase: no traceback, exit 1
