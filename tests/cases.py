@@ -181,6 +181,11 @@ CASES = [
      "changes": ["2d12524", "5bce2b9"],
      "runs": [("cli", ["{case}/ok.rego", "--emit", "ir"])]},
 
+    # run.sh (2026-12-08, demo checklist): shebang, executable, the four
+    # phases, and one line with exit 1 when lark cannot be imported
+    {"name": "run_sh", "issues": [], "fixed_in": "83a6257",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
