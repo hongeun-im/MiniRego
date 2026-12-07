@@ -1,4 +1,4 @@
-"""Parsing phase: source text -> Lark parse tree (grammar2.lark, LALR).
+"""Parsing phase: source text -> Lark parse tree (grammar.lark, LALR).
 
 Conventions (same as the S-language skeleton):
 * `rule: a b c`  production, `|` separates alternatives.

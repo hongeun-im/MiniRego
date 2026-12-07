@@ -1,6 +1,6 @@
 """AST phase: Lark parse tree -> rego_ast.Module (semantic actions).
 
-Each method is named after a grammar rule or an `-> alias` in grammar2.lark.
+Each method is named after a grammar rule or an `-> alias` in grammar.lark.
 """
 
 import json
