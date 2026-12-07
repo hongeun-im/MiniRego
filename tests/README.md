@@ -68,6 +68,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `crash_deep_nesting` | (crash) | `check.py`: 2000단계 중첩 입력이 traceback 대신 syntax error (`a5b9110`부터 `SYN002`) | `9778ddd` | `cf0fc38` |
 | `crash_rule_chain` | (crash) | `check.py`: rule 1000개 연쇄(`p1 := p2`, ...)가 traceback 없이 type check | `6e51d69` | `9778ddd` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 (`910c365`부터 `expected.910c365.txt`) | `c1d8d56` | `5c2611a` |
+| `ir_errors` | (오류 처리) | `--emit ir`: 정상 정책, 순환 rule, 너무 큰 수가 IR001 (#33 merge 직후의 `ImportError` 해결) | `5bce2b9` | `26b1d15` (#33 merge, `2d12524`부터 `ImportError`) |
 | `bug_grammar_labels` | #7, #8, #10, #16 | `bug`·`grammar` 라벨 이슈를 정책 하나로 | `99d740b` | `9f04332` |
 
 의미 분석 case의 fail case는 해당 `--emit` 값이 아직 없어서 나는 argparse 오류입니다. `semantic_phases_in_cli`의 fail case는 `typecheck.py`가 없는 상태입니다.
