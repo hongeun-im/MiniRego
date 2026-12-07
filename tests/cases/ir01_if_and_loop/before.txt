@@ -1,0 +1,6 @@
+$ cli {case}/ok.rego --emit ir
+rc=2
+--- stdout
+--- stderr
+usage: cli.py [-h] [--tokens] [--emit {tokens,ast,symbols,names,types}] policy
+cli.py: error: argument --emit: invalid choice: 'ir' (choose from tokens, ast, symbols, names, types)

@@ -1,0 +1,8 @@
+$ check check.py
+rc=1
+--- stdout
+grammar2.lark: read
+lexical/tokens.lark: not read by any module
+syntax/grammar.lark: not read by any module
+semantic/rego_builtins.py:11 TYPES
+--- stderr
