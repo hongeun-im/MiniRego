@@ -1,0 +1,16 @@
+$ cli {case}/input.rego --emit tokens
+rc=0
+--- stdout
+1:1  PACKAGE  'package'
+1:9  IDENT    'a'
+3:1  IDENT    'x'
+3:3  ASSIGN   ':='
+3:6  NUMBER   '1'
+4:1  EOF      ''
+--- stderr
+
+$ cli {case}/input.rego --emit types
+rc=0
+--- stdout
+Rule x: number
+--- stderr
