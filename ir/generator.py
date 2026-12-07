@@ -471,23 +471,37 @@ class _Generator(Code):
         self.assign("result", dest)
         self.resume(saved)
 
+    def check_recursion(self):
+        """Depth-first search over the rule dependencies for a cycle. The search
+        keeps its own stack, so a long chain of rules does not hit Python's
+        recursion limit (#44)."""
+        visited = set()
+        for root in self.rules:
+            if root in visited:
+                continue
+            path, on_path = [root], {root}
+            pending = [iter(sorted(self.edges[root]))]
+            while pending:
+                dep = next(pending[-1], None)
+                if dep is None:             # all dependencies of path[-1] done
+                    pending.pop()
+                    done = path.pop()
+                    on_path.discard(done)
+                    visited.add(done)
+                elif dep in on_path:
+                    cycle = " -> ".join(path[path.index(dep):] + [dep])
+                    raise GenerationError(self.rules[dep].defs[0],
+                                          f"recursive rules: {cycle}")
+                elif dep not in visited:
+                    path.append(dep)
+                    on_path.add(dep)
+                    pending.append(iter(sorted(self.edges[dep])))
+
     def finish(self):
         for entry in self.rules.values():
             self.procedure(entry)
 
-        visited = set()
-
-        def check(name, path):
-            if name in path:
-                cycle = " -> ".join(path[path.index(name):] + [name])
-                raise GenerationError(self.rules[name].defs[0], f"recursive rules: {cycle}")
-            if name not in visited:
-                for dep in sorted(self.edges[name]):
-                    check(dep, path + [name])
-                visited.add(name)
-
-        for name in self.rules:
-            check(name, [])
+        self.check_recursion()
 
         procedures, self.code = self.code, []
         self.mark("start")
