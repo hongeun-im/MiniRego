@@ -1,11 +1,13 @@
 """Each phase has its own directory; the root keeps only what several phases
-share (errors.py, rego_ast.py, grammar2.lark) and cli.py, which chains them."""
+share (errors.py, rego_ast.py, the grammar) and cli.py, which chains them.
+The grammar is grammar.lark from #39 on, grammar2.lark before."""
 import sys
 from pathlib import Path
 
 tree = Path(sys.argv[1])
+GRAMMAR = "grammar2.lark" if (tree / "grammar2.lark").exists() else "grammar.lark"
 LAYOUT = {
-    ".": ["cli.py", "errors.py", "rego_ast.py", "grammar2.lark"],
+    ".": ["cli.py", "errors.py", "rego_ast.py", GRAMMAR],
     "lexical": ["__init__.py", "lexer.py"],
     "syntax": ["__init__.py", "parser.py", "ast_builder.py"],
     "semantic": ["__init__.py", "symtab.py", "resolver.py", "typecheck.py",

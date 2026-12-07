@@ -1,0 +1,7 @@
+$ check check.py
+rc=0
+--- stdout
+grammar.lark: True
+grammar2.lark: False
+files naming grammar2: []
+--- stderr

@@ -20,7 +20,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 
 `--history`와 `--at`은 `git archive`로 과거 커밋을 임시 폴더에 풀어 실행하므로 작업 트리는 바뀌지 않습니다. 모두 기대대로면 종료 코드 0입니다.
 
-의도적으로 출력이 바뀐 case(예: `a0996dd`의 오류 형식 변경)는 `cases.py`의 `changes`에 그 커밋을 적고, 그 커밋부터의 출력을 `expected.<sha>.txt`에 둡니다. 작업 트리는 가장 최근 파일과 비교하고, `--history`는 각 변경 커밋에서 새 출력, 그 직전 커밋에서 이전 출력을 추가로 확인합니다. `048014f`(token 한 줄에 하나, kind·text·line·column)로 `i05_phase_modules`, `i13_tokens_match_parser`, `exit_codes`, `all_open_issues`의 `--tokens` 출력이 바뀌었습니다. `a5b9110`(main을 bugfix에 merge)은 bugfix 쪽 case를 새 오류 형식(code)으로, jinhyun 쪽 case를 object literal이 추가된 문법으로 바꿨고, merge 커밋에서는 두 parent 각각에서 이전 출력을 확인합니다. `2d12524`(#33에서 main을 jinhyun에 merge)부터 `26b1d15`까지는 `cli.py`가 없어진 `RegoCompileError`를 import해서 모든 실행이 `ImportError`이고, 그 출력도 기록해 두었습니다. `272eb58`(#26 문구)로 `s3_name_resolution`의 출력이 다시 바뀌었습니다. `a0996dd`로 출력이 바뀐 case: `i06_cli_main`, `i11_expected_keywords`, `s1_symbol_table`, `s3_name_resolution`, `s7_type_check`, `tokens_syntax_error`, `all_open_issues`.
+의도적으로 출력이 바뀐 case(예: `a0996dd`의 오류 형식 변경)는 `cases.py`의 `changes`에 그 커밋을 적고, 그 커밋부터의 출력을 `expected.<sha>.txt`에 둡니다. 작업 트리는 가장 최근 파일과 비교하고, `--history`는 각 변경 커밋에서 새 출력, 그 직전 커밋에서 이전 출력을 추가로 확인합니다. `b4c0de2`(#39, `grammar2.lark` → `grammar.lark`)로 `phase_directories`, `dead_code`의 출력에 나오는 파일 이름이 바뀌었습니다. `048014f`(token 한 줄에 하나, kind·text·line·column)로 `i05_phase_modules`, `i13_tokens_match_parser`, `exit_codes`, `all_open_issues`의 `--tokens` 출력이 바뀌었습니다. `a5b9110`(main을 bugfix에 merge)은 bugfix 쪽 case를 새 오류 형식(code)으로, jinhyun 쪽 case를 object literal이 추가된 문법으로 바꿨고, merge 커밋에서는 두 parent 각각에서 이전 출력을 확인합니다. `2d12524`(#33에서 main을 jinhyun에 merge)부터 `26b1d15`까지는 `cli.py`가 없어진 `RegoCompileError`를 import해서 모든 실행이 `ImportError`이고, 그 출력도 기록해 두었습니다. `272eb58`(#26 문구)로 `s3_name_resolution`의 출력이 다시 바뀌었습니다. `a0996dd`로 출력이 바뀐 case: `i06_cli_main`, `i11_expected_keywords`, `s1_symbol_table`, `s3_name_resolution`, `s7_type_check`, `tokens_syntax_error`, `all_open_issues`.
 
 출력을 바꾸는 수정을 했다면 `--record`로 다시 기록할 수 있지만, 기록된 파일의 diff를 반드시 직접 확인해야 합니다.
 
@@ -69,6 +69,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `crash_rule_chain` | (crash) | `check.py`: rule 1000개 연쇄(`p1 := p2`, ...)가 traceback 없이 type check | `6e51d69` | `9778ddd` |
 | `run_sh` | (실행) | `check.py`: `run.sh`의 shebang·실행 권한, 네 phase의 exit code, lark가 없을 때 traceback 없이 한 줄과 exit 1 (`python3`를 이 interpreter로 바꾼 stub 사용) | `83a6257` | `e87b0e7` |
 | `i44_rule_chain_ir` | #44 | `check.py`: rule 12000개 연쇄가 `--emit ir`에서 RecursionError 없이 TAC, 순환은 그대로 IR001 | `a7109bf` | `b2fe9ba` |
+| `i39_grammar_name` | #39 | `check.py`: 문법 파일이 `grammar.lark`이고 `grammar2.lark`가 없으며, module·README·`docs/`에 `grammar2`라는 이름이 남아 있지 않음 | `b4c0de2` | `afd1b43` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 (`910c365`부터 `expected.910c365.txt`) | `c1d8d56` | `5c2611a` |
 | `ir_errors` | (오류 처리) | `--emit ir`: 정상 정책, 순환 rule, 너무 큰 수가 IR001 (#33 merge 직후의 `ImportError` 해결) | `5bce2b9` | `26b1d15` (#33 merge, `2d12524`부터 `ImportError`) |
 | `dead_code` | (dead code) | `check.py`: 모든 `.lark` 파일을 어떤 module이 읽고, module 수준의 상수·함수·class가 어딘가에서 쓰임 (grammar 규칙 이름의 builder method 포함) | `6f6079b` | `964d6c7` |
