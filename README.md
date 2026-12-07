@@ -24,7 +24,7 @@ Run one command for the phase you want. Replace `myfile.src` with your policy pa
 ./run.sh --phase ir    myfile.src    # three-address code (--emit ir)
 ```
 
-The wrapper takes exactly `--phase PHASE SOURCE`. It finds `cli.py` beside the script and invokes `python3` from your `PATH`. Relative source paths start in your current directory. Quote paths that contain spaces.
+The wrapper takes exactly `--phase PHASE SOURCE`. It finds `cli.py` beside the script and runs it with `.venv/bin/python` beside the script if that exists, otherwise with `python3` from your `PATH`, so the virtual environment does not need to be active. If that Python cannot import Lark, the wrapper prints one line saying so and exits with `1`. Relative source paths start in your current directory. Quote paths that contain spaces.
 
 Each phase runs its prerequisites. `sema` builds the symbol table, resolves names, and checks types. `ir` prints the TAC listing after semantic analysis succeeds.
 
@@ -102,10 +102,10 @@ ir/        __init__.py  generator.py  tac.py
 | `ir/generator.py` | IR generation | Analyzed `Module` and symbol table → TAC `Program` (`generate_ir`) |
 | `ir/tac.py` | TAC | `Code` emits instructions and labels. `Program` stores the listing and rule entry labels. `dump_ir` formats the listing as text. |
 | `rego_ast.py` | shared | AST node definitions follow the OPA AST. Syntax analysis builds the tree, semantic analysis annotates it, and IR generation reads it. |
-| `errors.py` | shared | Diagnostic codes and messages (`MESSAGES`), `RegoError`, `RegoLexError`, `RegoParseError`, and `RegoCompileError` |
+| `errors.py` | shared | Diagnostic codes and messages (`MESSAGES`), `RegoError`, and its subclasses `RegoLexError` and `RegoParseError` |
 | `grammar2.lark` | shared | Grammar. Terminals are used by the lexer, and productions by the parser |
 | `cli.py` | driver | `main(argv)` runs phases through the requested `--emit` output and reports diagnostics |
-| `run.sh` | launcher | `--phase PHASE SOURCE` → `python3 cli.py --emit MODE -- SOURCE` |
+| `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python` (or `python3`) `cli.py --emit MODE -- SOURCE` |
 
 The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`.
 
@@ -118,22 +118,28 @@ The parser uses Lark's contextual lexer. As a result, keywords such as `contains
 | body | `if { ... }`, `if expr` without braces, separated by newlines or `;` | `allow if input.ok` |
 | body expressions | `some x [in xs]`, `some k, v in xs`, `not`, `:=`, `=` | `some role in input.user.roles`, `some name, score in input.scores` |
 | operators | `\|`, `&`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `/`, `%`, unary `-` | `x := (1 + 2) * 3` |
-| term | ref (`a.b[c]`), function call (including dotted names), number, string, `true`/`false`/`null`, array | `time.now_ns()`, `[1, -2]` |
+| term | ref (`a.b[c]`), function call (including dotted names), number, string, `true`/`false`/`null`, array, object | `time.now_ns()`, `[1, -2]`, `{"role": "admin", "level": 3}` |
 
-Not supported: object and set literals (under consideration for #9), comprehensions, `every`, `with`, raw strings (`` `...` ``).
+Not supported:
+
+- Set literals such as `{1, 2}` (#9, decision (a)). Together with bodies without braces (`allow if expr`), `allow if {x}` could be read both as a body and as a set, which is an LALR(1) conflict. Partial set rules (`p contains x if ...`) are supported.
+- Calls in output-argument form such as `count(xs, n)`, which bind the result to the last argument. A call whose argument count differs from the arity is an `arity mismatch` (SEM011, SEM012).
+- Array and object literals that span several lines. A line break is not allowed inside `[...]` or `{...}`.
+- Comprehensions, `every`, `with`, and raw strings (`` `...` ``).
+- Expressions nested more than 200 levels deep. They are rejected with `nesting too deep` (SYN002) before Python's recursion limit is reached.
 
 ## Semantic Analysis
 
 | Phase | Description | Errors |
 | --- | --- | --- |
-| Symbol table | One entry per rule name (`add_entry` and `lookup`). Definitions with the same name are merged, and imports are also added as entries | `multiple default rules`, `conflicting rules` (different kinds or different function arities) |
-| Name resolution | Resolves names to locals (arguments, `some`, `:=`, implicit bindings), rules, imports, the `input`/`data` roots, built-ins, or external functions | `var x assigned above`, `var x declared above`, `variables must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
-| Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)` |
+| Symbol table | One entry per rule name (`add_entry` and `lookup`). Definitions with the same name are merged, and imports are also added as entries | `multiple default rules`, `conflicting rules` (different kinds or different function arities), `rules must not shadow input`, `import must not shadow import`, `rule x conflicts with import` (#22, decision B) |
+| Name resolution | Resolves names to locals (arguments, `some`, `:=`, implicit bindings), rules, imports, the `input`/`data` roots, built-ins, or external functions. A call without a dot finds a function of the same package before a built-in, and `data.<this package>.f(...)` resolves to the same function | `var x assigned above`, `var x declared above`, `arg x redeclared`, `var x referenced above`, `variables must not shadow input`, `args must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
+| Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)`, and `match error` when the two sides of `=` have different types |
 
-Name resolution collects declarations before resolving uses within each rule body. After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
+Name resolution collects declarations before resolving uses within each rule body. The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
 
 ## IR Generation
 
 `./run.sh --phase ir myfile.src` prints classical three-address code for the module. The listing uses copies, unary and binary assignments, labels, and conditional and unconditional `goto` instructions.
 
-For `some name, score in input.scores`, the generator emits a loop over key/value pairs. A failed body condition can jump to the next pair. An `else` branch is tried when the preceding branch produces no result, and a default applies when all ordinary definitions produce no result. If the generator raises `GenerationError`, the CLI reports a `rego_compile_error` at the source location supplied by the generator and exits with status `2`.
+For `some name, score in input.scores`, the generator emits a loop over key/value pairs. A failed body condition can jump to the next pair. An `else` branch is tried when the preceding branch produces no result, and a default applies when all ordinary definitions produce no result. If the generator raises `GenerationError`, the CLI reports it as `IR001` at the source location supplied by the generator and exits with status `2`.
