@@ -66,9 +66,12 @@ def main(argv=None) -> int:
 
 
 def read_source(path):
-    """The file's text; a RegoError when it is not UTF-8 text."""
+    """The file's text without a leading UTF-8 BOM; a RegoError when it is
+    not UTF-8 text."""
     with open(path, "rb") as f:
         data = f.read()
+    if data.startswith(b"\xef\xbb\xbf"):    # UTF-8 BOM (some editors add it)
+        data = data[3:]
     try:
         return data.decode("utf-8")
     except UnicodeDecodeError as e:
