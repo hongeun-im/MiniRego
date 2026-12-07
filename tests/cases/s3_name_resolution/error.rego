@@ -6,7 +6,7 @@ allow if {
     y == 1
     foo.bar == 1
     nosuch(1)
-    count(1, 2)
+    count(1, 2, 3)
     f(1, 2)
     input := 3
 }

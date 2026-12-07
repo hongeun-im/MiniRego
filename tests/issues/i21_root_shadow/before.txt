@@ -1,0 +1,9 @@
+$ cli {case}/input.rego --emit names
+rc=0
+--- stdout
+Rule input (line 3)
+Rule f (line 5)
+     5:3 data -> local(arg)
+Rule allow (line 7)
+    7:10 input -> rule complete
+--- stderr

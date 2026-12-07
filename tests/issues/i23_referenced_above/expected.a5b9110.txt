@@ -1,0 +1,12 @@
+$ cli {case}/referenced.rego --emit names
+rc=2
+--- stdout
+--- stderr
+{case}/referenced.rego:5:5: error[SEM018]: var x referenced above
+
+$ cli {case}/redeclare.rego --emit names
+rc=2
+--- stdout
+--- stderr
+{case}/redeclare.rego:5:5: error[SEM005]: var x declared above
+{case}/redeclare.rego:9:5: error[SEM019]: arg y redeclared

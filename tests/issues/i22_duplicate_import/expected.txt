@@ -1,0 +1,5 @@
+$ cli {case}/input.rego --emit symbols
+rc=1
+--- stdout
+--- stderr
+rego_compile_error (line 4, col 1): import must not shadow import input.user

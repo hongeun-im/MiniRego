@@ -1,0 +1,8 @@
+$ check check.py
+rc=0
+--- stdout
+array: rc=1 rego_parse_error (line 2, col 201): nesting too deep (more than 200 levels)
+minus: rc=1 rego_parse_error (line 2, col 201): nesting too deep (more than 200 levels)
+plus: rc=1 rego_parse_error (line 2, col 7230): nesting too deep (more than 200 levels)
+object: rc=1 rego_parse_error (line 2, col 589): nesting too deep (more than 200 levels)
+--- stderr

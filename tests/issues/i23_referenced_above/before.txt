@@ -1,0 +1,15 @@
+$ cli {case}/referenced.rego --emit names
+rc=0
+--- stdout
+Rule allow (line 3)
+     4:5 x -> local(:=)
+     5:5 x -> local(:=)
+--- stderr
+
+$ cli {case}/redeclare.rego --emit names
+rc=1
+--- stdout
+--- stderr
+2 errors occurred:
+rego_compile_error (line 5, col 5): var x assigned above
+rego_compile_error (line 9, col 5): var y assigned above

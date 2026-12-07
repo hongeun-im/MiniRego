@@ -1,11 +1,17 @@
 $ cli {case}/object.rego
-rc=2
+rc=1
 --- stdout
 --- stderr
-{case}/object.rego:2:8: error[SYN001]: unexpected LBRACE '{' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
+rego_parse_error (line 3, col 8): unexpected LBRACE '{' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
+
+$ cli {case}/object.rego --emit types
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 3, col 8): unexpected LBRACE '{' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
 
 $ cli {case}/set.rego
-rc=2
+rc=1
 --- stdout
 --- stderr
-{case}/set.rego:2:6: error[SYN001]: unexpected LBRACE '{' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)
+rego_parse_error (line 2, col 6): unexpected LBRACE '{' (expected one of: FALSE, IDENT, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)

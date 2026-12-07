@@ -33,12 +33,15 @@ CASES = [
      "runs": [("cli", ["{case}/input.rego"])]},
     {"name": "i08_negative_head_value", "issues": [8], "fixed_in": "e5b5a5c",
      "runs": [("cli", ["{case}/input.rego"])]},
-    {"name": "i09_object_set_literals", "issues": [9], "fixed_in": None,
-     "runs": [("cli", ["{case}/object.rego"]), ("cli", ["{case}/set.rego"])]},
+    {"name": "i09_object_set_literals", "issues": [9], "fixed_in": "910c365",
+     "changes": ["a5b9110"],
+     "runs": [("cli", ["{case}/object.rego"]),
+              ("cli", ["{case}/object.rego", "--emit", "types"]),
+              ("cli", ["{case}/set.rego"])]},
     {"name": "i10_dotted_calls", "issues": [10], "fixed_in": "99d740b",
      "runs": [("cli", ["{case}/input.rego"])]},
     {"name": "i11_expected_keywords", "issues": [11], "fixed_in": "61b7a88",
-     "changes": ["a0996dd"],
+     "changes": ["910c365", "a0996dd", "2d12524", "a5b9110"],   # 910c365: #9 `{`
      "runs": [("cli", ["{case}/input.rego"])]},
     {"name": "i12_cwd_independent", "issues": [12], "fixed_in": "1acfc46",
      "runs": [("cli_outside", ["{repo}/policy.rego"])]},
@@ -51,6 +54,42 @@ CASES = [
      "runs": [("check", "check.py")]},
     {"name": "i16_else_prefix", "issues": [16], "fixed_in": "9f04332",
      "runs": [("cli", ["{case}/input.rego"])]},
+    {"name": "i25_argparse_quotes", "issues": [25], "fixed_in": "9203771",
+     "runs": [("check", "check.py")]},
+
+    # Bug fixes on the bugfix branch (2026-12-02)
+    {"name": "i20_builtin_shadow", "issues": [20], "fixed_in": "7238e6c",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i21_root_shadow", "issues": [21], "fixed_in": "61874e7",
+     "changes": ["a5b9110"],
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i22_duplicate_import", "issues": [22], "fixed_in": "7945555",
+     "changes": ["a5b9110"],
+     "runs": [("cli", ["{case}/input.rego", "--emit", "symbols"])]},
+    {"name": "i22_import_rule_clash", "issues": [22], "fixed_in": "67034f8",
+     "changes": ["a5b9110"],
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i23_referenced_above", "issues": [23], "fixed_in": "e852ccf",
+     "changes": ["a5b9110"],
+     "runs": [("cli", ["{case}/referenced.rego", "--emit", "names"]),
+              ("cli", ["{case}/redeclare.rego", "--emit", "names"])]},
+    {"name": "i24_match_error", "issues": [24], "fixed_in": "2c95d32",
+     "changes": ["a5b9110"],
+     "runs": [("cli", ["{case}/input.rego", "--emit", "types"])]},
+    {"name": "i27_own_abs_call", "issues": [27], "fixed_in": "cf0fc38",
+     "changes": ["a5b9110"],
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i29_wildcard_arg", "issues": [29], "fixed_in": "5486c1e",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "names"])]},
+    {"name": "i31_comment_check", "issues": [31], "fixed_in": "e808eb3",
+     "changes": ["a5b9110"],
+     "runs": [("check", "check.py")]},
+    # Crashes (Python traceback instead of an error message)
+    {"name": "crash_deep_nesting", "issues": [], "fixed_in": "9778ddd",
+     "changes": ["a5b9110"],
+     "runs": [("check", "check.py")]},
+    {"name": "crash_rule_chain", "issues": [], "fixed_in": "6e51d69",
+     "runs": [("check", "check.py")]},
 
     # Combined cases
     # Design decision (2026-11-29): phases are chained in cli.py only
@@ -64,7 +103,7 @@ CASES = [
      "runs": [("cli", ["{case}/ok.rego", "--emit", "symbols"]),
               ("cli", ["{case}/error.rego", "--emit", "symbols"])]},
     {"name": "s3_name_resolution", "issues": [], "fixed_in": "6c59149",
-     "changes": ["a0996dd", "272eb58"],
+     "changes": ["a0996dd", "272eb58", "2d12524", "a5b9110"],
      "runs": [("cli", ["{case}/ok.rego", "--emit", "names"]),
               ("cli", ["{case}/error.rego", "--emit", "names"])]},
     {"name": "s7_type_check", "issues": [], "fixed_in": "d161464",
@@ -82,7 +121,7 @@ CASES = [
     # Error handling (2026-12-02): a syntax error reported by --tokens is the
     # one the parser reports (expected keywords, EOF position)
     {"name": "tokens_syntax_error", "issues": [], "fixed_in": "2b76d74",
-     "changes": ["a0996dd"],
+     "changes": ["a0996dd", "2d12524", "a5b9110"],
      "runs": [("cli", ["{case}/keyword.rego", "--tokens"]),
               ("cli", ["{case}/keyword.rego"]),
               ("cli", ["{case}/eof.rego", "--tokens"]),
@@ -112,8 +151,8 @@ CASES = [
     # in the case folder that triggers it
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
      # 2d12524: merging main into jinhyun for #33 broke cli.py (ImportError);
-     # 5bce2b9: IR001
-     "changes": ["2d12524", "5bce2b9"],
+     # 5bce2b9: IR001 on main, a5b9110: IR001 and the bug fixes' codes here
+     "changes": ["2d12524", "5bce2b9", "a5b9110"],
      "runs": [("check", "check.py")]},
 
     # Error wording decided 2026-12-02: every extra default is its own error
@@ -145,7 +184,7 @@ CASES = [
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
-     "changes": ["a0996dd", "048014f"],
+     "changes": ["910c365", "a0996dd", "048014f", "2d12524", "a5b9110"],   # 910c365: #9 `{`
      "runs": [("cli", ["{case}/input.rego"]),
               ("cli", ["{case}/input.rego", "--tokens"]),
               ("cli", ["{case}/error.rego"]),

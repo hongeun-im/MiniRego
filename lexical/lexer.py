@@ -44,12 +44,12 @@ def tokens(source: str):
 
 def dump_tokens(source: str) -> str:
     """One token per line: `line:col  KIND  'text'`, then EOF at the end of
-    the input. Newlines and comments are skipped."""
+    the input. Newlines are skipped."""
     rows, end = [], (1, 1)
     try:
         for tok in tokens(source):
             end = (tok.end_line, tok.end_column)
-            if tok.type not in ("_NL", "COMMENT"):
+            if tok.type != "_NL":   # comments are %ignore-d by the grammar
                 rows.append((f"{tok.line}:{tok.column}", tok.type.lstrip("_"),
                              repr(str(tok))))
     except UnexpectedInput as e:

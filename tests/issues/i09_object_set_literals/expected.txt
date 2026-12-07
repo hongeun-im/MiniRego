@@ -1,0 +1,45 @@
+$ cli {case}/object.rego
+rc=0
+--- stdout
+Module(package=data.a)
+├─ Rule(complete: obj := {"role": "admin", "level": 3})
+├─ Rule(complete: o := {})
+├─ Rule(complete: nested := {"a": [1, {"b": 2}], 3: null})
+├─ Rule(complete: allow)
+│  └─ Expr input.x == {"a": 1}
+├─ Rule(complete: allow)
+│  └─ Expr x
+├─ Rule(function: f({"k": v}) := v)
+├─ Rule(complete: g)
+│  ├─ Expr {"user": u} = input
+│  ├─ Expr u.name == "x"
+│  └─ Expr n := count({"a": 1})
+└─ Rule(complete: x := 1)
+--- stderr
+
+$ cli {case}/object.rego --emit types
+rc=0
+--- stdout
+Rule obj: object
+Rule o: object
+Rule nested: object
+Rule allow: boolean
+  Expr input.x == {"a": 1} : boolean
+Rule allow: boolean
+  Expr x : number
+Rule f: any
+  local v : any
+Rule g: boolean
+  Expr {"user": u} = input : boolean
+  Expr u.name == "x" : boolean
+  Expr n := count({"a": 1}) : boolean
+  local u : any
+  local n : number
+Rule x: number
+--- stderr
+
+$ cli {case}/set.rego
+rc=1
+--- stdout
+--- stderr
+rego_parse_error (line 2, col 13): unexpected COMMA ',' (expected one of: COLON, PIPE)

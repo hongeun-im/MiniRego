@@ -1,0 +1,6 @@
+$ cli {case}/input.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:4:5: error[SEM020]: match error: left number, right string
+{case}/input.rego:6:5: error[SEM020]: match error: left number, right string

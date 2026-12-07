@@ -5,6 +5,10 @@ one per import. Rules in Rego may have several definitions with the same
 name (`allow if {...}` twice), so add_entry merges them and reports the
 combinations Rego forbids:
     multiple default rules       every `default` after the first of one rule
+    rules must not shadow input  a rule named `input` or `data`
+    import must not shadow import   two imports bind the same name
+    rule x conflicts with import    a rule has the name an import binds
+                                    (#22, team decision B)
     conflicting rules            one name defined with two kinds, or a
                                  function defined with two arities
 """
@@ -35,6 +39,9 @@ class ImportEntry:
     category = "import"
 
 
+# Root documents; a rule, argument or variable of that name would hide them.
+ROOT_NAMES = ("input", "data")
+
 # Imports that only switch on language features; they bind no name.
 _FEATURE_IMPORTS = ("future", "rego")
 
@@ -52,9 +59,14 @@ class SymbolTable:
         return self.entries.get(name)
 
     def add_entry(self, rule: ast.Rule):
+        if rule.name in ROOT_NAMES:
+            self._error("SEM014", rule.loc, name=rule.name)
         e = self.entries.get(rule.name)
+        if e is not None and e.category == "import":
+            self._error("SEM017", rule.loc, name=rule.name, path=e.path)
+            return                      # the name stays the import
         arity = len(rule.args) if rule.args is not None else None
-        if e is None or e.category != "rule":
+        if e is None:
             e = RuleEntry(rule.name, rule.kind, arity)
             self.entries[rule.name] = e
         elif e.kind != rule.kind:
@@ -76,6 +88,10 @@ class SymbolTable:
         last = imp.path.terms[-1]
         name = imp.alias or (last.value if isinstance(last, ast.String)
                              else str(last))
+        prev = self.entries.get(name)
+        if prev is not None:            # only imports are added so far
+            self._error("SEM016", imp.loc, path=prev.path)
+            return
         self.entries[name] = ImportEntry(name, imp.path)
 
     def _error(self, code, loc, **values):

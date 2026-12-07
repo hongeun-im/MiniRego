@@ -1,0 +1,5 @@
+$ cli {case}/input.rego --emit names
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:5:10: error[SEM012]: function data.a.f has arity 1, got 2 arguments

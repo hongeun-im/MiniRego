@@ -10,6 +10,7 @@ from typing import Optional
 from lark import Transformer, Tree, v_args
 
 import rego_ast as ast
+from errors import RegoParseError
 
 
 # Small helper objects used only while building the AST.
@@ -206,6 +207,12 @@ class ASTBuilder(Transformer):
     def array(self, meta, children):
         return _at(ast.Array(list(children)), meta)
 
+    def object(self, meta, children):
+        return _at(ast.Object(list(children)), meta)
+
+    def obj_item(self, meta, children):
+        return (children[0], children[1])
+
     def var(self, meta, children):
         tok = children[0]
         node = ast.Var(str(tok))
@@ -235,7 +242,27 @@ class ASTBuilder(Transformer):
         return _at(ast.Null(), meta)
 
 
+# The builder and the semantic phases walk the tree recursively; deeper input
+# (e.g. 1000 nested `[`) would end in a Python RecursionError, so it is
+# rejected up front with a parse error at the first node that is too deep.
+MAX_DEPTH = 200
+
+
+def _check_depth(tree: Tree):
+    stack = [(tree, 1)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > MAX_DEPTH:
+            line, col = (node.meta.line, node.meta.column) \
+                if not node.meta.empty else (0, 0)
+            raise RegoParseError("SYN002", (line, col), limit=MAX_DEPTH)
+        stack.extend((c, depth + 1) for c in node.children
+                     if isinstance(c, Tree))
+
+
 def build_ast(tree: Tree) -> ast.Module:
+    """Raises RegoParseError when the tree is nested deeper than MAX_DEPTH."""
+    _check_depth(tree)
     return ASTBuilder().transform(tree)
 
 

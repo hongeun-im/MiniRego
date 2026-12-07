@@ -20,6 +20,7 @@ MESSAGES = {
     "LEX003": "file is not UTF-8 text",
     # syntax analysis
     "SYN001": "unexpected {found}{expected}",
+    "SYN002": "nesting too deep (more than {limit} levels)",
     # symbol table
     "SEM001": "multiple default rules {path} found",
     "SEM002": "conflicting rules {path} found ({kind1} and {kind2})",
@@ -39,6 +40,14 @@ MESSAGES = {
     "SEM013": "{name}: invalid argument(s): have ({have}), want {want}",
     # intermediate representation (three-address code)
     "IR001": "{msg}",
+    # added with the bug fixes (#21-#24)
+    "SEM014": "rules must not shadow {name} (use a different rule name)",
+    "SEM015": "args must not shadow {name} (use a different variable name)",
+    "SEM016": "import must not shadow import {path}",
+    "SEM017": "rule {name} conflicts with import {path}",
+    "SEM018": "var {name} referenced above",
+    "SEM019": "arg {name} redeclared",
+    "SEM020": "match error: left {left}, right {right}",
 }
 
 

@@ -1,0 +1,6 @@
+$ check check.py
+rc=0
+--- stdout
+rules: rc=0, 1000 lines, first: Rule p1: number 
+functions: rc=0, 2000 lines, first: Rule f1: number 
+--- stderr

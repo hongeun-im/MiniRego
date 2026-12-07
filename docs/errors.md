@@ -34,6 +34,7 @@ programs stay in sync.
 | Code | Message | Cause | Example |
 | --- | --- | --- | --- |
 | SYN001 | `unexpected RBRACE '}' (expected one of: ...)` | a token, or the end of the file (`EOF`), where the grammar does not allow it; lists up to 10 tokens that would fit. An empty file is `unexpected EOF (expected one of: NL, PACKAGE)`. Rego syntax outside the MiniRego subset is also reported here. | `x := }` |
+| SYN002 | `nesting too deep (more than 200 levels)` | the parse tree is nested deeper than 200 levels; rejected before the later phases, which walk the tree recursively | `x := [[[[ … 1 … ]]]]` with 200 `[` |
 
 ## Semantic analysis (`SEM`)
 
@@ -46,13 +47,16 @@ programs stay in sync.
 | SEM001 | `multiple default rules <path> found` | every `default` after the first for the same rule (one error each) | `default allow := false` and `default allow := true` |
 | SEM002 | `conflicting rules <path> found (<kind> and <kind>)` | one name defined as two kinds of rule (complete, partial_set, partial_object, function) | `users contains "alice"` and `users := ["bob"]` |
 | SEM003 | `conflicting rules <path> found (arity <n> and <m>)` | one function defined with two numbers of arguments | `f(x) := x` and `f(x, y) := x + y` |
+| SEM014 | `rules must not shadow input (use a different rule name)` | a rule named `input` or `data` | `input := 1` (as a rule) |
+| SEM016 | `import must not shadow import input.user` | two imports bound to the same name | `import input.user` and `import data.accounts.user` |
+| SEM017 | `rule user conflicts with import input.user` | a rule with the same name as an import | `import input.user` and `user := 1` |
 
 ### Name resolution
 
 | Code | Message | Cause | Example |
 | --- | --- | --- | --- |
-| SEM004 | `var x assigned above` | `:=` on a variable already declared in the same body | `x := 1` then `x := 2` |
-| SEM005 | `var x declared above` | `some` on a variable already declared in the same body | `some x` then `some x` |
+| SEM004 | `var x assigned above` | a second declaration of a variable first declared with `:=` in the same body | `x := 1` then `x := 2` |
+| SEM005 | `var x declared above` | a second declaration of a variable first declared with `some` in the same body | `some x` then `some x` |
 | SEM006 | `variables must not shadow input (use a different variable name)` | declaring a local named `input` or `data` | `input := 1` |
 | SEM007 | `var x is undeclared` | a variable that no rule, import, argument, `some`, `:=` or `=` declares | `user == "admin"` |
 | SEM008 | `undefined ref: a.b` | a reference whose first name is not declared | `users.admin == true` |
@@ -60,12 +64,16 @@ programs stay in sync.
 | SEM010 | `undefined function f` | a call to a name that is neither a built-in nor a function rule | `is_admin(input.user)` |
 | SEM011 | `count: arity mismatch (have 3 arguments, want 1)` | a built-in called with the wrong number of arguments | `count(1, 2, 3)` |
 | SEM012 | `function <path> has arity 1, got 2 arguments` | a function rule called with the wrong number of arguments | `f(1, 2)` for `f(x) := x` |
+| SEM015 | `args must not shadow data (use a different variable name)` | a function argument named `input` or `data` | `f(data) := 1` |
+| SEM018 | `var x referenced above` | `:=` on a variable that an earlier line of the same body already used | `x == 1` then `x := 2` |
+| SEM019 | `arg y redeclared` | `:=` or `some` on a function argument | `f(y) := z if { y := 1 ... }` |
 
 ### Type checking
 
 | Code | Message | Cause | Example |
 | --- | --- | --- | --- |
 | SEM013 | `upper: invalid argument(s): have (number), want (string)` | a built-in or operator applied to arguments of the wrong type; `want` lists every accepted signature | `upper(10)`, `"a" + 1` |
+| SEM020 | `match error: left number, right string` | `=` between two values whose types can never be equal | `1 = "a"` |
 
 ## Intermediate representation (`IR`)
 

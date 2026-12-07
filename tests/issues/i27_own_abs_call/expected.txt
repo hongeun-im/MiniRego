@@ -1,0 +1,5 @@
+$ cli {case}/input.rego --emit names
+rc=1
+--- stdout
+--- stderr
+rego_type_error (line 5, col 10): data.a.f: arity mismatch (have 2 arguments, want 1)
