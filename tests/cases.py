@@ -116,6 +116,7 @@ CASES = [
     # Design decision (2026-11-29): one directory per phase, shared files
     # at the root
     {"name": "phase_directories", "issues": [], "fixed_in": "a04dc87",
+     "changes": ["b4c0de2"],
      "runs": [("check", "check.py")]},
 
     # Error handling (2026-12-02): a syntax error reported by --tokens is the
@@ -172,6 +173,7 @@ CASES = [
     # Dead code (2026-12-05, demo checklist): every grammar file is read and
     # every module-level name is used
     {"name": "dead_code", "issues": [], "fixed_in": "6f6079b",
+     "changes": ["b4c0de2"],
      "runs": [("check", "check.py")]},
 
     # IR (#32, 2026-12-03): the three-address code of a policy with an
@@ -187,6 +189,9 @@ CASES = [
      "runs": [("check", "check.py")]},
 
     {"name": "i44_rule_chain_ir", "issues": [44], "fixed_in": "a7109bf",
+     "runs": [("check", "check.py")]},
+
+    {"name": "i39_grammar_name", "issues": [39], "fixed_in": "b4c0de2",
      "runs": [("check", "check.py")]},
 
     # Every issue open on 2026-11-29 except #9, in one case

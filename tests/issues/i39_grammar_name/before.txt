@@ -1,0 +1,7 @@
+$ check check.py
+rc=0
+--- stdout
+grammar.lark: False
+grammar2.lark: True
+files naming grammar2: ['cli.py', 'lexical/lexer.py', 'syntax/ast_builder.py', 'syntax/parser.py', 'README.md']
+--- stderr

@@ -10,7 +10,7 @@ output; each phase module exposes just its own step:
     semantic/typecheck.check_types(module, st)
                                           sets .type on expressions -> errors
 ir/generator.generate_ir(module, st)  analyzed module -> three-address code
-Shared by several phases, at the root: errors.py, rego_ast.py, grammar2.lark.
+Shared by several phases, at the root: errors.py, rego_ast.py, grammar.lark.
 
 `--emit X` runs the phases up to X and prints X's output. Errors are printed
 one per line, `<file>:<line>:<col>: error[CODE]: message` (codes in

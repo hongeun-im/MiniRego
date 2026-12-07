@@ -1,0 +1,9 @@
+$ check check.py
+rc=0
+--- stdout
+./: ok
+lexical/: ok
+syntax/: ok
+semantic/: ok
+root .py/.lark: ['cli.py', 'errors.py', 'grammar.lark', 'rego_ast.py']
+--- stderr

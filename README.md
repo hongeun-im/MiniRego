@@ -83,7 +83,7 @@ policy.rego:2:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, I
 Each phase has its own directory. `run.sh` translates the phase name into a CLI option. `cli.py` reads the source file, connects the phases, and prints the selected output.
 
 ```text
-run.sh  cli.py  errors.py  rego_ast.py  grammar2.lark
+run.sh  cli.py  errors.py  rego_ast.py  grammar.lark
 lexical/   lexer.py
 syntax/    parser.py  ast_builder.py
 semantic/  symtab.py  resolver.py  typecheck.py  rego_builtins.py
@@ -103,7 +103,7 @@ ir/        __init__.py  generator.py  tac.py
 | `ir/tac.py` | TAC | `Code` emits instructions and labels. `Program` stores the listing and rule entry labels. `dump_ir` formats the listing as text. |
 | `rego_ast.py` | shared | AST node definitions follow the OPA AST. Syntax analysis builds the tree, semantic analysis annotates it, and IR generation reads it. |
 | `errors.py` | shared | Diagnostic codes and messages (`MESSAGES`), `RegoError`, and its subclasses `RegoLexError` and `RegoParseError` |
-| `grammar2.lark` | shared | Grammar. Terminals are used by the lexer, and productions by the parser |
+| `grammar.lark` | shared | Grammar. Terminals are used by the lexer, and productions by the parser |
 | `cli.py` | driver | `main(argv)` runs phases through the requested `--emit` output and reports diagnostics |
 | `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python` (or `python3`) `cli.py --emit MODE -- SOURCE` |
 

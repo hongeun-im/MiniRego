@@ -1,0 +1,6 @@
+$ check check.py
+rc=0
+--- stdout
+grammar.lark: read
+no unused module-level names
+--- stderr

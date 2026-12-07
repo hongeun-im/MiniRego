@@ -1,4 +1,4 @@
-"""#31: dump_tokens no longer checks for COMMENT tokens (grammar2.lark
+"""#31: dump_tokens no longer checks for COMMENT tokens (grammar.lark
 %ignore-s comments, so the parser never yields one), and a commented policy
 still dumps the same tokens."""
 import re
