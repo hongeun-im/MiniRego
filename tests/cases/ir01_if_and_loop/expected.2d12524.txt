@@ -1,0 +1,5 @@
+$ cli {case}/ok.rego --emit ir
+rc=1
+--- stdout
+--- stderr
+ImportError: cannot import name 'RegoCompileError' from 'errors' (<repo>/errors.py)

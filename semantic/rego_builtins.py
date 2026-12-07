@@ -4,11 +4,10 @@ Used by resolver.py (is the name a built-in, how many arguments) and by
 typecheck.py (argument and result types). Names and the operator names
 (`plus`, `minus`, ...) follow OPA.
 
-A type is one of TYPES. A parameter is a tuple of the types it accepts;
-"any" in a tuple accepts everything.
+A type is one of any, null, boolean, number, string, array, object, set.
+A parameter is a tuple of the types it accepts; "any" in a tuple accepts
+everything.
 """
-
-TYPES = ("any", "null", "boolean", "number", "string", "array", "object", "set")
 
 ANY = ("any",)
 NUM = ("number",)

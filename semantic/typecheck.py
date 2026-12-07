@@ -1,7 +1,7 @@
 """Type checking phase (S7): resolved rego_ast.Module -> types.
 
 Bottom-up inference: every expression node gets `.type`, a synthesized
-attribute computed from its children (types in rego_builtins.TYPES).
+attribute computed from its children (types as in rego_builtins).
     literals          their own type; arrays are `array`, objects `object`
                       (no element types)
     input / data      any (no schema)

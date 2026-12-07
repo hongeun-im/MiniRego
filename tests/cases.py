@@ -169,6 +169,18 @@ CASES = [
               ("cli", ["{case}/../error_codes/IR001.rego", "--emit", "ir"]),
               ("cli", ["{case}/huge_number.rego", "--emit", "ir"])]},
 
+    # Dead code (2026-12-05, demo checklist): every grammar file is read and
+    # every module-level name is used
+    {"name": "dead_code", "issues": [], "fixed_in": "6f6079b",
+     "runs": [("check", "check.py")]},
+
+    # IR (#32, 2026-12-03): the three-address code of a policy with an
+    # if/else chain and loops; 2d12524 broke cli.py (ImportError), 5bce2b9
+    # fixed it
+    {"name": "ir01_if_and_loop", "issues": [], "fixed_in": "bb0fd3d",
+     "changes": ["2d12524", "5bce2b9"],
+     "runs": [("cli", ["{case}/ok.rego", "--emit", "ir"])]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
@@ -177,12 +189,12 @@ CASES = [
               ("cli", ["{case}/input.rego", "--tokens"]),
               ("cli", ["{case}/error.rego"]),
               ("cli_outside", ["{repo}/policy.rego"]),
-              ("check", "../i14_usage_name/check.py"),
-              ("check", "../i03_unused_imports/check.py"),
-              ("check", "../i04_head_key_names/check.py"),
-              ("check", "../i05_phase_modules/check.py"),
-              ("check", "../i06_cli_main/check.py"),
-              ("check", "../i15_readme_requirements/check.py")]},
+              ("check", "../../issues/i14_usage_name/check.py"),
+              ("check", "../../issues/i03_unused_imports/check.py"),
+              ("check", "../../issues/i04_head_key_names/check.py"),
+              ("check", "../../issues/i05_phase_modules/check.py"),
+              ("check", "../../issues/i06_cli_main/check.py"),
+              ("check", "../../issues/i15_readme_requirements/check.py")]},
     # Every issue labelled bug or grammar that one valid policy can show
     {"name": "bug_grammar_labels", "issues": [7, 8, 10, 16], "fixed_in": "99d740b",
      "runs": [("cli", ["{case}/input.rego"])]},

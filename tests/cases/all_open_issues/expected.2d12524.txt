@@ -22,27 +22,27 @@ rc=1
 --- stderr
 ImportError: cannot import name 'RegoCompileError' from 'errors' (<repo>/errors.py)
 
-$ check ../i14_usage_name/check.py
+$ check ../../issues/i14_usage_name/check.py
 rc=1
 --- stdout
 rc: 1
 program in usage: None
 --- stderr
 
-$ check ../i03_unused_imports/check.py
+$ check ../../issues/i03_unused_imports/check.py
 rc=1
 --- stdout
 cli.py:28 RegoParseError
 --- stderr
 
-$ check ../i04_head_key_names/check.py
+$ check ../../issues/i04_head_key_names/check.py
 rc=0
 --- stdout
 _HeadKey: ['key_kind', 'key']
 same as _Head and Rule
 --- stderr
 
-$ check ../i05_phase_modules/check.py
+$ check ../../issues/i05_phase_modules/check.py
 rc=0
 --- stdout
 lexer.dump_tokens: 1:1    PACKAGE  'package'
@@ -50,13 +50,13 @@ parser.parse_tree: start
 ast_builder.ASTBuilder: Module
 --- stderr
 
-$ check ../i06_cli_main/check.py
+$ check ../../issues/i06_cli_main/check.py
 rc=1
 --- stdout
 --- stderr
 ImportError: cannot import name 'RegoCompileError' from 'errors' (<repo>/errors.py)
 
-$ check ../i15_readme_requirements/check.py
+$ check ../../issues/i15_readme_requirements/check.py
 rc=0
 --- stdout
 README.md: present

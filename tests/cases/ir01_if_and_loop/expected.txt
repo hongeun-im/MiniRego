@@ -1,0 +1,430 @@
+$ cli {case}/ok.rego --emit ir
+rc=0
+--- stdout
+start:
+    error = 0
+    t_192 = hp
+    hp = hp + 3
+    *t_192 = 3
+    t_193 = t_192 + 1
+    *t_193 = "distinction"
+    t_194 = t_192 + 2
+    *t_194 = 3
+    k_46 = t_192
+    t_195 = hp
+    hp = hp + 3
+    *t_195 = 3
+    t_196 = t_195 + 1
+    *t_196 = "pass"
+    t_197 = t_195 + 2
+    *t_197 = 3
+    k_90 = t_195
+    t_198 = hp
+    hp = hp + 3
+    *t_198 = 3
+    t_199 = t_198 + 1
+    *t_199 = "fail"
+    t_200 = t_198 + 2
+    *t_200 = 3
+    k_96 = t_198
+    ra = 0
+    if entry == "data.grades.best_grade" goto rule_best_grade
+    if entry == "data.grades.passing_students" goto rule_passing_students
+    goto bad_target
+rule_best_grade:
+    return_to_0 = ra
+    found_1 = 0
+    answer_2 = 0
+    matched_5 = 0
+    if input == 0 goto exhausted_6
+    t_7 = *input
+    if t_7 < 4 goto exhausted_6
+    t_8 = input + 3
+    index_9 = 0
+scan_10:
+    t_12 = *t_8
+    if t_12 == -1 goto exhausted_6
+    value_13 = t_8
+    key_14 = t_8
+    if t_7 != 4 goto nonarray_15
+    t_16 = hp
+    hp = hp + 3
+    *t_16 = 2
+    t_17 = t_16 + 1
+    *t_17 = index_9
+    t_18 = t_16 + 2
+    *t_18 = 3
+    key_14 = t_16
+    index_9 = index_9 + 1
+    goto entry_11
+nonarray_15:
+    if t_7 != 5 goto entry_11
+    t_19 = t_8 + 2
+    t_20 = *t_19
+    t_21 = t_8 + t_20
+    value_13 = t_21
+entry_11:
+    t_22 = value_13 + 2
+    t_23 = *t_22
+    t_24 = value_13 + t_23
+    t_8 = t_24
+    t_25 = *key_14
+    if t_25 != 3 goto scan_10
+    t_26 = key_14 + 1
+    t_27 = *t_26
+    if t_27 != "scores" goto scan_10
+    t_28 = *value_13
+    if t_28 < 4 goto scan_10
+    t_29 = value_13 + 3
+scan_30:
+    t_32 = *t_29
+    if t_32 == -1 goto scan_10
+    value_33 = t_29
+    if t_28 != 5 goto entry_31
+    t_34 = t_29 + 2
+    t_35 = *t_34
+    t_36 = t_29 + t_35
+    value_33 = t_36
+entry_31:
+    t_37 = value_33 + 2
+    t_38 = *t_37
+    t_39 = value_33 + t_38
+    t_29 = t_39
+    v_score_40 = value_33
+    t_41 = *v_score_40
+    if t_41 == 2 goto same_type_42
+    if t_41 < 2 goto scan_30
+    goto passed_43
+same_type_42:
+    t_44 = v_score_40 + 1
+    t_45 = *t_44
+    if t_45 < 90 goto scan_30
+passed_43:
+    if found_1 == 0 goto accept_47
+    ca = answer_2
+    cb = k_46
+    cr = 1
+    goto compare_values
+compared_48:
+    t_49 = order
+    if t_49 != 0 goto conflict
+accept_47:
+    answer_2 = k_46
+    found_1 = 1
+    matched_5 = 1
+    goto scan_30
+exhausted_6:
+    if matched_5 != 0 goto definition_done_4
+    if input == 0 goto exhausted_50
+    t_51 = *input
+    if t_51 < 4 goto exhausted_50
+    t_52 = input + 3
+    index_53 = 0
+scan_54:
+    t_56 = *t_52
+    if t_56 == -1 goto exhausted_50
+    value_57 = t_52
+    key_58 = t_52
+    if t_51 != 4 goto nonarray_59
+    t_60 = hp
+    hp = hp + 3
+    *t_60 = 2
+    t_61 = t_60 + 1
+    *t_61 = index_53
+    t_62 = t_60 + 2
+    *t_62 = 3
+    key_58 = t_60
+    index_53 = index_53 + 1
+    goto entry_55
+nonarray_59:
+    if t_51 != 5 goto entry_55
+    t_63 = t_52 + 2
+    t_64 = *t_63
+    t_65 = t_52 + t_64
+    value_57 = t_65
+entry_55:
+    t_66 = value_57 + 2
+    t_67 = *t_66
+    t_68 = value_57 + t_67
+    t_52 = t_68
+    t_69 = *key_58
+    if t_69 != 3 goto scan_54
+    t_70 = key_58 + 1
+    t_71 = *t_70
+    if t_71 != "scores" goto scan_54
+    t_72 = *value_57
+    if t_72 < 4 goto scan_54
+    t_73 = value_57 + 3
+scan_74:
+    t_76 = *t_73
+    if t_76 == -1 goto scan_54
+    value_77 = t_73
+    if t_72 != 5 goto entry_75
+    t_78 = t_73 + 2
+    t_79 = *t_78
+    t_80 = t_73 + t_79
+    value_77 = t_80
+entry_75:
+    t_81 = value_77 + 2
+    t_82 = *t_81
+    t_83 = value_77 + t_82
+    t_73 = t_83
+    v_score_84 = value_77
+    t_85 = *v_score_84
+    if t_85 == 2 goto same_type_86
+    if t_85 < 2 goto scan_74
+    goto passed_87
+same_type_86:
+    t_88 = v_score_84 + 1
+    t_89 = *t_88
+    if t_89 < 60 goto scan_74
+passed_87:
+    if found_1 == 0 goto accept_91
+    ca = answer_2
+    cb = k_90
+    cr = 2
+    goto compare_values
+compared_92:
+    t_93 = order
+    if t_93 != 0 goto conflict
+accept_91:
+    answer_2 = k_90
+    found_1 = 1
+    matched_5 = 1
+    goto scan_74
+exhausted_50:
+    if matched_5 != 0 goto definition_done_4
+definition_done_4:
+    if found_1 != 0 goto return_3
+    if found_1 == 0 goto accept_97
+    ca = answer_2
+    cb = k_96
+    cr = 3
+    goto compare_values
+compared_98:
+    t_99 = order
+    if t_99 != 0 goto conflict
+accept_97:
+    answer_2 = k_96
+    found_1 = 1
+    goto exhausted_95
+exhausted_95:
+definition_done_94:
+return_3:
+    result = answer_2
+    target = return_to_0
+    goto dispatch
+rule_passing_students:
+    return_to_100 = ra
+    found_101 = 0
+    t_102 = hp
+    hp = hp + 3
+    *t_102 = 6
+    t_103 = t_102 + 1
+    *t_103 = 0
+    t_104 = t_102 + 2
+    *t_104 = 3
+    t_105 = hp
+    hp = hp + 3
+    *t_105 = -1
+    t_106 = t_105 + 1
+    *t_106 = 0
+    t_107 = t_105 + 2
+    *t_107 = 3
+    t_108 = hp - t_102
+    t_109 = t_102 + 2
+    *t_109 = t_108
+    if input == 0 goto exhausted_112
+    t_113 = *input
+    if t_113 < 4 goto exhausted_112
+    t_114 = input + 3
+    index_115 = 0
+scan_116:
+    t_118 = *t_114
+    if t_118 == -1 goto exhausted_112
+    value_119 = t_114
+    key_120 = t_114
+    if t_113 != 4 goto nonarray_121
+    t_122 = hp
+    hp = hp + 3
+    *t_122 = 2
+    t_123 = t_122 + 1
+    *t_123 = index_115
+    t_124 = t_122 + 2
+    *t_124 = 3
+    key_120 = t_122
+    index_115 = index_115 + 1
+    goto entry_117
+nonarray_121:
+    if t_113 != 5 goto entry_117
+    t_125 = t_114 + 2
+    t_126 = *t_125
+    t_127 = t_114 + t_126
+    value_119 = t_127
+entry_117:
+    t_128 = value_119 + 2
+    t_129 = *t_128
+    t_130 = value_119 + t_129
+    t_114 = t_130
+    t_131 = *key_120
+    if t_131 != 3 goto scan_116
+    t_132 = key_120 + 1
+    t_133 = *t_132
+    if t_133 != "scores" goto scan_116
+    t_134 = *value_119
+    if t_134 < 4 goto scan_116
+    t_135 = value_119 + 3
+    index_136 = 0
+scan_137:
+    t_139 = *t_135
+    if t_139 == -1 goto scan_116
+    value_140 = t_135
+    key_141 = t_135
+    if t_134 != 4 goto nonarray_142
+    t_143 = hp
+    hp = hp + 3
+    *t_143 = 2
+    t_144 = t_143 + 1
+    *t_144 = index_136
+    t_145 = t_143 + 2
+    *t_145 = 3
+    key_141 = t_143
+    index_136 = index_136 + 1
+    goto entry_138
+nonarray_142:
+    if t_134 != 5 goto entry_138
+    t_146 = t_135 + 2
+    t_147 = *t_146
+    t_148 = t_135 + t_147
+    value_140 = t_148
+entry_138:
+    t_149 = value_140 + 2
+    t_150 = *t_149
+    t_151 = value_140 + t_150
+    t_135 = t_151
+    v_name_152 = key_141
+    v_score_153 = value_140
+    t_154 = *v_score_153
+    if t_154 == 2 goto same_type_155
+    if t_154 < 2 goto scan_137
+    goto passed_156
+same_type_155:
+    t_157 = v_score_153 + 1
+    t_158 = *t_157
+    if t_158 < 60 goto scan_137
+passed_156:
+    t_159 = t_102 + 3
+search_160:
+    t_162 = 1
+    t_163 = *t_159
+    if t_163 == -1 goto position_161
+    ca = t_159
+    cb = v_name_152
+    cr = 4
+    goto compare_values
+compared_164:
+    t_165 = order
+    t_162 = t_165
+    if t_162 >= 0 goto position_161
+    t_166 = t_159 + 2
+    t_167 = *t_166
+    t_168 = t_159 + t_167
+    t_159 = t_168
+    goto search_160
+position_161:
+    if t_162 != 0 goto insert_169
+    goto inserted_170
+insert_169:
+    t_171 = hp
+    t_172 = t_102
+copy_173:
+    if t_172 == t_159 goto copied_174
+    t_175 = *t_172
+    *hp = t_175
+    hp = hp + 1
+    t_172 = t_172 + 1
+    goto copy_173
+copied_174:
+    t_176 = v_name_152 + 2
+    t_177 = *t_176
+    t_178 = v_name_152 + t_177
+    t_179 = v_name_152
+copy_180:
+    if t_179 == t_178 goto copied_181
+    t_182 = *t_179
+    *hp = t_182
+    hp = hp + 1
+    t_179 = t_179 + 1
+    goto copy_180
+copied_181:
+    t_183 = t_102 + 2
+    t_184 = *t_183
+    t_185 = t_102 + t_184
+    t_186 = t_159
+copy_187:
+    if t_186 == t_185 goto copied_188
+    t_189 = *t_186
+    *hp = t_189
+    hp = hp + 1
+    t_186 = t_186 + 1
+    goto copy_187
+copied_188:
+    t_190 = hp - t_171
+    t_191 = t_171 + 2
+    *t_191 = t_190
+    t_102 = t_171
+inserted_170:
+    found_101 = 1
+    goto scan_137
+exhausted_112:
+definition_done_111:
+return_110:
+    result = t_102
+    target = return_to_100
+    goto dispatch
+compare_values:
+    if ca == cb goto cmp_equal
+    cspan = ca + 2
+    cspan = *cspan
+    cend = ca + cspan
+cmp_next:
+    if ca == cend goto cmp_equal
+    cx = *ca
+    cy = *cb
+    if cx < cy goto cmp_less
+    if cx > cy goto cmp_more
+    ca = ca + 1
+    cb = cb + 1
+    cx = *ca
+    cy = *cb
+    if cx < cy goto cmp_less
+    if cx > cy goto cmp_more
+    ca = ca + 2
+    cb = cb + 2
+    goto cmp_next
+cmp_less:
+    order = -1
+    goto cmp_done
+cmp_more:
+    order = 1
+    goto cmp_done
+cmp_equal:
+    order = 0
+cmp_done:
+    target = cr
+    goto dispatch
+dispatch:
+    if target == 0 goto done
+    if target == 1 goto compared_48
+    if target == 2 goto compared_92
+    if target == 3 goto compared_98
+    if target == 4 goto compared_164
+bad_target:
+    error = 2
+    result = 0
+    goto done
+conflict:
+    error = 1
+    result = 0
+done:
+--- stderr
