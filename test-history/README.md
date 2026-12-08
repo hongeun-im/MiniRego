@@ -142,6 +142,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `47cbdf1` | LEX004 추가 | `error_codes` |
 | `12e4da1` | #49: SYN003 추가 | `error_codes` |
 | `6c8955d` | #55: `run.sh`가 `.venv`를 스스로 만듦 | `run_sh` |
+| `b589b90` | 파일을 읽을 수 없을 때 IO001 | `exit_codes`, `error_codes` |
 | `5ab071c` | #54: lexical 오류를 모두 보고 (`garbage.rego`가 오류 9줄) | `exit_codes` |
 
 표는 `test-history/cases.py`의 각 case `changes`에서 뽑았습니다.
