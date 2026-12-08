@@ -127,6 +127,7 @@ Not supported:
 - Calls in output-argument form such as `count(xs, n)`, which bind the result to the last argument. A call whose argument count differs from the arity is an `arity mismatch` (SEM011, SEM012).
 - Array and object literals that span several lines. A line break is not allowed inside `[...]` or `{...}`.
 - An `else` without a body, such as `f(x) := 1 if { x > 0 } else := 2` (#50). Every `else` needs `if` or a `{ ... }` body; without one it is a syntax error (`SYN001`).
+- Rego keywords as rule names (#49). As in OPA, `else := 2` on a line of its own, `if := 1` or `contains := 3` is `SYN003` (`else keyword cannot be used for rule name`).
 - Comprehensions, `every`, `with`, and raw strings (`` `...` ``).
 - Object literals in IR generation. They pass lexing, parsing and semantic analysis, but `--phase ir` reports `IR001: unsupported term Object`.
 - Expressions nested more than 200 levels deep. They are rejected with `nesting too deep` (SYN002) before Python's recursion limit is reached.
