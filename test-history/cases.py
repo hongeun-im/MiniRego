@@ -250,6 +250,9 @@ CASES = [
     {"name": "i62_long_integer", "issues": [62], "fixed_in": "2a59c65",
      "runs": [("check", "check.py")]},
 
+    {"name": "i63_long_rule_cycle", "issues": [63], "fixed_in": "c3e8914",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
