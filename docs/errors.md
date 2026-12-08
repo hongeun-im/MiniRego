@@ -59,7 +59,7 @@ programs stay in sync.
 | SEM004 | `var x assigned above` | a second declaration of a variable first declared with `:=` in the same body | `x := 1` then `x := 2` |
 | SEM005 | `var x declared above` | a second declaration of a variable first declared with `some` in the same body | `some x` then `some x` |
 | SEM006 | `variables must not shadow input (use a different variable name)` | declaring a local named `input` or `data` | `input := 1` |
-| SEM007 | `var x is undeclared` | a variable that no rule, import, argument, `some`, `:=` or `=` declares | `user == "admin"` |
+| SEM007 | `var x is undeclared` | a variable that no rule, import, argument, `some`, `:=` or `=` declares, and that is not a key of a ref outside `not` (a body line `input.xs[i]` binds `i`, `not input.xs[m]` does not) | `user == "admin"`, `not input.xs[m]` |
 | SEM008 | `undefined ref: a.b` | a reference whose first name is not declared | `users.admin == true` |
 | SEM009 | `function <path> used without arguments` | a function rule used as a value | `f == 1` |
 | SEM010 | `undefined function f` | a call to a name that is neither a built-in nor a function rule | `is_admin(input.user)` |
@@ -82,7 +82,7 @@ Only with `--emit ir`, after the semantic phases found no error.
 
 | Code | Message | Cause | Example |
 | --- | --- | --- | --- |
-| IR001 | `recursive rules: allow -> admin -> allow` | the program cannot be turned into three-address code; the message says why (rules that depend on each other in a cycle, a number too large to represent) | `allow if admin` and `admin if allow`, `x := 1e999` |
+| IR001 | `recursive rules: allow -> admin -> allow` | the program cannot be turned into three-address code; the message says why (rules that depend on each other in a cycle, a number too large to represent, a construct the IR does not support yet such as an object literal) | `allow if admin` and `admin if allow`, `x := 1e999`, `x := {"a": 1}` |
 
 ## Not program errors
 
