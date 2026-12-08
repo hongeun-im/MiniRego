@@ -20,5 +20,14 @@ esac
 
 script_dir=$(dirname -- "$0")
 # The project's virtual environment if there is one, else python3 on PATH.
-
-exec "python" "$script_dir/cli.py" --emit "$emit" -- "$3"
+if [ -x "$script_dir/.venv/bin/python" ]; then
+    py="$script_dir/.venv/bin/python"
+else
+    py=python3
+fi
+if ! "$py" -c 'import lark' >/dev/null 2>&1; then
+    printf '%s: %s cannot import lark; set up .venv as in README.md\n' \
+        "$0" "$py" >&2
+    exit 1
+fi
+exec "$py" "$script_dir/cli.py" --emit "$emit" -- "$3"
