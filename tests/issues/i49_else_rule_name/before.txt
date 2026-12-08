@@ -1,0 +1,26 @@
+$ cli {case}/input.rego --emit ast
+rc=0
+--- stdout
+Module(package=data.a)
+├─ Rule(function: f(x) := 1)
+│  └─ Expr x > 0
+├─ Rule(complete: else := 2)
+└─ Rule(complete: y := f(-1))
+--- stderr
+
+$ check check.py
+rc=1
+--- stdout
+as: rc=0 
+contains: rc=0 
+else: rc=0 
+every: rc=0 
+false: rc=0 
+if: rc=0 
+in: rc=0 
+not: rc=0 
+null: rc=0 
+some: rc=0 
+true: rc=0 
+with: rc=0 
+--- stderr
