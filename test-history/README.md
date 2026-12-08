@@ -142,6 +142,9 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `47cbdf1` | LEX004 추가 | `error_codes` |
 | `12e4da1` | #49: SYN003 추가 | `error_codes` |
 | `6c8955d` | #55: `run.sh`가 `.venv`를 스스로 만듦 | `run_sh` |
+| `0e42af7` | `hongeun-im`의 IR 정리 첫 commit: `semantic/resolver.py`가 잘려 `cli.py`가 `ImportError` | `ir_errors`, `ir01_if_and_loop`, `i47_bare_ref_line` |
+| `29db8b6` | 짧아진 IR (#68로 `main`에 들어옴). `i47_bare_ref_line`은 아직 SEM007 | `ir_errors`, `ir01_if_and_loop`, `i47_bare_ref_line` |
+| `9dcbabe` | #60: semantic 분석을 `main` 것으로 되돌림, `i47_bare_ref_line`이 다시 통과 | `i47_bare_ref_line` |
 | `b589b90` | 파일을 읽을 수 없을 때 IO001 | `exit_codes`, `error_codes` |
 | `5ab071c` | #54: lexical 오류를 모두 보고 (`garbage.rego`가 오류 9줄) | `exit_codes` |
 

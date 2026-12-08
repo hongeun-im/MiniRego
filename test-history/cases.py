@@ -166,7 +166,7 @@ CASES = [
     # After #33 (2026-12-05): cli.py runs again (the merge imported the
     # removed RegoCompileError) and IR errors have a code, IR001
     {"name": "ir_errors", "issues": [], "fixed_in": "5bce2b9",
-     "changes": ["9dcbabe"],
+     "changes": ["0e42af7", "29db8b6"],
      "runs": [("cli", ["{repo}/policy.rego", "--emit", "ir"]),
               ("cli", ["{case}/../error_codes/IR001.rego", "--emit", "ir"]),
               ("cli", ["{case}/huge_number.rego", "--emit", "ir"])]},
@@ -181,7 +181,7 @@ CASES = [
     # if/else chain and loops; 2d12524 broke cli.py (ImportError), 5bce2b9
     # fixed it
     {"name": "ir01_if_and_loop", "issues": [], "fixed_in": "bb0fd3d",
-     "changes": ["2d12524", "5bce2b9", "9dcbabe"],
+     "changes": ["2d12524", "5bce2b9", "0e42af7", "29db8b6"],
      "runs": [("cli", ["{case}/ok.rego", "--emit", "ir"])]},
 
     # run.sh (2026-12-08, demo checklist): shebang, executable, the four
@@ -210,7 +210,7 @@ CASES = [
     # #47 (2026-12-08): a body line that is a bare ref binds its key vars;
     # under `not` it stays SEM007 (user's decision)
     {"name": "i47_bare_ref_line", "issues": [47], "fixed_in": "f5760e7",
-     "changes": ["9dcbabe"],
+     "changes": ["0e42af7", "29db8b6", "9dcbabe"],
      "runs": [("cli", ["{case}/input.rego", "--emit", "types"]),
               ("cli", ["{case}/input.rego", "--emit", "ir"]),
               ("cli", ["{case}/negated.rego", "--emit", "types"])]},

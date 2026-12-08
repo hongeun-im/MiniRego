@@ -1,0 +1,21 @@
+$ cli {case}/input.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:3:15: error[SEM007]: var i is undeclared
+{case}/input.rego:8:14: error[SEM007]: var k is undeclared
+{case}/input.rego:9:5: error[SEM007]: var k is undeclared
+
+$ cli {case}/input.rego --emit ir
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:3:15: error[SEM007]: var i is undeclared
+{case}/input.rego:8:14: error[SEM007]: var k is undeclared
+{case}/input.rego:9:5: error[SEM007]: var k is undeclared
+
+$ cli {case}/negated.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/negated.rego:3:19: error[SEM007]: var m is undeclared
