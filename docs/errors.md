@@ -21,6 +21,9 @@ programs stay in sync.
 ./.venv/bin/python cli.py tests/cases/error_codes/SEM007.rego --emit types
 ```
 
+This file covers error codes only. Test cases and the regression cases of past
+issues are described in [`tests/README.md`](../tests/README.md).
+
 ## Lexical analysis (`LEX`)
 
 | Code | Message | Cause | Example |
