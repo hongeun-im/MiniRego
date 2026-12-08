@@ -25,7 +25,7 @@ cannot be read (errors printed), 1 the compiler itself failed (a bug).
 import argparse
 import sys
 
-from errors import RegoError
+from errors import RegoError, RegoIOError
 from lexical.lexer import dump_tokens, lex_errors
 from semantic.resolver import dump_names, resolve
 from semantic.symtab import build_symtab, dump_symtab
@@ -107,8 +107,8 @@ def run(argv) -> int:
             return 0
         module = build_ast(parse_tree(src))
     except OSError as e:
-        print(f"{args.policy}: cannot read file: {e.strerror}",
-              file=sys.stderr)
+        err = RegoIOError("IO001", reason=e.strerror)
+        print(err.report(args.policy), file=sys.stderr)
         return 2
     except RegoError as e:      # LEX003 or the first syntax error
         print(e.report(args.policy), file=sys.stderr)

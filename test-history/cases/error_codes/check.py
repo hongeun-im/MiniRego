@@ -11,7 +11,7 @@ sys.path.insert(0, str(tree))
 from errors import MESSAGES  # noqa: E402
 
 doc = tree / "docs" / "errors.md"
-in_doc = (re.findall(r"^\| ((?:LEX|SYN|SEM|IR)\d{3}) \|", doc.read_text("utf-8"),
+in_doc = (re.findall(r"^\| ((?:IO|LEX|SYN|SEM|IR)\d{3}) \|", doc.read_text("utf-8"),
                      re.M) if doc.exists() else [])
 programs = sorted(p.stem for p in here.glob("*.rego"))
 print("docs/errors.md:", "ok" if sorted(in_doc) == sorted(MESSAGES)
