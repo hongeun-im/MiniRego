@@ -36,6 +36,7 @@ programs stay in sync.
 | --- | --- | --- | --- |
 | SYN001 | `unexpected RBRACE '}' (expected one of: ...)` | a token, or the end of the file (`EOF`), where the grammar does not allow it; lists up to 10 tokens that would fit. An empty file is `unexpected EOF (expected one of: NL, PACKAGE)`. Rego syntax outside the MiniRego subset is also reported here. | `x := }` |
 | SYN002 | `nesting too deep (more than 200 levels)` | the parse tree is nested deeper than 200 levels; rejected before the later phases, which walk the tree recursively | `x := [[[[ … 1 … ]]]]` with 200 `[` |
+| SYN003 | `else keyword cannot be used for rule name` | a rule named after a Rego keyword (`as contains else every false if in not null some true with`). A line starting with `else` is not joined to the rule above it, so `else := 2` on its own line is reported here | `else := 2` on its own line |
 
 ## Semantic analysis (`SEM`)
 
