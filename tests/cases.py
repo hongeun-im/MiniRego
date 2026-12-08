@@ -185,7 +185,8 @@ CASES = [
 
     # run.sh (2026-12-08, demo checklist): shebang, executable, the four
     # phases, and one line with exit 1 when lark cannot be imported
-    {"name": "run_sh", "issues": [], "fixed_in": "83a6257",
+    {"name": "run_sh", "issues": [55], "fixed_in": "83a6257",
+     "changes": ["6c8955d"],
      "runs": [("check", "check.py")]},
 
     {"name": "i44_rule_chain_ir", "issues": [44], "fixed_in": "a7109bf",

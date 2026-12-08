@@ -114,7 +114,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 
 | case | 구분 | 확인 방법 | fixed_in (통과 시작) | fixed_in^ (실패 재현) |
 | --- | --- | --- | --- | --- |
-| `run_sh` | (실행) | `check.py`: `run.sh`의 shebang·실행 권한, 네 phase의 exit code, lark가 없을 때 traceback 없이 한 줄과 exit 1 (`python3`를 이 interpreter로 바꾼 stub 사용) | `83a6257` | `e87b0e7` |
+| `run_sh` | (실행, #55) | `check.py`: `run.sh`의 shebang·실행 권한, 네 phase의 exit code, `.venv`가 없으면 스스로 만들고 설치(`6c8955d`부터, stdout은 `cli.py`와 같음), `python3`가 없거나 설치가 실패하면 traceback 없이 한 줄과 exit 1 (`python3`·venv·pip은 stub) | `83a6257` | `e87b0e7` |
 | `crash_deep_nesting` | (crash) | `check.py`: 2000단계 중첩 입력이 traceback 대신 syntax error (`a5b9110`부터 `SYN002`) | `9778ddd` | `cf0fc38` |
 | `crash_rule_chain` | (crash) | `check.py`: rule 1000개 연쇄(`p1 := p2`, ...)가 traceback 없이 type check | `6e51d69` | `9778ddd` |
 
@@ -137,6 +137,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `a5b9110` | `main`을 `bugfix`에 merge: bugfix 쪽 case는 새 오류 형식(code), 나머지는 object literal 문법 | `i09_object_set_literals`, `i11_expected_keywords`, `i21_root_shadow`, `i22_duplicate_import`, `i22_import_rule_clash`, `i23_referenced_above`, `i24_match_error`, `i27_own_abs_call`, `i31_comment_check`, `crash_deep_nesting`, `s3_name_resolution`, `tokens_syntax_error`, `error_codes`, `all_open_issues` |
 | `b4c0de2` | #39: `grammar2.lark` → `grammar.lark` | `phase_directories`, `dead_code` |
 | `47cbdf1` | LEX004 추가 | `error_codes` |
+| `6c8955d` | #55: `run.sh`가 `.venv`를 스스로 만듦 | `run_sh` |
 
 표는 `tests/cases.py`의 각 case `changes`에서 뽑았습니다.
 

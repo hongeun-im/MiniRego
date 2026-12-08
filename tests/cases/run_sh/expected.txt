@@ -3,11 +3,15 @@ rc=0
 --- stdout
 shebang: #!/bin/sh
 executable: True
---phase lex policy.rego: rc=0 output=yes
---phase parse policy.rego: rc=0 output=yes
---phase sema policy.rego: rc=0 output=yes
---phase ir policy.rego: rc=0 output=yes
+no .venv, --phase lex: rc=0 stdout same as cli.py: True
+  stderr: []
+  .venv created: False
+again --phase lex: rc=0 output=yes stderr=[]
+again --phase parse: rc=0 output=yes stderr=[]
+again --phase sema: rc=0 output=yes stderr=[]
+again --phase ir: rc=0 output=yes stderr=[]
 --phase ir empty.rego: rc=2 error[SYN001]: unexpected EOF (expected one of: NL, PACKAGE)
 missing SOURCE: rc=2
-no lark: rc=1 traceback=False
+no python3: rc=1 traceback=False last=<tree>/run.sh: python3 cannot import lark; set up .venv as in README.md
+install fails: rc=1 traceback=False last=<tree>/run.sh: python3 cannot import lark; set up .venv as in README.md
 --- stderr

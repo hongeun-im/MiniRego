@@ -1,0 +1,17 @@
+$ check check.py
+rc=0
+--- stdout
+shebang: #!/bin/sh
+executable: True
+no .venv, --phase lex: rc=0 stdout same as cli.py: True
+  stderr: ['<tree>/run.sh: creating <tree>/.venv', '<tree>/run.sh: installing requirements.txt into <tree>/.venv', 'pip stub']
+  .venv created: True
+again --phase lex: rc=0 output=yes stderr=[]
+again --phase parse: rc=0 output=yes stderr=[]
+again --phase sema: rc=0 output=yes stderr=[]
+again --phase ir: rc=0 output=yes stderr=[]
+--phase ir empty.rego: rc=2 error[SYN001]: unexpected EOF (expected one of: NL, PACKAGE)
+missing SOURCE: rc=2
+no python3: rc=1 traceback=False last=<tree>/run.sh: python3 not found; install Python 3.10 or later
+install fails: rc=1 traceback=False last=<tree>/run.sh: cannot install requirements.txt into <tree>/.venv
+--- stderr
