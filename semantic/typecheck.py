@@ -161,10 +161,10 @@ class _Checker:
             return e.result
         if isinstance(n, ast.BinOp):
             have = [self.infer(n.left), self.infer(n.right)]
+            if n.op in ("=", "=="):         # never true (#51); `=` nested
+                self.mismatch(n, *have)     # in an expression too (#66)
             if n.op in (":=", "="):
                 return "boolean"
-            if n.op == "==":                # never true, as for `=` (#51)
-                self.mismatch(n, *have)
             name, sigs = OPERATORS[n.op]
             return self.check_args(n, name, sigs, have)
         if isinstance(n, ast.UnaryMinus):
