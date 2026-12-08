@@ -60,6 +60,8 @@ class _Checker:
         if key in self.active:      # recursion: handled in a later phase
             return "any"
         self.active.add(key)
+        for pattern in rule.args or []:     # #61: calls inside arg patterns
+            self.infer(pattern)
         self.body(rule.body or [])
         types = []
         if rule.key is not None:
