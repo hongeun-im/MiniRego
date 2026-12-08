@@ -1,0 +1,168 @@
+$ cli {repo}/policy.rego --emit tokens
+rc=0
+--- stdout
+1:1    PACKAGE  'package'
+1:9    IDENT    'authz'
+3:1    DEFAULT  'default'
+3:9    IDENT    'allow'
+3:15   ASSIGN   ':='
+3:18   FALSE    'false'
+5:1    IDENT    'allow'
+5:7    IF       'if'
+5:10   LBRACE   '{'
+6:5    IDENT    'input'
+6:10   DOT      '.'
+6:11   IDENT    'method'
+6:18   EQ       '=='
+6:21   STRING   '"GET"'
+7:5    IDENT    'input'
+7:10   DOT      '.'
+7:11   IDENT    'path'
+7:15   LBRACK   '['
+7:16   NUMBER   '0'
+7:17   RBRACK   ']'
+7:19   EQ       '=='
+7:22   STRING   '"public"'
+8:1    RBRACE   '}'
+10:1   IDENT    'allow'
+10:7   IF       'if'
+10:10  LBRACE   '{'
+11:5   SOME     'some'
+11:10  IDENT    'role'
+11:15  IN       'in'
+11:18  IDENT    'input'
+11:23  DOT      '.'
+11:24  IDENT    'user'
+11:28  DOT      '.'
+11:29  IDENT    'roles'
+12:5   IDENT    'data'
+12:9   DOT      '.'
+12:10  IDENT    'admins'
+12:16  LBRACK   '['
+12:17  IDENT    'role'
+12:21  RBRACK   ']'
+13:1   RBRACE   '}'
+13:2   EOF      ''
+--- stderr
+
+$ cli {repo}/policy.rego --emit ast
+rc=0
+--- stdout
+Module(package=data.authz)
+├─ Rule(default, complete: allow := false)
+├─ Rule(complete: allow)
+│  ├─ Expr input.method == "GET"
+│  └─ Expr input.path[0] == "public"
+└─ Rule(complete: allow)
+   ├─ Expr some role in input.user.roles
+   └─ Expr data.admins[role]
+--- stderr
+
+$ cli {repo}/policy.rego --emit types
+rc=0
+--- stdout
+Rule allow: boolean
+Rule allow: boolean
+  Expr input.method == "GET" : boolean
+  Expr input.path[0] == "public" : boolean
+Rule allow: boolean
+  Expr some role in input.user.roles : any
+  Expr data.admins[role] : any
+  local role : any
+--- stderr
+
+$ cli {case}/empty.rego --emit tokens
+rc=2
+--- stdout
+--- stderr
+{case}/empty.rego:1:1: error[SYN001]: unexpected EOF (expected one of: NL, PACKAGE)
+
+$ cli {case}/empty.rego --emit ast
+rc=2
+--- stdout
+--- stderr
+{case}/empty.rego:1:1: error[SYN001]: unexpected EOF (expected one of: NL, PACKAGE)
+
+$ cli {case}/empty.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/empty.rego:1:1: error[SYN001]: unexpected EOF (expected one of: NL, PACKAGE)
+
+$ cli {case}/garbage.rego --emit tokens
+rc=2
+--- stdout
+--- stderr
+{case}/garbage.rego:1:1: error[LEX001]: illegal character '@'
+{case}/garbage.rego:1:2: error[LEX001]: illegal character '@'
+{case}/garbage.rego:1:3: error[LEX001]: illegal character '@'
+{case}/garbage.rego:2:1: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:2: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:3: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:8: error[LEX001]: illegal character '^'
+{case}/garbage.rego:2:9: error[LEX001]: illegal character '^'
+{case}/garbage.rego:2:10: error[LEX001]: illegal character '^'
+
+$ cli {case}/garbage.rego --emit ast
+rc=2
+--- stdout
+--- stderr
+{case}/garbage.rego:1:1: error[LEX001]: illegal character '@'
+{case}/garbage.rego:1:2: error[LEX001]: illegal character '@'
+{case}/garbage.rego:1:3: error[LEX001]: illegal character '@'
+{case}/garbage.rego:2:1: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:2: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:3: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:8: error[LEX001]: illegal character '^'
+{case}/garbage.rego:2:9: error[LEX001]: illegal character '^'
+{case}/garbage.rego:2:10: error[LEX001]: illegal character '^'
+
+$ cli {case}/garbage.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/garbage.rego:1:1: error[LEX001]: illegal character '@'
+{case}/garbage.rego:1:2: error[LEX001]: illegal character '@'
+{case}/garbage.rego:1:3: error[LEX001]: illegal character '@'
+{case}/garbage.rego:2:1: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:2: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:3: error[LEX001]: illegal character '~'
+{case}/garbage.rego:2:8: error[LEX001]: illegal character '^'
+{case}/garbage.rego:2:9: error[LEX001]: illegal character '^'
+{case}/garbage.rego:2:10: error[LEX001]: illegal character '^'
+
+$ cli {case}/binary.rego --emit tokens
+rc=2
+--- stdout
+--- stderr
+{case}/binary.rego:1:2: error[LEX003]: file is not UTF-8 text
+
+$ cli {case}/binary.rego --emit ast
+rc=2
+--- stdout
+--- stderr
+{case}/binary.rego:1:2: error[LEX003]: file is not UTF-8 text
+
+$ cli {case}/binary.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/binary.rego:1:2: error[LEX003]: file is not UTF-8 text
+
+$ cli {case}/no_such_file.rego --emit tokens
+rc=2
+--- stdout
+--- stderr
+{case}/no_such_file.rego: cannot read file: No such file or directory
+
+$ cli {case}/no_such_file.rego --emit ast
+rc=2
+--- stdout
+--- stderr
+{case}/no_such_file.rego: cannot read file: No such file or directory
+
+$ cli {case}/no_such_file.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/no_such_file.rego: cannot read file: No such file or directory

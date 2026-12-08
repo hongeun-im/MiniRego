@@ -1,0 +1,23 @@
+$ cli {case}/input.rego --emit tokens
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:3:24: error[LEX001]: illegal character '@'
+{case}/input.rego:5:9: error[LEX002]: non-terminated string
+{case}/input.rego:7:12: error[LEX001]: illegal character '$'
+{case}/input.rego:9:10: error[LEX004]: illegal escape sequence \q in string
+
+$ cli {case}/input.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:3:24: error[LEX001]: illegal character '@'
+{case}/input.rego:5:9: error[LEX002]: non-terminated string
+{case}/input.rego:7:12: error[LEX001]: illegal character '$'
+{case}/input.rego:9:10: error[LEX004]: illegal escape sequence \q in string
+
+$ cli {case}/syntax.rego --emit ast
+rc=2
+--- stdout
+--- stderr
+{case}/syntax.rego:4:15: error[SYN001]: unexpected NL '\n' (expected one of: FALSE, IDENT, LBRACE, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)

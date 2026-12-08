@@ -132,7 +132,7 @@ CASES = [
     # program, 2 for a bad or unreadable one (empty, strange characters, not
     # UTF-8, missing), never a traceback; one line per error with a code
     {"name": "exit_codes", "issues": [], "fixed_in": "a0996dd",
-     "changes": ["048014f"],
+     "changes": ["048014f", "5ab071c"],
      "runs": [("cli", ["{repo}/policy.rego", "--emit", "tokens"]),
               ("cli", ["{repo}/policy.rego", "--emit", "ast"]),
               ("cli", ["{repo}/policy.rego", "--emit", "types"]),
@@ -227,6 +227,13 @@ CASES = [
     # != and < accept any types (as in OPA)
     {"name": "i51_eq_type_mismatch", "issues": [51], "fixed_in": "08ffd58",
      "runs": [("cli", ["{case}/input.rego", "--emit", "types"])]},
+
+    # #54 (2026-12-08, option A): every lexical error is reported and nothing
+    # is parsed; syntax still stops at its first error
+    {"name": "i54_all_lexical_errors", "issues": [54], "fixed_in": "5ab071c",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "tokens"]),
+              ("cli", ["{case}/input.rego", "--emit", "types"]),
+              ("cli", ["{case}/syntax.rego", "--emit", "ast"])]},
 
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],

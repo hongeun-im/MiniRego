@@ -7,15 +7,22 @@ import sys
 from pathlib import Path
 
 tree = Path(sys.argv[1])
+
+
+def _skipped(p):
+    """The test folder and hidden folders such as .venv (lark's own grammars)."""
+    parts = p.relative_to(tree).parts
+    return bool({"tests", "test-history"} & set(parts)) or any(
+        part.startswith(".") for part in parts)
 mods = [p for p in sorted(tree.glob("*.py")) + sorted(tree.glob("*/*.py"))
         if p.parent.name not in ("tests", "test-history") and p.name != "__init__.py"]
 code = {p: p.read_text(encoding="utf-8") for p in mods}
 grammar = "".join(p.read_text(encoding="utf-8") for p in tree.rglob("*.lark")
-                  if not {"tests", "test-history"} & set(p.parts))
+                  if not _skipped(p))
 
 unread = 0
 for lark in sorted(p for p in tree.rglob("*.lark")
-                   if not {"tests", "test-history"} & set(p.parts)):
+                   if not _skipped(p)):
     read = any(lark.name in src for src in code.values())
     unread += not read
     print(f"{lark.relative_to(tree)}: {'read' if read else 'not read by any module'}")

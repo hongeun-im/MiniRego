@@ -65,6 +65,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `i47_bare_ref_line` | #47 | `--emit types/ir`: body 한 줄이 ref뿐인 `input.xs[i]`가 `i`를 bind (exit 0), `not input.xs[m]`은 그대로 SEM007 | `f5760e7` | `60c95b4` |
 | `i49_else_rule_name` | #49 | `--emit ast`: 다음 줄의 `else := 2`와 keyword 이름의 rule이 `SYN003` | `12e4da1` | `55e32c0` |
 | `i51_eq_type_mismatch` | #51 | `--emit types`: `==` 양쪽 type이 다르면 `SEM020`, `!=`·`<`·`any`는 통과 | `08ffd58` | `8c84193` |
+| `i54_all_lexical_errors` | #54 | `--emit tokens/types`: lexical 오류 4개(`@`, 닫히지 않은 문자열, `$`, `\q`)를 모두 보고하고 parse하지 않음, syntax 오류는 그대로 첫 하나만 | `5ab071c` | `8d1abf2` |
 
 여러 issue를 한 정책으로 묶은 case는 `test-history/cases/`에 있습니다.
 
@@ -141,6 +142,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `47cbdf1` | LEX004 추가 | `error_codes` |
 | `12e4da1` | #49: SYN003 추가 | `error_codes` |
 | `6c8955d` | #55: `run.sh`가 `.venv`를 스스로 만듦 | `run_sh` |
+| `5ab071c` | #54: lexical 오류를 모두 보고 (`garbage.rego`가 오류 9줄) | `exit_codes` |
 
 표는 `test-history/cases.py`의 각 case `changes`에서 뽑았습니다.
 
