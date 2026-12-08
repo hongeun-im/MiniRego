@@ -89,10 +89,16 @@ Only with `--emit ir`, after the semantic phases found no error.
 | --- | --- | --- | --- |
 | IR001 | `recursive rules: allow -> admin -> allow` | the program cannot be turned into three-address code; the message says why (rules that depend on each other in a cycle, a number too large to represent, a construct the IR does not support yet such as an object literal) | `allow if admin` and `admin if allow`, `x := 1e999`, `x := {"a": 1}` |
 
+## Reading the input (`IO`)
+
+Printed without a line and column, since no text has been read:
+`<file>: error[IO001]: cannot read file: <reason>`. The exit code is 2.
+
+| Code | Message | Cause | Example |
+| --- | --- | --- | --- |
+| IO001 | `cannot read file: No such file or directory` | the file does not exist, is a directory, or cannot be read (the reason is the operating system's) | `./run.sh --phase lex missing.rego` |
+
 ## Not program errors
 
-These are printed without a code and also exit with 2, since the program was
-not given:
-
-- `<file>: cannot read file: <reason>`: the file does not exist or cannot be read.
-- command line errors (unknown option, missing file name), printed by `argparse`.
+Command line errors (unknown option, missing file name) are printed by
+`argparse` without a code and also exit with 2.

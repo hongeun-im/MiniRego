@@ -14,6 +14,8 @@ return them.
 from lark.exceptions import UnexpectedCharacters, UnexpectedToken
 
 MESSAGES = {
+    # reading the input file (no position: there is no text yet)
+    "IO001": "cannot read file: {reason}",
     # lexical analysis
     "LEX001": "illegal character {char!r}",
     "LEX002": "non-terminated string",
@@ -63,6 +65,18 @@ class RegoError(Exception):
     def report(self, path):
         """The line cli.py prints: `<path>:<line>:<col>: error[CODE]: msg`."""
         return f"{path}:{self}"
+
+
+class RegoIOError(RegoError):
+    """The input file cannot be read; printed without a position."""
+
+    def __init__(self, code, **values):
+        super().__init__(code, None, **values)
+        Exception.__init__(self, f"error[{code}]: {self.msg}")
+
+    def report(self, path):
+        """`<path>: error[CODE]: msg`."""
+        return f"{path}: {self}"
 
 
 class RegoLexError(RegoError):
