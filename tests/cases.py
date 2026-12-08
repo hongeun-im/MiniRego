@@ -153,7 +153,7 @@ CASES = [
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
      # 2d12524: merging main into jinhyun for #33 broke cli.py (ImportError);
      # 5bce2b9: IR001 on main, a5b9110: IR001 and the bug fixes' codes here
-     "changes": ["2d12524", "5bce2b9", "a5b9110", "47cbdf1"],   # 47cbdf1: LEX004
+     "changes": ["2d12524", "5bce2b9", "a5b9110", "47cbdf1", "12e4da1"],   # 47cbdf1: LEX004
      "runs": [("check", "check.py")]},
 
     # Error wording decided 2026-12-02: every extra default is its own error
@@ -215,6 +215,13 @@ CASES = [
 
     {"name": "i40_test_docs", "issues": [40], "fixed_in": "e9c3243",
      "runs": [("check", "check.py")]},
+
+    # #49 (2026-12-08): a rule named after a keyword is SYN003 (else on its
+    # own line used to become a rule named else); check.py tries every
+    # keyword as a rule name
+    {"name": "i49_else_rule_name", "issues": [49], "fixed_in": "12e4da1",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "ast"]),
+              ("check", "check.py")]},
 
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],

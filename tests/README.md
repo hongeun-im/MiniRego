@@ -63,6 +63,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `i40_test_docs` | #40 | `check.py`: `tests/cases.py`의 모든 case가 `tests/README.md`의 알맞은 절(과거 issue / test case)에 있고, `docs/errors.md`는 error code만 다룸 | `e9c3243` | `8bd2e34` |
 | `i44_rule_chain_ir` | #44 | `check.py`: rule 12000개 연쇄가 `--emit ir`에서 RecursionError 없이 TAC, 순환은 그대로 IR001 | `a7109bf` | `b2fe9ba` |
 | `i47_bare_ref_line` | #47 | `--emit types/ir`: body 한 줄이 ref뿐인 `input.xs[i]`가 `i`를 bind (exit 0), `not input.xs[m]`은 그대로 SEM007 | `f5760e7` | `60c95b4` |
+| `i49_else_rule_name` | #49 | `--emit ast`: 다음 줄의 `else := 2`와 keyword 이름의 rule이 `SYN003` | `12e4da1` | `55e32c0` |
 
 여러 issue를 한 정책으로 묶은 case는 `tests/cases/`에 있습니다.
 
@@ -137,6 +138,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `a5b9110` | `main`을 `bugfix`에 merge: bugfix 쪽 case는 새 오류 형식(code), 나머지는 object literal 문법 | `i09_object_set_literals`, `i11_expected_keywords`, `i21_root_shadow`, `i22_duplicate_import`, `i22_import_rule_clash`, `i23_referenced_above`, `i24_match_error`, `i27_own_abs_call`, `i31_comment_check`, `crash_deep_nesting`, `s3_name_resolution`, `tokens_syntax_error`, `error_codes`, `all_open_issues` |
 | `b4c0de2` | #39: `grammar2.lark` → `grammar.lark` | `phase_directories`, `dead_code` |
 | `47cbdf1` | LEX004 추가 | `error_codes` |
+| `12e4da1` | #49: SYN003 추가 | `error_codes` |
 | `6c8955d` | #55: `run.sh`가 `.venv`를 스스로 만듦 | `run_sh` |
 
 표는 `tests/cases.py`의 각 case `changes`에서 뽑았습니다.

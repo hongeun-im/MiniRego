@@ -258,10 +258,22 @@ def _check_depth(tree: Tree):
                      if isinstance(c, Tree))
 
 
+# Rego keywords the contextual lexer reads as IDENT where a rule name goes
+# (`else := 2` on its own line became a rule named else, #49). OPA rejects
+# them as rule names; package, import and default are already parse errors.
+RESERVED_RULE_NAMES = ("as", "contains", "else", "every", "false", "if", "in",
+                       "not", "null", "some", "true", "with")
+
+
 def build_ast(tree: Tree) -> ast.Module:
-    """Raises RegoParseError when the tree is nested deeper than MAX_DEPTH."""
+    """Raises RegoParseError when the tree is nested deeper than MAX_DEPTH or
+    a rule is named after a keyword."""
     _check_depth(tree)
-    return ASTBuilder().transform(tree)
+    module = ASTBuilder().transform(tree)
+    for rule in module.rules:
+        if rule.name in RESERVED_RULE_NAMES:
+            raise RegoParseError("SYN003", rule.loc, name=rule.name)
+    return module
 
 
 def dump_ast(m: ast.Module) -> str:
