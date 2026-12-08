@@ -8,11 +8,12 @@ Use Python 3.10 or later. Run the setup commands from the project root, where `r
 
 ### Linux, macOS, or WSL
 
+`run.sh` sets itself up: the first time it runs, it creates `.venv` beside the script and installs `requirements.txt` into it (this needs `python3` and network access once). To do the same by hand:
+
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
-chmod +x run.sh
 ```
 
 Run one command for the phase you want. Replace `myfile.src` with your policy path.
@@ -24,7 +25,7 @@ Run one command for the phase you want. Replace `myfile.src` with your policy pa
 ./run.sh --phase ir    myfile.src    # three-address code (--emit ir)
 ```
 
-The wrapper takes exactly `--phase PHASE SOURCE`. It finds `cli.py` beside the script and runs it with `.venv/bin/python` beside the script if that exists, otherwise with `python3` from your `PATH`, so the virtual environment does not need to be active. If that Python cannot import Lark, the wrapper prints one line saying so and exits with `1`. Relative source paths start in your current directory. Quote paths that contain spaces.
+The wrapper takes exactly `--phase PHASE SOURCE`. It finds `cli.py` beside the script and runs it with `.venv/bin/python` beside the script, so the virtual environment does not need to be active. If `.venv` is missing or cannot import Lark, the wrapper first creates it with `python3 -m venv` and installs `requirements.txt`, printing its progress to standard error only, so standard output still holds just the phase output. If `python3` is missing, the virtual environment cannot be created, or the install fails (for example without network access), it prints one line saying so and exits with `1`. Relative source paths start in your current directory. Quote paths that contain spaces.
 
 Each phase runs its prerequisites. `sema` builds the symbol table, resolves names, and checks types. `ir` prints the TAC listing after semantic analysis succeeds.
 
@@ -105,7 +106,7 @@ ir/        __init__.py  generator.py  tac.py
 | `errors.py` | shared | Diagnostic codes and messages (`MESSAGES`), `RegoError`, and its subclasses `RegoLexError` and `RegoParseError` |
 | `grammar.lark` | shared | Grammar. Terminals are used by the lexer, and productions by the parser |
 | `cli.py` | driver | `main(argv)` runs phases through the requested `--emit` output and reports diagnostics |
-| `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python` (or `python3`) `cli.py --emit MODE -- SOURCE` |
+| `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python cli.py --emit MODE -- SOURCE`; creates `.venv` with `requirements.txt` the first time |
 
 The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`.
 
