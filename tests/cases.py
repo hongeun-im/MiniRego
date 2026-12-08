@@ -212,6 +212,9 @@ CASES = [
               ("cli", ["{case}/input.rego", "--emit", "ir"]),
               ("cli", ["{case}/negated.rego", "--emit", "types"])]},
 
+    {"name": "i40_test_docs", "issues": [40], "fixed_in": "e9c3243",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

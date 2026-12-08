@@ -60,6 +60,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `i29_wildcard_arg` | #29 | `--emit names`: 인자의 `_`가 `local(arg)` | `5486c1e` | `2c95d32` |
 | `i31_comment_check` | #31 | `check.py`: `dump_tokens`에 `COMMENT` 검사가 없고, 주석이 있어도 token 출력이 같음 | `e808eb3` | `5486c1e` |
 | `i39_grammar_name` | #39 | `check.py`: 문법 파일이 `grammar.lark`이고 `grammar2.lark`가 없으며, module·README·`docs/`에 `grammar2`라는 이름이 남아 있지 않음 | `b4c0de2` | `afd1b43` |
+| `i40_test_docs` | #40 | `check.py`: `tests/cases.py`의 모든 case가 `tests/README.md`의 알맞은 절(과거 issue / test case)에 있고, `docs/errors.md`는 error code만 다룸 | `e9c3243` | `8bd2e34` |
 | `i44_rule_chain_ir` | #44 | `check.py`: rule 12000개 연쇄가 `--emit ir`에서 RecursionError 없이 TAC, 순환은 그대로 IR001 | `a7109bf` | `b2fe9ba` |
 | `i47_bare_ref_line` | #47 | `--emit types/ir`: body 한 줄이 ref뿐인 `input.xs[i]`가 `i`를 bind (exit 0), `not input.xs[m]`은 그대로 SEM007 | `f5760e7` | `60c95b4` |
 
