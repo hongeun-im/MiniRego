@@ -8,13 +8,14 @@ from pathlib import Path
 
 tree = Path(sys.argv[1])
 mods = [p for p in sorted(tree.glob("*.py")) + sorted(tree.glob("*/*.py"))
-        if p.parent.name != "tests" and p.name != "__init__.py"]
+        if p.parent.name not in ("tests", "test-history") and p.name != "__init__.py"]
 code = {p: p.read_text(encoding="utf-8") for p in mods}
 grammar = "".join(p.read_text(encoding="utf-8") for p in tree.rglob("*.lark")
-                  if "tests" not in p.parts)
+                  if not {"tests", "test-history"} & set(p.parts))
 
 unread = 0
-for lark in sorted(p for p in tree.rglob("*.lark") if "tests" not in p.parts):
+for lark in sorted(p for p in tree.rglob("*.lark")
+                   if not {"tests", "test-history"} & set(p.parts)):
     read = any(lark.name in src for src in code.values())
     unread += not read
     print(f"{lark.relative_to(tree)}: {'read' if read else 'not read by any module'}")

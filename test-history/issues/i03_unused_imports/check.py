@@ -1,4 +1,4 @@
-"""#3: no module of the front-end (root and phase directories, not tests/)
+"""#3: no module of the front-end (root and phase directories, not the test folder)
 imports a name it never uses. A package's __init__.py re-exports what it
 imports, so it is not checked."""
 import ast
@@ -9,7 +9,7 @@ tree = Path(sys.argv[1])
 unused = []
 paths = sorted(tree.glob("*.py")) + sorted(
     p for p in tree.glob("*/*.py")
-    if p.parent.name != "tests" and p.name != "__init__.py")
+    if p.parent.name not in ("tests", "test-history") and p.name != "__init__.py")
 for path in paths:
     mod = ast.parse(path.read_text(encoding="utf-8"))
     imported = {}

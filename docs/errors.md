@@ -13,16 +13,16 @@ caused by the input program.
 
 The messages are defined in [`errors.py`](../errors.py) (`MESSAGES`). Each
 code has a program that triggers it in
-[`tests/cases/error_codes/`](../tests/cases/error_codes/) (`<code>.rego`),
+[`test-history/cases/error_codes/`](../test-history/cases/error_codes/) (`<code>.rego`),
 and the test case `error_codes` checks that this table, `MESSAGES` and those
 programs stay in sync.
 
 ```sh
-./.venv/bin/python cli.py tests/cases/error_codes/SEM007.rego --emit types
+./.venv/bin/python cli.py test-history/cases/error_codes/SEM007.rego --emit types
 ```
 
 This file covers error codes only. Test cases and the regression cases of past
-issues are described in [`tests/README.md`](../tests/README.md).
+issues are described in [`test-history/README.md`](../test-history/README.md).
 
 ## Lexical analysis (`LEX`)
 

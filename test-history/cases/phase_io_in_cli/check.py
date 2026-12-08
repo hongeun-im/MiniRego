@@ -11,7 +11,8 @@ PHASES = ["errors", "lexer", "parser", "ast_builder"]   # in pipeline order
 def find(name):
     """`name`.py at the root (older trees) or in a phase directory."""
     hits = [tree / f"{name}.py"] + sorted(tree.glob(f"*/{name}.py"))
-    return next((p for p in hits if p.exists() and p.parent.name != "tests"),
+    return next((p for p in hits if p.exists()
+                 and p.parent.name not in ("tests", "test-history")),
                 None)
 
 

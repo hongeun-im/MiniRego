@@ -1,12 +1,12 @@
-"""Run the test cases in tests/cases.py.
+"""Run the test cases in test-history/cases.py.
 
-    python tests/run.py                 resolve cases on the working tree
+    python test-history/run.py                 resolve cases on the working tree
                                         (fail case only for unresolved ones)
-    python tests/run.py --history       every case at fixed_in (must pass) and
+    python test-history/run.py --history       every case at fixed_in (must pass) and
                                         at fixed_in^ (must fail as recorded)
-    python tests/run.py --at SHA        every case on commit SHA, reports
+    python test-history/run.py --at SHA        every case on commit SHA, reports
                                         which ones pass
-    python tests/run.py --record ...    rewrite expected.txt / before.txt
+    python test-history/run.py --record ...    rewrite expected.txt / before.txt
                                         from the trees used (review the diff!)
     -k NAME                             only cases whose name contains NAME
 
@@ -36,8 +36,8 @@ from cases import CASES  # noqa: E402
 
 
 def case_dir(case):
-    """tests/issues/<name> for a case named after an issue (i<number>_...),
-    tests/cases/<name> for the others."""
+    """test-history/issues/<name> for a case named after an issue (i<number>_...),
+    test-history/cases/<name> for the others."""
     sub = "issues" if re.match(r"i\d", case["name"]) else "cases"
     return HERE / sub / case["name"]
 

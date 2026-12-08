@@ -1,4 +1,4 @@
-# 테스트셋
+# 테스트셋 (`test-history/`)
 
 이 문서는 test case와 회귀 검사를 다룹니다. 컴파일러가 내는 오류 code와 문구는 [`docs/errors.md`](../docs/errors.md)에 있습니다.
 
@@ -7,27 +7,27 @@
 - **resolve case** (`expected.txt`): 수정 커밋(`fixed_in`)과 그 이후 모든 커밋에서 이 출력이 나와야 합니다.
 - **fail case** (`before.txt`): 수정 직전 커밋(`fixed_in^`)에서 실제로 나오는 출력입니다. 문제가 재현되는 모습입니다.
 
-case 목록과 `fixed_in`은 `tests/cases.py`에 있습니다. 파일 위치는 두 가지입니다.
+case 목록과 `fixed_in`은 `test-history/cases.py`에 있습니다. 파일 위치는 두 가지입니다.
 
-- `tests/issues/<case>/`: GitHub issue를 재현하는 회귀 case (`i<번호>_...`). 아래 "과거 issue" 절.
-- `tests/cases/<case>/`: 기능·설계·오류 처리 case. 아래 "test case" 절.
+- `test-history/issues/<case>/`: GitHub issue를 재현하는 회귀 case (`i<번호>_...`). 아래 "과거 issue" 절.
+- `test-history/cases/<case>/`: 기능·설계·오류 처리 case. 아래 "test case" 절.
 
 ## 실행
 
 repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만듭니다).
 
 ```sh
-.venv/bin/python tests/run.py              # 작업 트리에서 resolve case
-.venv/bin/python tests/run.py --history    # 각 case를 fixed_in(통과)과 fixed_in^(실패)에서
-.venv/bin/python tests/run.py --at <sha>   # 커밋 하나에서 case별 pass/FAIL
-.venv/bin/python tests/run.py -k i16       # 이름에 i16이 들어간 case만
+.venv/bin/python test-history/run.py              # 작업 트리에서 resolve case
+.venv/bin/python test-history/run.py --history    # 각 case를 fixed_in(통과)과 fixed_in^(실패)에서
+.venv/bin/python test-history/run.py --at <sha>   # 커밋 하나에서 case별 pass/FAIL
+.venv/bin/python test-history/run.py -k i16       # 이름에 i16이 들어간 case만
 ```
 
 `--history`와 `--at`은 `git archive`로 과거 커밋을 임시 폴더에 풀어 실행하므로 작업 트리는 바뀌지 않습니다. 모두 기대대로면 종료 코드 0입니다. 출력을 바꾸는 수정을 했다면 `--record`로 다시 기록할 수 있지만, 기록된 파일의 diff를 반드시 직접 확인해야 합니다.
 
 통과 불가 시점은 `fixed_in` 이전의 모든 커밋입니다. `--history`는 그중 바로 직전 커밋(`fixed_in^`)에서 `before.txt`와 같은 출력이 나오는지 확인합니다.
 
-## 과거 issue (`tests/issues/`)
+## 과거 issue (`test-history/issues/`)
 
 issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 
@@ -60,12 +60,12 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `i29_wildcard_arg` | #29 | `--emit names`: 인자의 `_`가 `local(arg)` | `5486c1e` | `2c95d32` |
 | `i31_comment_check` | #31 | `check.py`: `dump_tokens`에 `COMMENT` 검사가 없고, 주석이 있어도 token 출력이 같음 | `e808eb3` | `5486c1e` |
 | `i39_grammar_name` | #39 | `check.py`: 문법 파일이 `grammar.lark`이고 `grammar2.lark`가 없으며, module·README·`docs/`에 `grammar2`라는 이름이 남아 있지 않음 | `b4c0de2` | `afd1b43` |
-| `i40_test_docs` | #40 | `check.py`: `tests/cases.py`의 모든 case가 `tests/README.md`의 알맞은 절(과거 issue / test case)에 있고, `docs/errors.md`는 error code만 다룸 | `e9c3243` | `8bd2e34` |
+| `i40_test_docs` | #40 | `check.py`: `test-history/cases.py`의 모든 case가 `test-history/README.md`의 알맞은 절(과거 issue / test case)에 있고, `docs/errors.md`는 error code만 다룸 | `e9c3243` | `8bd2e34` |
 | `i44_rule_chain_ir` | #44 | `check.py`: rule 12000개 연쇄가 `--emit ir`에서 RecursionError 없이 TAC, 순환은 그대로 IR001 | `a7109bf` | `b2fe9ba` |
 | `i47_bare_ref_line` | #47 | `--emit types/ir`: body 한 줄이 ref뿐인 `input.xs[i]`가 `i`를 bind (exit 0), `not input.xs[m]`은 그대로 SEM007 | `f5760e7` | `60c95b4` |
 | `i49_else_rule_name` | #49 | `--emit ast`: 다음 줄의 `else := 2`와 keyword 이름의 rule이 `SYN003` | `12e4da1` | `55e32c0` |
 
-여러 issue를 한 정책으로 묶은 case는 `tests/cases/`에 있습니다.
+여러 issue를 한 정책으로 묶은 case는 `test-history/cases/`에 있습니다.
 
 | case | issue | 확인 방법 | fixed_in (통과 시작) | fixed_in^ (실패 재현) |
 | --- | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 - `#9`는 (a) object만 지원으로 결정했습니다. set literal은 resolve case에서도 syntax error(`SYN001`)가 기대 출력입니다.
 - `all_open_issues`의 직전 커밋 `5c2611a`에서는 `.gitignore` 검사만 실패합니다. 다른 이슈들이 실패하는 모습은 `--at dd8ae54`로 볼 수 있습니다.
 
-## test case (`tests/cases/`)
+## test case (`test-history/cases/`)
 
 ### 설계 결정 (phase 구조)
 
@@ -121,7 +121,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 
 - 의미 분석 case의 fail case는 해당 `--emit` 값이 아직 없어서 나는 argparse 오류입니다. `semantic_phases_in_cli`의 fail case는 `typecheck.py`가 없는 상태입니다.
 - `s3_name_resolution`의 `error.rego` 9번째 줄은 #26에 따라 `count(1, 2)`에서 `count(1, 2, 3)`으로 바꿨습니다. OPA는 인자가 하나 더 많은 호출을 output argument 형태로 받기 때문입니다. 입력만 바뀌었으므로 `fixed_in`은 그대로입니다.
-- `error_codes`는 `docs/errors.md`, `errors.MESSAGES`, code별 trigger 프로그램(`tests/cases/error_codes/<code>.rego`)이 같은 code 목록인지만 확인합니다. code의 뜻과 예시는 `docs/errors.md`를 보세요.
+- `error_codes`는 `docs/errors.md`, `errors.MESSAGES`, code별 trigger 프로그램(`test-history/cases/error_codes/<code>.rego`)이 같은 code 목록인지만 확인합니다. code의 뜻과 예시는 `docs/errors.md`를 보세요.
 
 ## 의도한 출력 변경
 
@@ -141,7 +141,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `12e4da1` | #49: SYN003 추가 | `error_codes` |
 | `6c8955d` | #55: `run.sh`가 `.venv`를 스스로 만듦 | `run_sh` |
 
-표는 `tests/cases.py`의 각 case `changes`에서 뽑았습니다.
+표는 `test-history/cases.py`의 각 case `changes`에서 뽑았습니다.
 
 ## 확인 환경
 

@@ -56,11 +56,11 @@ To use `run.sh` on Windows, follow the WSL instructions above or run `sh ./run.s
 
 ### Tests and diagnostics
 
-Run the tests with the virtual environment active. For the cases, failure and resolution criteria, and instructions for running by commit, see `tests/README.md`.
+Run the tests with the virtual environment active. For the cases, failure and resolution criteria, and instructions for running by commit, see `test-history/README.md`.
 
 ```sh
-python tests/run.py
-python tests/run.py --history
+python test-history/run.py
+python test-history/run.py --history
 ```
 
 Phase output goes to standard output. Source diagnostics go to standard error in the format `<file>:<line>:<col>: error[<code>]: <message>`. The compiler stops at the first lexical or syntax error. It reports semantic errors from the phases it ran in line and column order. Invalid UTF-8 produces `LEX003`, and an invalid escape in a string (anything other than `\" \\ \/ \b \f \n \r \t \uXXXX`, such as `"\q"`) produces `LEX004`. An unreadable file produces `<file>: cannot read file: <reason>`. Diagnostic codes are listed in `docs/errors.md`.

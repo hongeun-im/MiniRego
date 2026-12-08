@@ -1,5 +1,5 @@
 """#25: the s3/s7 fail cases are argparse errors whose wording differs by
-Python version. tests/run.py of the tree must normalize both to the same text.
+Python version. the run.py of the tree (tests/ or test-history/) must normalize both to the same text.
 
 Python 3.13 quotes the choices, 3.14 does not; both lines are fixed here, so
 this case gives the same result on any Python version."""
@@ -8,9 +8,10 @@ import sys
 from pathlib import Path
 
 tree = Path(sys.argv[1])
-spec = importlib.util.spec_from_file_location("tree_run", tree / "tests" / "run.py")
+tdir = tree / "test-history" if (tree / "test-history").is_dir() else tree / "tests"
+spec = importlib.util.spec_from_file_location("tree_run", tdir / "run.py")
 run = importlib.util.module_from_spec(spec)
-sys.path.insert(0, str(tree / "tests"))
+sys.path.insert(0, str(tdir))
 spec.loader.exec_module(run)
 
 msg = "cli.py: error: argument --emit: invalid choice: 'names' (choose from {})\n"
