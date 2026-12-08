@@ -1,0 +1,10 @@
+$ check check.py
+rc=0
+--- stdout
+4301 digits --emit ast: rc=2 2:6: error[SYN004]: integer literal too long (4301 digits, at most 4300)
+4301 digits --emit types: rc=2 2:6: error[SYN004]: integer literal too long (4301 digits, at most 4300)
+4301 digits --emit ir: rc=2 2:6: error[SYN004]: integer literal too long (4301 digits, at most 4300)
+4300 digits --emit ast: rc=0
+4300 digits --emit types: rc=0
+4300 digits --emit ir: rc=0
+--- stderr

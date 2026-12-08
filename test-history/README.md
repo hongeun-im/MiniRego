@@ -66,6 +66,8 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `i49_else_rule_name` | #49 | `--emit ast`: 다음 줄의 `else := 2`와 keyword 이름의 rule이 `SYN003` | `12e4da1` | `55e32c0` |
 | `i51_eq_type_mismatch` | #51 | `--emit types`: `==` 양쪽 type이 다르면 `SEM020`, `!=`·`<`·`any`는 통과 | `08ffd58` | `8c84193` |
 | `i54_all_lexical_errors` | #54 | `--emit tokens/types`: lexical 오류 4개(`@`, 닫히지 않은 문자열, `$`, `\q`)를 모두 보고하고 parse하지 않음, syntax 오류는 그대로 첫 하나만 | `5ab071c` | `8d1abf2` |
+| `i62_long_integer` | #62 | `check.py`: 4301자리 정수가 `--emit ast/types/ir`에서 SYN004와 exit 2, 4300자리는 exit 0 | `2a59c65` | `c8af5f3` |
+| `i63_long_rule_cycle` | #63 | `check.py`: rule 250개 순환이 RecursionError 없이 sema 통과·ir에서 IR001, 2개 순환도 같음, 250개 연쇄는 둘 다 통과 | `c3e8914` | `c72570a` |
 | `i66_some_in_unification` | #66 | `--emit types/ir`: `some x in 1 = "a"`가 `2:16`에서 SEM020 하나, 본문의 `1 = "a"`도 SEM020 하나, `some x in [1, 2]`는 통과 | `cc8f213` | `b1a4e63` |
 
 여러 issue를 한 정책으로 묶은 case는 `test-history/cases/`에 있습니다.
@@ -144,6 +146,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `47cbdf1` | LEX004 추가 | `error_codes` |
 | `12e4da1` | #49: SYN003 추가 | `error_codes` |
 | `6c8955d` | #55: `run.sh`가 `.venv`를 스스로 만듦 | `run_sh` |
+| `2a59c65` | #62: SYN004 추가 | `error_codes` |
 | `0e42af7` | `hongeun-im`의 IR 정리 첫 commit: `semantic/resolver.py`가 잘려 `cli.py`가 `ImportError` | `ir_errors`, `ir01_if_and_loop`, `i47_bare_ref_line` |
 | `29db8b6` | 짧아진 IR (#68로 `main`에 들어옴). `i47_bare_ref_line`은 아직 SEM007 | `ir_errors`, `ir01_if_and_loop`, `i47_bare_ref_line` |
 | `9dcbabe` | #60: semantic 분석을 `main` 것으로 되돌림, `i47_bare_ref_line`이 다시 통과 | `i47_bare_ref_line` |

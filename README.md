@@ -139,6 +139,7 @@ Not supported:
 - Comprehensions, `every`, `with`, and raw strings (`` `...` ``).
 - Object literals in IR generation. They pass lexing, parsing and semantic analysis, but `--phase ir` reports `IR001: unsupported term Object`.
 - Expressions nested more than 200 levels deep. They are rejected with `nesting too deep` (SYN002) before Python's recursion limit is reached.
+- Integer literals longer than 4300 digits, Python's default limit for converting text to an integer (#62). They are rejected with `integer literal too long` (SYN004).
 
 ## Differences from OPA
 
@@ -161,7 +162,7 @@ The error messages follow OPA's wording where they overlap, but they have not be
 | Name resolution | Resolves names to locals (arguments, `some`, `:=`, implicit bindings), rules, imports, the `input`/`data` roots, built-ins, or external functions. A call without a dot finds a function of the same package before a built-in, and `data.<this package>.f(...)` resolves to the same function | `var x assigned above`, `var x declared above`, `arg x redeclared`, `var x referenced above`, `variables must not shadow input`, `args must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
 | Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)`, and `match error` when the two sides of `=` or `==` have different types |
 
-Name resolution collects declarations before resolving uses within each rule body. Besides `some` and `:=`, a variable is bound implicitly by `x = ...` and by being a key of a ref: a body line `input.xs[i]` or `input.xs[i] == 1` binds `i`. Under `not` nothing is bound, so `not input.xs[m]` with an otherwise unknown `m` is `var m is undeclared`. The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
+Name resolution collects declarations before resolving uses within each rule body. Besides `some` and `:=`, a variable is bound implicitly by `x = ...` and by being a key of a ref: a body line `input.xs[i]` or `input.xs[i] == 1` binds `i`. Under `not` nothing is bound, so `not input.xs[m]` with an otherwise unknown `m` is `var m is undeclared`. Expressions inside a function's argument patterns, such as `f(g()) := 1` or `h(upper(1)) := 2`, are resolved and type-checked like body expressions (#61). The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). Rules that refer to each other in a cycle pass type checking with type `any` for those references; the IR generator then rejects the cycle as `IR001: recursive rules` (#63). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
 
 ## IR Generation
 

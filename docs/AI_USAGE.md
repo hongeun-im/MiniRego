@@ -9,9 +9,9 @@ MiniRego is a two-person project: Jinhyun Yoon (GitHub `ysa5347`) and Hongeun Im
 | Tool | Used for | Phase |
 | --- | --- | --- |
 | Claude Code (Claude Opus 5.5), run on my own machine | Writing and changing code, tests and docs. Every commit it helped with carries a `Co-Authored-By: Claude` line, so `git log` shows exactly which ones. | Lexer and parser fixes (issues #3 to #16), Semantic Analysis (symbol table, name resolution, type checking), error handling for all phases (error codes, `docs/errors.md`, exit codes), bug fixes on the `bugfix` branch, the test set in `test-history/` |
-| Claude (claude.ai) | Reading the OPA documentation and Go source to decide what our subset should do, reviewing our code and drafting the GitHub issues we filed (#5 to #16, #20 to #29), and making study material (code maps, a step-by-step debugger view, a Semantic Analysis walkthrough) so I could understand the code before the demo | Design and review for every phase |
+| Claude (claude.ai, including Claude Fable) | Reading the OPA documentation and Go source to decide what our subset should do, reviewing our code and drafting the GitHub issues we filed (#5 to #16, #20 to #29), and making study material (code maps, a step-by-step debugger view, a Semantic Analysis walkthrough) so I could understand the code before the demo | Design and review for every phase |
 
-> **[Jinhyun to confirm]** Where the first lexer/parser (commit `4365cc5`) came from, and whether AI was used for it.
+The first lexer and parser (commit `4365cc5`) were brought in by Hongeun; Hongeun's part below says where they came from.
 
 **Hongeun**
 
@@ -19,7 +19,7 @@ MiniRego is a two-person project: Jinhyun Yoon (GitHub `ysa5347`) and Hongeun Im
 
 ## 2. One example where the AI was helpful
 
-The demo checklist asks for one error line per problem, a short code for every error, and no code in `docs/errors.md` that no program can trigger. Claude Code turned our scattered error messages into one table: `errors.py` holds every message by code (today `LEX001` to `LEX004`, `SYN001` to `SYN003`, `SEM001` to `SEM020`, `IR001`), `cli.py` prints `file:line:col: error[CODE]: message` and exits 0, 2 or 1 (commit `a0996dd`), and `docs/errors.md` lists each code with an example (`b738c75`). It also wrote the test `test-history/cases/error_codes/check.py`, which checks that `docs/errors.md` and `errors.py` list the same codes and runs one program per code (`test-history/cases/error_codes/<CODE>.rego`) to show the compiler really reports it. When the IR step added `IR001` (`5bce2b9`), a program for it was added to this test (`3c08737`).
+The demo checklist asks for one error line per problem, a short code for every error, and no code in `docs/errors.md` that no program can trigger. Claude Code turned our scattered error messages into one table: `errors.py` holds every message by code (today `IO001`, `LEX001` to `LEX004`, `SYN001` to `SYN003`, `SEM001` to `SEM020`, `IR001`), `cli.py` prints `file:line:col: error[CODE]: message` and exits 0, 2 or 1 (commit `a0996dd`), and `docs/errors.md` lists each code with an example (`b738c75`). It also wrote the test `test-history/cases/error_codes/check.py`, which checks that `docs/errors.md` and `errors.py` list the same codes and runs one program per code (`test-history/cases/error_codes/<CODE>.rego`) to show the compiler really reports it. When the IR step added `IR001` (`5bce2b9`), a program for it was added to this test (`3c08737`).
 
 ## 3. One example where the AI was wrong
 
@@ -33,23 +33,21 @@ The demo checklist asks for one error line per problem, a short code for every e
 
 ## 4. How we tested the compiler
 
-- **Test set:** `test-history/run.py` and 51 cases in `test-history/cases/` and `test-history/issues/` (one regression case per GitHub issue), listed in `test-history/cases.py` and `test-history/README.md`. Run it from the repository root with `python test-history/run.py`. At commit `3ed6f60` (`jinhyun`) all 51 cases pass.
+- **Test set:** `test-history/run.py` and 54 cases in `test-history/cases/` and `test-history/issues/` (one regression case per GitHub issue), listed in `test-history/cases.py` and `test-history/README.md`. Run it from the repository root with `python test-history/run.py`. At commit `d2f5b25` (`jinhyun`) all 54 cases pass. The test programs for each phase are in `test_cases/` (see `test_cases/README.md`).
 - **Fail and resolve case for every change.** Each case names the commit that fixed it. `python test-history/run.py --history` checks out that commit and the one just before it, and checks that the output is right at the fix (`expected.txt`) and still wrong just before (`before.txt`). So every test shows both the problem and the fix.
 - **Bad programs.** `exit_codes` runs an empty file, a file of strange characters, a non-UTF-8 file and a missing file, and checks exit code 2 and a one-line error with no Python traceback. `error_codes` runs one program per error code (see part 2).
 - **What was written by hand and what was generated.** The rule that every test must be reproducible and have a fail and a resolve case was ours. Claude Code wrote the test runner and most test inputs, mostly from the inputs in our issues. The expected outputs were generated by running the compiler (`--record`), and we read every recorded output and its diff before keeping it.
+  No test case was typed by hand during development. They were not one-click AI output either: the detailed spec of each case, the expected input and output format, and how the tests would be used (fail and resolve commits, `--history`, the per-phase programs in `test_cases/`) were decided through continued discussion with Claude (Fable) before the cases were written.
 
-> **[Jinhyun to confirm]** Which test inputs you wrote yourself.
->
 > **[Hongeun to fill in]** How the IR was tested (`test-history/cases/ir01_if_and_loop/`).
 
 ## 5. Two files we can explain line by line
 
 **Jinhyun**
 
-1. `semantic/resolver.py`: checks that every name is declared (`SEM004` to `SEM012`, `SEM015`, `SEM018`, `SEM019`), and decides what each name means: a local variable, a rule, an import or a built-in.
-2. `errors.py` with `cli.py`: every error code and message, how each phase reports an error, and how `cli.py` chains the phases, prints the result and picks the exit code.
+1. `semantic/symtab.py`: builds the symbol table, one entry per rule name (kind, arity, number of definitions, default) and one per import, and reports the combinations Rego forbids (`SEM001` to `SEM003`, `SEM014`, `SEM016`, `SEM017`).
+2. `syntax/ast_builder.py`: turns the Lark parse tree into the AST of `rego_ast.py`; each method is named after a grammar rule or an `-> alias` in `grammar.lark`.
 
-> **[Jinhyun to confirm]** These two files, or your own choice.
 
 **Hongeun**
 

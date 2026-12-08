@@ -4,10 +4,12 @@ Each method is named after a grammar rule or an `-> alias` in grammar.lark.
 """
 
 import json
+import sys
 from dataclasses import dataclass
 from typing import Optional
 
 from lark import Transformer, Tree, v_args
+from lark.exceptions import VisitError
 
 import rego_ast as ast
 from errors import RegoParseError
@@ -221,7 +223,16 @@ class ASTBuilder(Transformer):
 
     def number(self, meta, children):
         t = str(children[0])
-        v = float(t) if any(c in t for c in ".eE") else int(t)
+        if any(c in t for c in ".eE"):
+            v = float(t)
+        else:
+            try:
+                v = int(t)
+            except ValueError:  # Python's limit on digits in int() (#62)
+                raise RegoParseError("SYN004", (meta.line, meta.column),
+                                     digits=len(t),
+                                     limit=sys.get_int_max_str_digits()
+                                     ) from None
         return _at(ast.Number(v), meta)
 
     def string(self, meta, children):
@@ -269,7 +280,12 @@ def build_ast(tree: Tree) -> ast.Module:
     """Raises RegoParseError when the tree is nested deeper than MAX_DEPTH or
     a rule is named after a keyword."""
     _check_depth(tree)
-    module = ASTBuilder().transform(tree)
+    try:
+        module = ASTBuilder().transform(tree)
+    except VisitError as e:     # Lark wraps what a builder method raises
+        if isinstance(e.orig_exc, RegoParseError):
+            raise e.orig_exc from None
+        raise
     for rule in module.rules:
         if rule.name in RESERVED_RULE_NAMES:
             raise RegoParseError("SYN003", rule.loc, name=rule.name)
