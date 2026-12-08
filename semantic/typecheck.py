@@ -16,8 +16,9 @@ attribute computed from its children (types as in rego_builtins).
                       parameter
 Needs resolver.resolve to have run (it reads `.entry`). Errors:
     f: invalid argument(s)   with the argument types it got and wanted
-    match error              `a = b` whose sides have different types (only
-                             the top-level type: no element types)
+    match error              `a = b` or `a == b` whose sides have different
+                             types (only the top-level type: no element
+                             types); `!=` and `<` etc. accept any types
 """
 
 import rego_ast as ast
@@ -94,10 +95,15 @@ class _Checker:
             self.bind(b.left, right)
         if b.op == "=" and right == "any":
             self.bind(b.right, left)
-        if b.op == "=" and "any" not in (left, right) and left != right:
-            self.errors.append(RegoError("SEM020", b.loc, left=left,
-                                         right=right))
+        if b.op == "=":
+            self.mismatch(b, left, right)
         b.type = "boolean"
+
+    def mismatch(self, node, left, right):
+        """SEM020 when `left = right` / `left == right` can never hold."""
+        if "any" not in (left, right) and left != right:
+            self.errors.append(RegoError("SEM020", node.loc, left=left,
+                                         right=right))
 
     def bind(self, target, t):
         entry = getattr(target, "entry", None)
@@ -155,6 +161,8 @@ class _Checker:
             have = [self.infer(n.left), self.infer(n.right)]
             if n.op in (":=", "="):
                 return "boolean"
+            if n.op == "==":                # never true, as for `=` (#51)
+                self.mismatch(n, *have)
             name, sigs = OPERATORS[n.op]
             return self.check_args(n, name, sigs, have)
         if isinstance(n, ast.UnaryMinus):

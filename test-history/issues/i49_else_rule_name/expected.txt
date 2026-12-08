@@ -1,0 +1,22 @@
+$ cli {case}/input.rego --emit ast
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:4:1: error[SYN003]: else keyword cannot be used for rule name
+
+$ check check.py
+rc=0
+--- stdout
+as: rc=2 SYN003 as keyword cannot be used for rule name
+contains: rc=2 SYN003 contains keyword cannot be used for rule name
+else: rc=2 SYN003 else keyword cannot be used for rule name
+every: rc=2 SYN003 every keyword cannot be used for rule name
+false: rc=2 SYN003 false keyword cannot be used for rule name
+if: rc=2 SYN003 if keyword cannot be used for rule name
+in: rc=2 SYN003 in keyword cannot be used for rule name
+not: rc=2 SYN003 not keyword cannot be used for rule name
+null: rc=2 SYN003 null keyword cannot be used for rule name
+some: rc=2 SYN003 some keyword cannot be used for rule name
+true: rc=2 SYN003 true keyword cannot be used for rule name
+with: rc=2 SYN003 with keyword cannot be used for rule name
+--- stderr

@@ -4,15 +4,16 @@ MiniRego compiles a subset of Rego (the OPA policy language) to classical three-
 
 ## Running
 
-Use Python 3.10 or later. Run the setup commands from the project root, where `run.sh` and `cli.py` are located. The source file must be UTF-8. Both `myfile.src` and `policy.rego` are valid filenames.
+Use Python 3.10 or later. Running the tests with `--history` or `--at` needs 3.10.12, 3.11.4, 3.12 or later, because the test runner unpacks old commits with `tarfile.extractall(filter="data")`. Run the setup commands from the project root, where `run.sh` and `cli.py` are located. The source file must be UTF-8; a leading byte order mark (BOM) is accepted and ignored. Both `myfile.src` and `policy.rego` are valid filenames.
 
 ### Linux, macOS, or WSL
+
+`run.sh` sets itself up: the first time it runs, it creates `.venv` beside the script and installs `requirements.txt` into it (this needs `python3` and network access once). To do the same by hand:
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
-chmod +x run.sh
 ```
 
 Run one command for the phase you want. Replace `myfile.src` with your policy path.
@@ -24,7 +25,7 @@ Run one command for the phase you want. Replace `myfile.src` with your policy pa
 ./run.sh --phase ir    myfile.src    # three-address code (--emit ir)
 ```
 
-The wrapper takes exactly `--phase PHASE SOURCE`. It finds `cli.py` beside the script and runs it with `.venv/bin/python` beside the script if that exists, otherwise with `python3` from your `PATH`, so the virtual environment does not need to be active. If that Python cannot import Lark, the wrapper prints one line saying so and exits with `1`. Relative source paths start in your current directory. Quote paths that contain spaces.
+The wrapper takes exactly `--phase PHASE SOURCE`. It finds `cli.py` beside the script and runs it with `.venv/bin/python` beside the script, so the virtual environment does not need to be active. If `.venv` is missing or cannot import Lark, the wrapper first creates it with `python3 -m venv` and installs `requirements.txt`, printing its progress to standard error only, so standard output still holds just the phase output. If `python3` is missing, the virtual environment cannot be created, or the install fails (for example without network access), it prints one line saying so and exits with `1`. Relative source paths start in your current directory. Quote paths that contain spaces.
 
 Each phase runs its prerequisites. `sema` builds the symbol table, resolves names, and checks types. `ir` prints the TAC listing after semantic analysis succeeds.
 
@@ -55,14 +56,14 @@ To use `run.sh` on Windows, follow the WSL instructions above or run `sh ./run.s
 
 ### Tests and diagnostics
 
-Run the tests with the virtual environment active. For the cases, failure and resolution criteria, and instructions for running by commit, see `tests/README.md`.
+Run the tests with the virtual environment active. For the cases, failure and resolution criteria, and instructions for running by commit, see `test-history/README.md`.
 
 ```sh
-python tests/run.py
-python tests/run.py --history
+python test-history/run.py
+python test-history/run.py --history
 ```
 
-Phase output goes to standard output. Source diagnostics go to standard error in the format `<file>:<line>:<col>: error[<code>]: <message>`. The compiler stops at the first lexical or syntax error. It reports semantic errors from the phases it ran in line and column order. Invalid UTF-8 produces `LEX003`. An unreadable file produces `<file>: cannot read file: <reason>`. Diagnostic codes are listed in `docs/errors.md`.
+Phase output goes to standard output. Source diagnostics go to standard error in the format `<file>:<line>:<col>: error[<code>]: <message>`. It reports every lexical error in the file (`LEX001`, `LEX002`, `LEX004`) and then stops without parsing; otherwise it stops at the first syntax error. It reports semantic errors from the phases it ran in line and column order. Invalid UTF-8 produces `LEX003`, and an invalid escape in a string (anything other than `\" \\ \/ \b \f \n \r \t \uXXXX`, such as `"\q"`) produces `LEX004`. An unreadable file produces `<file>: cannot read file: <reason>`. Diagnostic codes are listed in `docs/errors.md`.
 
 ```text
 policy.rego:2:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, IDENT, ...)
@@ -105,9 +106,9 @@ ir/        __init__.py  generator.py  tac.py
 | `errors.py` | shared | Diagnostic codes and messages (`MESSAGES`), `RegoError`, and its subclasses `RegoLexError` and `RegoParseError` |
 | `grammar.lark` | shared | Grammar. Terminals are used by the lexer, and productions by the parser |
 | `cli.py` | driver | `main(argv)` runs phases through the requested `--emit` output and reports diagnostics |
-| `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python` (or `python3`) `cli.py --emit MODE -- SOURCE` |
+| `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python cli.py --emit MODE -- SOURCE`; creates `.venv` with `requirements.txt` the first time |
 
-The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`.
+The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`. Newline tokens, which separate body lines, are left out of the listing, and a last `EOF` row marks the end of the input.
 
 ## Supported Rego Subset
 
@@ -125,18 +126,34 @@ Not supported:
 - Set literals such as `{1, 2}` (#9, decision (a)). Together with bodies without braces (`allow if expr`), `allow if {x}` could be read both as a body and as a set, which is an LALR(1) conflict. Partial set rules (`p contains x if ...`) are supported.
 - Calls in output-argument form such as `count(xs, n)`, which bind the result to the last argument. A call whose argument count differs from the arity is an `arity mismatch` (SEM011, SEM012).
 - Array and object literals that span several lines. A line break is not allowed inside `[...]` or `{...}`.
+- An `else` without a body, such as `f(x) := 1 if { x > 0 } else := 2` (#50). Every `else` needs `if` or a `{ ... }` body; without one it is a syntax error (`SYN001`).
+- Rego keywords as rule names (#49). As in OPA, `else := 2` on a line of its own, `if := 1` or `contains := 3` is `SYN003` (`else keyword cannot be used for rule name`).
 - Comprehensions, `every`, `with`, and raw strings (`` `...` ``).
+- Object literals in IR generation. They pass lexing, parsing and semantic analysis, but `--phase ir` reports `IR001: unsupported term Object`.
 - Expressions nested more than 200 levels deep. They are rejected with `nesting too deep` (SYN002) before Python's recursion limit is reached.
+
+## Differences from OPA
+
+MiniRego accepts some programs that OPA v1 rejects. These are known and kept as they are:
+
+| Input | OPA v1 | MiniRego |
+| --- | --- | --- |
+| A rule body without `if`, such as `allow { true }` (Rego v0 syntax, #52) | `rego_parse_error: if keyword is required before rule body` | accepted, the same as `allow if { true }` |
+| A number with a leading zero, such as `x := 007` (#53) | `rego_parse_error: expected number without leading zero` | accepted as the number `7` |
+| Wrong element types inside an array, object or set, such as `sum(["a"])`, or `xs := [1, 2]` then `lower(xs[0])` (#51) | `rego_type_error` (OPA tracks element types) | accepted: type checking sees only the top-level type (`array`, `object`, `set`), so elements are `any` |
+| Arguments of a user-defined function of the wrong type, such as `f(x) := x + 1` then `f("a")` (#51) | `rego_type_error` | accepted: only the number of arguments is checked (SEM012), not their types |
+
+The error messages follow OPA's wording where they overlap, but they have not been checked one by one against `opa check`.
 
 ## Semantic Analysis
 
 | Phase | Description | Errors |
 | --- | --- | --- |
-| Symbol table | One entry per rule name (`add_entry` and `lookup`). Definitions with the same name are merged, and imports are also added as entries | `multiple default rules`, `conflicting rules` (different kinds or different function arities), `rules must not shadow input`, `import must not shadow import`, `rule x conflicts with import` (#22, decision B) |
+| Symbol table | One entry per rule name (`add_entry` and `lookup`). Definitions with the same name are merged, and imports are also added as entries, except feature imports such as `import rego.v1` and `import future.keywords.in`, which only switch on syntax and bind no name | `multiple default rules`, `conflicting rules` (different kinds or different function arities), `rules must not shadow input`, `import must not shadow import`, `rule x conflicts with import` (#22, decision B) |
 | Name resolution | Resolves names to locals (arguments, `some`, `:=`, implicit bindings), rules, imports, the `input`/`data` roots, built-ins, or external functions. A call without a dot finds a function of the same package before a built-in, and `data.<this package>.f(...)` resolves to the same function | `var x assigned above`, `var x declared above`, `arg x redeclared`, `var x referenced above`, `variables must not shadow input`, `args must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
-| Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)`, and `match error` when the two sides of `=` have different types |
+| Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)`, and `match error` when the two sides of `=` or `==` have different types |
 
-Name resolution collects declarations before resolving uses within each rule body. The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
+Name resolution collects declarations before resolving uses within each rule body. Besides `some` and `:=`, a variable is bound implicitly by `x = ...` and by being a key of a ref: a body line `input.xs[i]` or `input.xs[i] == 1` binds `i`. Under `not` nothing is bound, so `not input.xs[m]` with an otherwise unknown `m` is `var m is undeclared`. The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
 
 ## IR Generation
 

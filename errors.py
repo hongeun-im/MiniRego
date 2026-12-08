@@ -22,6 +22,7 @@ MESSAGES = {
     # syntax analysis
     "SYN001": "unexpected {found}{expected}",
     "SYN002": "nesting too deep (more than {limit} levels)",
+    "SYN003": "{name} keyword cannot be used for rule name",
     # symbol table
     "SEM001": "multiple default rules {path} found",
     "SEM002": "conflicting rules {path} found ({kind1} and {kind2})",
