@@ -1,0 +1,17 @@
+$ cli {case}/input.rego --emit tokens
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:3:24: error[LEX001]: illegal character '@'
+
+$ cli {case}/input.rego --emit types
+rc=2
+--- stdout
+--- stderr
+{case}/input.rego:3:24: error[LEX001]: illegal character '@'
+
+$ cli {case}/syntax.rego --emit ast
+rc=2
+--- stdout
+--- stderr
+{case}/syntax.rego:4:15: error[SYN001]: unexpected NL '\n' (expected one of: FALSE, IDENT, LBRACE, LBRACK, LPAREN, MINUS, NULL, NUMBER, STRING, TRUE)

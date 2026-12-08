@@ -1,0 +1,17 @@
+$ check check.py
+rc=0
+--- stdout
+shebang: missing
+executable: False
+no .venv, --phase lex: rc=127 stdout same as cli.py: False
+  stderr: ['<tree>/run.sh: 20: exec: python: not found']
+  .venv created: False
+again --phase lex: rc=127 output=no stderr=['<tree>/run.sh: 20: exec: python: not found']
+again --phase parse: rc=127 output=no stderr=['<tree>/run.sh: 20: exec: python: not found']
+again --phase sema: rc=127 output=no stderr=['<tree>/run.sh: 20: exec: python: not found']
+again --phase ir: rc=127 output=no stderr=['<tree>/run.sh: 20: exec: python: not found']
+--phase ir empty.rego: rc=127 20: exec: python: not found
+missing SOURCE: rc=2
+no python3: rc=127 traceback=False last=<tree>/run.sh: 20: exec: python: not found
+install fails: rc=127 traceback=False last=<tree>/run.sh: 20: exec: python: not found
+--- stderr

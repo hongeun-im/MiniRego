@@ -1,0 +1,8 @@
+$ check check.py
+rc=0
+--- stdout
+tests/README.md sections: False False
+cases missing from their section: 48
+docs/errors.md mentions fixed_in/before.txt: False
+docs/errors.md points to tests/README.md: False
+--- stderr

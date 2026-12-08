@@ -8,7 +8,10 @@ import re
 from pathlib import Path
 
 from lark import Lark
-from lark.exceptions import UnexpectedInput, UnexpectedToken
+from lark.lexer import LexerState
+from lark.exceptions import (UnexpectedCharacters, UnexpectedInput,
+                             UnexpectedToken)
+from lark.utils import TextSlice
 
 from errors import RegoLexError, from_lark
 
@@ -35,6 +38,38 @@ def _check_escapes(tok):
 PARSER = Lark(GRAMMAR, parser="lalr", propagate_positions=True,
               maybe_placeholders=False,
               lexer_callbacks={"STRING": _check_escapes})
+
+# The same terminals without parser states, to look for every lexical error.
+_SCANNER = PARSER._build_lexer()
+
+
+def lex_errors(source: str) -> list:
+    """Every lexical error in the source (LEX001, LEX002, LEX004), in order.
+
+    The parser stops at its first error, so the whole text is scanned first
+    with the terminals alone: an illegal character is skipped, a
+    non-terminated string skips to the end of its line, and a string with an
+    illegal escape is reported once and passed over. A character that no
+    terminal matches is illegal in every parser state, so these are the same
+    errors the parser would report one at a time.
+    """
+    state = LexerState(TextSlice.cast_from(source))
+    found = []
+    while True:
+        try:
+            for _ in _SCANNER.lex(state, None):
+                pass
+            return found
+        except RegoLexError as e:       # LEX004 from _check_escapes
+            found.append(e)
+        except UnexpectedCharacters as e:
+            found.append(from_lark(e))
+            pos = state.line_ctr.char_pos
+            if e.char == '"':
+                end = source.find("\n", pos)
+                state.line_ctr.feed(source[pos:len(source) if end < 0 else end])
+            else:
+                state.line_ctr.feed(source[pos:pos + 1])
 
 
 def tokens(source: str):

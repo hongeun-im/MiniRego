@@ -94,3 +94,186 @@ class _Resolver:
 
     def declare(self, scope, body):
         """Add the explicit, then the implicit declarations of `body`."""
+        for e in body:
+            v = e.value
+            if isinstance(v, ast.SomeDecl):
+                for var in v.vars:
+                    self.add_local(scope, var, "some", "SEM005")
+            elif isinstance(v, ast.BinOp) and v.op == ":=":
+                for var in _vars_in(v.left):
+                    self.add_local(scope, var, ":=", "SEM004")
+        for e in body:
+            for var in self.implicit(e.value):
+                if self.lookup(var.name, scope) is None:
+                    scope[var.name] = Local(var.name, "implicit")
+        return scope
+
+    def add_local(self, scope, var, decl, code):
+        if var.name == WILDCARD:
+            return
+        if var.name in ROOTS:
+            self.error("SEM006", var.loc, name=var.name)
+        elif var.name in scope:
+            self.error(code, var.loc, name=var.name)
+        scope[var.name] = Local(var.name, decl)
+
+    def implicit(self, node):
+        """Bare vars that a body line binds without `some` or `:=`."""
+        if isinstance(node, ast.BinOp) and node.op == "=":
+            yield from _vars_in(node.left)
+            yield from _vars_in(node.right)
+        for child in _children(node):
+            if isinstance(child, ast.Ref):
+                for t in child.terms[1:]:
+                    if isinstance(t, ast.Var):
+                        yield t
+            yield from self.implicit(child)
+
+    def lookup(self, name, scope):
+        if name in scope:
+            return scope[name]
+        return self.st.lookup(name) or ROOTS.get(name)
+
+    # ---- lookups
+    def body(self, body, scope):
+        for e in body:
+            v = e.value
+            if isinstance(v, ast.SomeDecl):
+                for var in v.vars:
+                    var.entry = scope.get(var.name)
+                if v.domain is not None:
+                    self.term(v.domain, scope)
+            else:
+                self.term(v, scope)
+
+    def term(self, node, scope, ref=None):
+        if isinstance(node, ast.Var):
+            self.var(node, scope, ref)
+        elif isinstance(node, ast.Ref):
+            self.term(node.terms[0], scope, ref=node)
+            for t in node.terms[1:]:
+                self.term(t, scope)
+        elif isinstance(node, ast.Call):
+            self.call(node, scope)
+        else:
+            for child in _children(node):
+                self.term(child, scope)
+
+    def var(self, v, scope, ref):
+        if v.name == WILDCARD:
+            v.entry = Local(WILDCARD, "implicit")
+            return
+        v.entry = self.lookup(v.name, scope)
+        if v.entry is not None:
+            if v.entry.category == "rule" and v.entry.kind == "function":
+                self.error("SEM009", v.loc, path=self.st.path(v.name))
+            return
+        if ref is not None:
+            self.error("SEM008", v.loc, ref=ref)
+        else:
+            self.error("SEM007", v.loc, name=v.name)
+
+    def call(self, c, scope):
+        for a in c.args:
+            self.term(a, scope)
+        head, dot, tail = c.name.partition(".")
+        e = BUILTINS.get(c.name)
+        if e is None:
+            if not dot:
+                e = self.st.lookup(c.name)
+                if e is not None and getattr(e, "kind", None) != "function":
+                    e = None
+            elif head == "data":
+                e = External(c.name)
+            else:
+                alias = self.st.lookup(head)
+                if getattr(alias, "category", None) == "import":
+                    e = External(f"{alias.path}.{tail}")
+        c.entry = e
+        if e is None:
+            self.error("SEM010", c.loc, name=c.name)
+        elif e.category != "external" and e.arity != len(c.args):
+            n = len(c.args)
+            have = f"{n} argument{'s' if n != 1 else ''}"
+            if e.category == "builtin":
+                self.error("SEM011", c.loc, name=c.name, have=have,
+                           want=e.arity)
+            else:
+                self.error("SEM012", c.loc, path=self.st.path(c.name),
+                           have=have, want=e.arity)
+
+
+def _children(node):
+    if isinstance(node, ast.BinOp):
+        return [node.left, node.right]
+    if isinstance(node, ast.UnaryMinus):
+        return [node.operand]
+    if isinstance(node, ast.Array):
+        return node.items
+    if isinstance(node, ast.Ref):
+        return node.terms
+    if isinstance(node, ast.Call):
+        return node.args
+    if isinstance(node, ast.SomeDecl):
+        return [node.domain] if node.domain is not None else []
+    return []
+
+
+def resolve(m: ast.Module, st: SymbolTable) -> list:
+    """Sets `.entry` on every Var and Call; returns the errors found."""
+    r = _Resolver(st)
+    for rule in m.rules:
+        r.rule(rule)
+    return r.errors
+
+
+def describe(entry) -> str:
+    if entry is None:
+        return "?"
+    if entry.category == "local":
+        return f"local({entry.decl})"
+    if entry.category == "rule":
+        return f"rule {entry.kind}"
+    if entry.category == "import":
+        return f"import {entry.path}"
+    if entry.category == "root":
+        return "root"
+    if entry.category == "external":
+        return "external"
+    return "builtin"
+
+
+def dump_names(m: ast.Module) -> str:
+    """Every Var and Call of each rule with what it resolved to."""
+    out = []
+    for rule in m.rules:
+        line = rule.loc[0] if rule.loc else "?"
+        out.append(f"Rule {rule.name} (line {line})")
+        for n in walk_names(rule):
+            label = n.name if isinstance(n, ast.Var) else f"{n.name}()"
+            loc = f"{n.loc[0]}:{n.loc[1]}" if n.loc else "?"
+            out.append(f"  {loc:>6} {label} -> "
+                       f"{describe(getattr(n, 'entry', None))}")
+    return "\n".join(out)
+
+
+def walk_names(rule):
+    roots = list(rule.args or []) + [rule.key, rule.value]
+    for e in rule.body or []:
+        roots.append(e.value)
+    for el in rule.elses:
+        roots += [el.value] + [e.value for e in el.body]
+    seen = []
+
+    def walk(n):
+        if n is None:
+            return
+        if isinstance(n, (ast.Var, ast.Call)):
+            seen.append(n)
+        if isinstance(n, ast.SomeDecl):
+            seen.extend(n.vars)
+        for c in _children(n):
+            walk(c)
+    for r in roots:
+        walk(r)
+    return seen

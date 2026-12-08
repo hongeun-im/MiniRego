@@ -14,8 +14,9 @@ Shared by several phases, at the root: errors.py, rego_ast.py, grammar.lark.
 
 `--emit X` runs the phases up to X and prints X's output. Errors are printed
 one per line, `<file>:<line>:<col>: error[CODE]: message` (codes in
-errors.py and docs/errors.md); semantic errors of all phases that ran are
-printed together, by position.
+errors.py and docs/errors.md): every lexical error (then nothing is parsed),
+else the first syntax error, else the semantic errors of all phases that ran,
+by position.
 
 Exit code: 0 the program is good (output printed), 2 the program is bad or
 cannot be read (errors printed), 1 the compiler itself failed (a bug).
@@ -25,7 +26,7 @@ import argparse
 import sys
 
 from errors import RegoError
-from lexical.lexer import dump_tokens
+from lexical.lexer import dump_tokens, lex_errors
 from semantic.resolver import dump_names, resolve
 from semantic.symtab import build_symtab, dump_symtab
 from semantic.typecheck import check_types, dump_types
@@ -96,6 +97,11 @@ def run(argv) -> int:
 
     try:
         src = read_source(args.policy)
+        lexical = lex_errors(src)       # every lexical error, then stop
+        if lexical:
+            for e in lexical:
+                print(e.report(args.policy), file=sys.stderr)
+            return 2
         if args.emit == "tokens":
             print(dump_tokens(src))
             return 0
@@ -104,7 +110,7 @@ def run(argv) -> int:
         print(f"{args.policy}: cannot read file: {e.strerror}",
               file=sys.stderr)
         return 2
-    except RegoError as e:      # lexical or syntax error: the first one
+    except RegoError as e:      # LEX003 or the first syntax error
         print(e.report(args.policy), file=sys.stderr)
         return 2
     if args.emit == "ast":
