@@ -107,27 +107,27 @@ can report an error (`SEM001` to `SEM020`).
 
 | File | What it shows | Exit | Output |
 | --- | --- | --- | --- |
-| `easy.rego` | one rule with a constant value | 0 | 77 lines of TAC |
-| `difficult.rego` | a default rule and a rule whose body reads `input` | 0 | 221 lines of TAC |
+| `easy.rego` | one rule with a constant value | 0 | 26 lines of TAC |
+| `difficult.rego` | a default rule and a rule whose body reads `input` | 0 | 204 lines of TAC |
 | `IR001.rego` | `some slot` declares `slot`, but nothing gives it a value before `slot >= 1` uses it | 2 | `test_cases/ir/IR001.rego:5:5: error[IR001]: variable slot has no ground binding` |
 | `ir_errors/huge_number.rego` | `1e999` cannot be represented as a number | 2 | `test_cases/ir/ir_errors/huge_number.rego:3:6: error[IR001]: non-finite numeric literal` |
 
 Lines to look at in `easy.rego` (`priority := 7`):
 
 ```text
-    *t_11 = 7                                               # the value 7 is stored on the heap
+    *t_5 = 7                                                # the value 7 is stored on the heap
     if entry == "data.signals.priority" goto rule_priority  # the rule is entered by its full name
-    answer_2 = k_6                                          # the rule's answer is that value
-    result = answer_2
+    answer_1 = k_3                                          # the rule's answer is that value
+    result = answer_1
 ```
 
 In `difficult.rego`, the two body lines become a loop over `input`
-(`scan_9: ...`) with one test and `goto` per condition, such as
-`if t_26 != "method" goto scan_9` and `if t_29 != "GET" goto scan_9`.
+(`scan_7: ...`) with one test and `goto` per condition, such as
+`if t_24 != "method" goto scan_7` and `if t_27 != "GET" goto scan_7`.
 
-`ir_errors/` also holds `before.txt` and `expected.txt`: they are the
-recorded outputs of the same case in `test-history/cases/ir_errors/`, not
-inputs.
+`ir_errors/` also holds `before.txt` and `expected.txt`, copied from the
+same case in `test-history/cases/ir_errors/` (where the current recorded
+output is `expected.29db8b6.txt`); they are not inputs.
 
 ## How this differs from `test-history/`
 
