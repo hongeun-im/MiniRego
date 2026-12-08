@@ -64,6 +64,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `i44_rule_chain_ir` | #44 | `check.py`: rule 12000개 연쇄가 `--emit ir`에서 RecursionError 없이 TAC, 순환은 그대로 IR001 | `a7109bf` | `b2fe9ba` |
 | `i47_bare_ref_line` | #47 | `--emit types/ir`: body 한 줄이 ref뿐인 `input.xs[i]`가 `i`를 bind (exit 0), `not input.xs[m]`은 그대로 SEM007 | `f5760e7` | `60c95b4` |
 | `i49_else_rule_name` | #49 | `--emit ast`: 다음 줄의 `else := 2`와 keyword 이름의 rule이 `SYN003` | `12e4da1` | `55e32c0` |
+| `i51_eq_type_mismatch` | #51 | `--emit types`: `==` 양쪽 type이 다르면 `SEM020`, `!=`·`<`·`any`는 통과 | `08ffd58` | `8c84193` |
 
 여러 issue를 한 정책으로 묶은 case는 `test-history/cases/`에 있습니다.
 

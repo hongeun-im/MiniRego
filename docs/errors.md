@@ -78,7 +78,7 @@ issues are described in [`test-history/README.md`](../test-history/README.md).
 | Code | Message | Cause | Example |
 | --- | --- | --- | --- |
 | SEM013 | `upper: invalid argument(s): have (number), want (string)` | a built-in or operator applied to arguments of the wrong type; `want` lists every accepted signature | `upper(10)`, `"a" + 1` |
-| SEM020 | `match error: left number, right string` | `=` between two values whose types can never be equal | `1 = "a"` |
+| SEM020 | `match error: left number, right string` | `=` or `==` between two values whose types can never be equal (`!=` and `<` etc. accept any types, as in OPA) | `1 = "a"`, `1 == "a"` |
 
 ## Intermediate representation (`IR`)
 
