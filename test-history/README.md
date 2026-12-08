@@ -112,6 +112,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | case | 구분 | 확인 방법 | fixed_in (통과 시작) | fixed_in^ (실패 재현) |
 | --- | --- | --- | --- | --- |
 | `ir01_if_and_loop` | (IR) | `--emit ir`: if/else 사슬과 loop가 있는 정책의 three-address code (`2d12524`~`26b1d15`은 `ImportError`, `5bce2b9`부터 다시 같은 출력) | `bb0fd3d` | `00071ac` |
+| `ir_lowering` | (IR, #61) | `check.py`: 함수 인자 pattern 안의 호출·ref·object key가 sema에서 검사됨(SEM010, SEM013, SEM007), 올바른 pattern은 types·ir 모두 exit 0, 인자의 `_`는 `local(arg)`, 정의가 둘일 때만 IR에 conflict 검사 | `b3b7085` | `7545992` |
 
 ### 실행·crash
 

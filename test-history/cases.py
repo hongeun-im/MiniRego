@@ -237,6 +237,12 @@ CASES = [
               ("cli", ["{case}/input.rego", "--emit", "types"]),
               ("cli", ["{case}/syntax.rego", "--emit", "ast"])]},
 
+    # #61 (2026-12-09): expressions inside function argument patterns are
+    # checked in sema; the IR emits the conflict check only for two
+    # definitions of one rule
+    {"name": "ir_lowering", "issues": [61], "fixed_in": "b3b7085",
+     "runs": [("check", "check.py")]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

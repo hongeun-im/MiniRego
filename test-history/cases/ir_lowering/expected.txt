@@ -1,0 +1,17 @@
+$ check check.py
+rc=0
+--- stdout
+head_errors.rego --emit types: rc=2
+  3:3: error[SEM010]: undefined function g
+  5:3: error[SEM013]: upper: invalid argument(s): have (number), want (string)
+  7:4: error[SEM007]: var missing_key is undeclared
+head_errors.rego --emit ir: rc=2
+  3:3: error[SEM010]: undefined function g
+  5:3: error[SEM013]: upper: invalid argument(s): have (number), want (string)
+  7:4: error[SEM007]: var missing_key is undeclared
+head_ok.rego --emit types: rc=0
+head_ok.rego --emit ir: rc=0
+head_ok.rego --emit names, `_`: ['local(arg)']
+single.rego --emit ir: rc=0 conflict check: False
+conflict.rego --emit ir: rc=0 conflict check: True
+--- stderr
