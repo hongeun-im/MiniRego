@@ -219,6 +219,11 @@ CASES = [
      "runs": [("cli", ["{case}/input.rego", "--emit", "ast"]),
               ("check", "check.py")]},
 
+    # #51 (2026-12-08): == with sides of different types is SEM020, like =;
+    # != and < accept any types (as in OPA)
+    {"name": "i51_eq_type_mismatch", "issues": [51], "fixed_in": "08ffd58",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "types"])]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",

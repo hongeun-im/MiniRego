@@ -74,6 +74,7 @@ repo 루트에서 실행합니다 (`.venv`는 README의 실행 절을 따라 만
 | `string_escapes` | (데모 전 검토) | `"\q"`, `"\u12"`가 `LEX004`, JSON escape(`\" \\ \/ \b \f \n \r \t \uXXXX`)는 통과 | `47cbdf1` | `43d997f` |
 | `i47_bare_ref_line` | #47 | `--emit types/ir`: body 한 줄이 ref뿐인 `input.xs[i]`가 `i`를 bind (exit 0), `not input.xs[m]`은 그대로 SEM007 | `f5760e7` | `60c95b4` |
 | `i49_else_rule_name` | #49 | `--emit ast`: 다음 줄의 `else := 2`와 keyword 이름의 rule이 `SYN003` | `12e4da1` | `55e32c0` |
+| `i51_eq_type_mismatch` | #51 | `--emit types`: `==` 양쪽 type이 다르면 `SEM020`, `!=`·`<`·`any`는 통과 | `08ffd58` | `8c84193` |
 | `all_open_issues` | #3~#6, #10~#16 | 위 case들의 입력·검사를 한 case로 (`910c365`부터 `expected.910c365.txt`) | `c1d8d56` | `5c2611a` |
 | `ir_errors` | (오류 처리) | `--emit ir`: 정상 정책, 순환 rule, 너무 큰 수가 IR001 (#33 merge 직후의 `ImportError` 해결) | `5bce2b9` | `26b1d15` (#33 merge, `2d12524`부터 `ImportError`) |
 | `dead_code` | (dead code) | `check.py`: 모든 `.lark` 파일을 어떤 module이 읽고, module 수준의 상수·함수·class가 어딘가에서 쓰임 (grammar 규칙 이름의 builder method 포함) | `6f6079b` | `964d6c7` |

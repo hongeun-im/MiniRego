@@ -1,0 +1,23 @@
+$ cli {case}/input.rego --emit types
+rc=0
+--- stdout
+Rule f: string
+  local x : any
+Rule allow: boolean
+  Expr 1 == "a" : boolean
+Rule deny: boolean
+  Expr x := 1 : boolean
+  Expr x == "b" : boolean
+  local x : number
+Rule more: boolean
+  Expr count([1]) == "a" : boolean
+  Expr f(1) == 1 : boolean
+  Expr [1] == {"a": 1} : boolean
+Rule ok: boolean
+  Expr 1 != "a" : boolean
+  Expr 1 < "a" : boolean
+  Expr input.x == 1 : boolean
+  Expr y := 2 : boolean
+  Expr y == 2 : boolean
+  local y : number
+--- stderr
