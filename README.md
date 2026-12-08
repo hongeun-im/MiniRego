@@ -140,6 +140,8 @@ MiniRego accepts some programs that OPA v1 rejects. These are known and kept as 
 | --- | --- | --- |
 | A rule body without `if`, such as `allow { true }` (Rego v0 syntax, #52) | `rego_parse_error: if keyword is required before rule body` | accepted, the same as `allow if { true }` |
 | A number with a leading zero, such as `x := 007` (#53) | `rego_parse_error: expected number without leading zero` | accepted as the number `7` |
+| Wrong element types inside an array, object or set, such as `sum(["a"])`, or `xs := [1, 2]` then `lower(xs[0])` (#51) | `rego_type_error` (OPA tracks element types) | accepted: type checking sees only the top-level type (`array`, `object`, `set`), so elements are `any` |
+| Arguments of a user-defined function of the wrong type, such as `f(x) := x + 1` then `f("a")` (#51) | `rego_type_error` | accepted: only the number of arguments is checked (SEM012), not their types |
 
 The error messages follow OPA's wording where they overlap, but they have not been checked one by one against `opa check`.
 
