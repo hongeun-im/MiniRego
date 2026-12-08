@@ -116,7 +116,12 @@ class _Resolver:
                     self.add_local(scope, var, ":=", seen)
             seen.update(n.name for n in _var_nodes(v))
         for e in body:
-            for var in self.implicit(e.value):
+            found = list(self.implicit(e.value))
+            if isinstance(e.value, ast.Ref) and not e.negated:
+                # a whole line `input.xs[i]` binds i too (#47); under `not`
+                # nothing can bind it, so `not input.xs[i]` stays SEM007
+                found += _ref_keys(e.value)
+            for var in found:
                 if self.lookup(var.name, scope) is None:
                     scope[var.name] = Local(var.name, "implicit")
         return scope
@@ -140,9 +145,7 @@ class _Resolver:
             yield from _vars_in(node.right)
         for child in _children(node):
             if isinstance(child, ast.Ref):
-                for t in child.terms[1:]:
-                    if isinstance(t, ast.Var):
-                        yield t
+                yield from _ref_keys(child)
             yield from self.implicit(child)
 
     def lookup(self, name, scope):
@@ -224,6 +227,11 @@ class _Resolver:
 
 
 _REDECLARED = {"arg": "SEM019", "some": "SEM005", ":=": "SEM004"}
+
+
+def _ref_keys(ref):
+    """Vars used as keys of a ref: `i` in `input.xs[i]`."""
+    return [t for t in ref.terms[1:] if isinstance(t, ast.Var)]
 
 
 def _var_nodes(node):

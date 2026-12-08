@@ -1,0 +1,3 @@
+package a
+
+ok := ["\"", "\\", "\/", "\b\f\n\r\t", "\u00e9", "tab	here"]
