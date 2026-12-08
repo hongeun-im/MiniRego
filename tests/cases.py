@@ -205,6 +205,13 @@ CASES = [
               ("cli", ["{case}/bad_unicode.rego", "--emit", "ast"]),
               ("cli", ["{case}/ok.rego", "--emit", "ast"])]},
 
+    # #47 (2026-12-08): a body line that is a bare ref binds its key vars;
+    # under `not` it stays SEM007 (user's decision)
+    {"name": "i47_bare_ref_line", "issues": [47], "fixed_in": "f5760e7",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "types"]),
+              ("cli", ["{case}/input.rego", "--emit", "ir"]),
+              ("cli", ["{case}/negated.rego", "--emit", "types"])]},
+
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
      "fixed_in": "c1d8d56",
