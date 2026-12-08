@@ -6,9 +6,10 @@ Every error MiniRego can report. Each one is printed on its own line:
 <file>:<line>:<col>: error[<code>]: <message>
 ```
 
-and the program exits with code 2. The lexical and syntax phases stop at the
-first error; the semantic phases report every error they find, sorted by
-position. Exit code 1 means the compiler itself failed (a bug), and is never
+and the program exits with code 2. Lexical errors are all reported (the whole
+file is scanned first, and nothing is parsed if there is one); the syntax phase
+stops at its first error; the semantic phases report every error they find,
+sorted by position. Exit code 1 means the compiler itself failed (a bug), and is never
 caused by the input program.
 
 The messages are defined in [`errors.py`](../errors.py) (`MESSAGES`). Each

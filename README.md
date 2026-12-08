@@ -63,7 +63,7 @@ python test-history/run.py
 python test-history/run.py --history
 ```
 
-Phase output goes to standard output. Source diagnostics go to standard error in the format `<file>:<line>:<col>: error[<code>]: <message>`. The compiler stops at the first lexical or syntax error. It reports semantic errors from the phases it ran in line and column order. Invalid UTF-8 produces `LEX003`, and an invalid escape in a string (anything other than `\" \\ \/ \b \f \n \r \t \uXXXX`, such as `"\q"`) produces `LEX004`. An unreadable file produces `<file>: cannot read file: <reason>`. Diagnostic codes are listed in `docs/errors.md`.
+Phase output goes to standard output. Source diagnostics go to standard error in the format `<file>:<line>:<col>: error[<code>]: <message>`. It reports every lexical error in the file (`LEX001`, `LEX002`, `LEX004`) and then stops without parsing; otherwise it stops at the first syntax error. It reports semantic errors from the phases it ran in line and column order. Invalid UTF-8 produces `LEX003`, and an invalid escape in a string (anything other than `\" \\ \/ \b \f \n \r \t \uXXXX`, such as `"\q"`) produces `LEX004`. An unreadable file produces `<file>: cannot read file: <reason>`. Diagnostic codes are listed in `docs/errors.md`.
 
 ```text
 policy.rego:2:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, IDENT, ...)
