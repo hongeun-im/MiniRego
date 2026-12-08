@@ -27,6 +27,8 @@ END, NULL, BOOL, NUM, STR, ARRAY, OBJECT, SET = range(-1, 7)
 
 @dataclass
 class Program:
+    """TAC instructions and the mapping from public rule paths to entry labels."""
+
     code: List[str]
     entries: Dict[str, str]
 
@@ -39,7 +41,7 @@ class Code:
     def __init__(self):
         self.code = []
         self.ids = count()
-        self.uses_compare = False
+        self.jump_targets = {}      # insertion order lets the generator undo a trial
         self.returns = {"done": 0}
 
     def fresh(self, prefix="t"):
@@ -60,9 +62,11 @@ class Code:
         return name
 
     def jump(self, label):
+        self.jump_targets[label] = None
         self.emit(f"goto {label}")
 
     def branch(self, a, op, b, label):
+        self.jump_targets[label] = None
         self.emit(f"if {a} {op} {b} goto {label}")
 
     def continuation(self, label):
@@ -114,7 +118,6 @@ class Code:
 
     def compare(self, a, b):
         """Emit a jump to the TAC comparison routine defined below."""
-        self.uses_compare = True
         back = self.fresh("compared")
         self.assign("ca", a)
         self.assign("cb", b)
@@ -145,12 +148,13 @@ class Code:
         """Insert a set member or an object entry and update dest."""
         p, cmp = self.position(dest, key, value is not None)
         suffix = self.let(p) if replace else p
-        new, done = self.fresh("insert"), self.fresh("inserted")
+        new = self.fresh("insert")
 
         self.branch(cmp, "!=", 0, new)
         if replace:
             self.assign(suffix, self.after(self.after(p)))
         else:
+            done = self.fresh("inserted")
             if value is not None:
                 self.branch(self.compare(self.after(p), value), "!=", 0, "conflict")
             self.jump(done)
@@ -164,7 +168,8 @@ class Code:
         self.copy_words(suffix, self.after(dest))
         self.write(start, 2, self.let(f"hp - {start}"))
         self.assign(dest, start)
-        self.mark(done)
+        if not replace:
+            self.mark(done)
 
     def set_op(self, op, left, right, fail):
         for arg in (left, right):
@@ -173,16 +178,18 @@ class Code:
         result = self.collection(SET)
         for source in ([left, right] if op == "|" else [left]):
             p = self.addr(source, 3)
-            loop, advance, done = (self.fresh(s) for s in ("set", "next", "endset"))
+            loop, done = self.fresh("set"), self.fresh("endset")
 
             self.mark(loop)
             self.branch(self.read(p), "==", END, done)
             if op != "|":
+                advance = self.fresh("next")
                 _, cmp = self.position(right, p, False)
                 self.branch(cmp, "!=" if op == "&" else "==", 0, advance)
 
             self.insert(result, p)
-            self.mark(advance)
+            if op != "|":
+                self.mark(advance)
             self.assign(p, self.after(p))
             self.jump(loop)
             self.mark(done)
