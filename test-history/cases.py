@@ -153,7 +153,7 @@ CASES = [
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
      # 2d12524: merging main into jinhyun for #33 broke cli.py (ImportError);
      # 5bce2b9: IR001 on main, a5b9110: IR001 and the bug fixes' codes here
-     "changes": ["2d12524", "5bce2b9", "a5b9110", "47cbdf1", "12e4da1", "b589b90"],   # 47cbdf1: LEX004
+     "changes": ["2d12524", "5bce2b9", "a5b9110", "47cbdf1", "12e4da1", "b589b90", "2a59c65"],   # 47cbdf1: LEX004
      "runs": [("check", "check.py")]},
 
     # Error wording decided 2026-12-02: every extra default is its own error
@@ -246,6 +246,9 @@ CASES = [
     {"name": "i66_some_in_unification", "issues": [66], "fixed_in": "cc8f213",
      "runs": [("cli", ["{case}/input.rego", "--emit", "types"]),
               ("cli", ["{case}/input.rego", "--emit", "ir"])]},
+
+    {"name": "i62_long_integer", "issues": [62], "fixed_in": "2a59c65",
+     "runs": [("check", "check.py")]},
 
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],
