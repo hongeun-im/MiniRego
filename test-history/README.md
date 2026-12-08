@@ -66,6 +66,7 @@ issue 하나에 case 하나가 원칙이고, issue 번호 순서입니다.
 | `i49_else_rule_name` | #49 | `--emit ast`: 다음 줄의 `else := 2`와 keyword 이름의 rule이 `SYN003` | `12e4da1` | `55e32c0` |
 | `i51_eq_type_mismatch` | #51 | `--emit types`: `==` 양쪽 type이 다르면 `SEM020`, `!=`·`<`·`any`는 통과 | `08ffd58` | `8c84193` |
 | `i54_all_lexical_errors` | #54 | `--emit tokens/types`: lexical 오류 4개(`@`, 닫히지 않은 문자열, `$`, `\q`)를 모두 보고하고 parse하지 않음, syntax 오류는 그대로 첫 하나만 | `5ab071c` | `8d1abf2` |
+| `i66_some_in_unification` | #66 | `--emit types/ir`: `some x in 1 = "a"`가 `2:16`에서 SEM020 하나, 본문의 `1 = "a"`도 SEM020 하나, `some x in [1, 2]`는 통과 | `cc8f213` | `b1a4e63` |
 
 여러 issue를 한 정책으로 묶은 case는 `test-history/cases/`에 있습니다.
 
