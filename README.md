@@ -4,7 +4,7 @@ MiniRego compiles a subset of Rego (the OPA policy language) to classical three-
 
 ## Running
 
-Use Python 3.10 or later. Run the setup commands from the project root, where `run.sh` and `cli.py` are located. The source file must be UTF-8; a leading byte order mark (BOM) is accepted and ignored. Both `myfile.src` and `policy.rego` are valid filenames.
+Use Python 3.10 or later. Running the tests with `--history` or `--at` needs 3.10.12, 3.11.4, 3.12 or later, because the test runner unpacks old commits with `tarfile.extractall(filter="data")`. Run the setup commands from the project root, where `run.sh` and `cli.py` are located. The source file must be UTF-8; a leading byte order mark (BOM) is accepted and ignored. Both `myfile.src` and `policy.rego` are valid filenames.
 
 ### Linux, macOS, or WSL
 
@@ -108,7 +108,7 @@ ir/        __init__.py  generator.py  tac.py
 | `cli.py` | driver | `main(argv)` runs phases through the requested `--emit` output and reports diagnostics |
 | `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python cli.py --emit MODE -- SOURCE`; creates `.venv` with `requirements.txt` the first time |
 
-The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`.
+The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`. Newline tokens, which separate body lines, are left out of the listing, and a last `EOF` row marks the end of the input.
 
 ## Supported Rego Subset
 
@@ -149,9 +149,9 @@ The error messages follow OPA's wording where they overlap, but they have not be
 
 | Phase | Description | Errors |
 | --- | --- | --- |
-| Symbol table | One entry per rule name (`add_entry` and `lookup`). Definitions with the same name are merged, and imports are also added as entries | `multiple default rules`, `conflicting rules` (different kinds or different function arities), `rules must not shadow input`, `import must not shadow import`, `rule x conflicts with import` (#22, decision B) |
+| Symbol table | One entry per rule name (`add_entry` and `lookup`). Definitions with the same name are merged, and imports are also added as entries, except feature imports such as `import rego.v1` and `import future.keywords.in`, which only switch on syntax and bind no name | `multiple default rules`, `conflicting rules` (different kinds or different function arities), `rules must not shadow input`, `import must not shadow import`, `rule x conflicts with import` (#22, decision B) |
 | Name resolution | Resolves names to locals (arguments, `some`, `:=`, implicit bindings), rules, imports, the `input`/`data` roots, built-ins, or external functions. A call without a dot finds a function of the same package before a built-in, and `data.<this package>.f(...)` resolves to the same function | `var x assigned above`, `var x declared above`, `arg x redeclared`, `var x referenced above`, `variables must not shadow input`, `args must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
-| Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)`, and `match error` when the two sides of `=` have different types |
+| Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)`, and `match error` when the two sides of `=` or `==` have different types |
 
 Name resolution collects declarations before resolving uses within each rule body. Besides `some` and `:=`, a variable is bound implicitly by `x = ...` and by being a key of a ref: a body line `input.xs[i]` or `input.xs[i] == 1` binds `i`. Under `not` nothing is bound, so `not input.xs[m]` with an otherwise unknown `m` is `var m is undeclared`. The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
 
