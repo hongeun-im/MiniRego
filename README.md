@@ -126,9 +126,21 @@ Not supported:
 - Set literals such as `{1, 2}` (#9, decision (a)). Together with bodies without braces (`allow if expr`), `allow if {x}` could be read both as a body and as a set, which is an LALR(1) conflict. Partial set rules (`p contains x if ...`) are supported.
 - Calls in output-argument form such as `count(xs, n)`, which bind the result to the last argument. A call whose argument count differs from the arity is an `arity mismatch` (SEM011, SEM012).
 - Array and object literals that span several lines. A line break is not allowed inside `[...]` or `{...}`.
+- An `else` without a body, such as `f(x) := 1 if { x > 0 } else := 2` (#50). Every `else` needs `if` or a `{ ... }` body; without one it is a syntax error (`SYN001`).
 - Comprehensions, `every`, `with`, and raw strings (`` `...` ``).
 - Object literals in IR generation. They pass lexing, parsing and semantic analysis, but `--phase ir` reports `IR001: unsupported term Object`.
 - Expressions nested more than 200 levels deep. They are rejected with `nesting too deep` (SYN002) before Python's recursion limit is reached.
+
+## Differences from OPA
+
+MiniRego accepts some programs that OPA v1 rejects. These are known and kept as they are:
+
+| Input | OPA v1 | MiniRego |
+| --- | --- | --- |
+| A rule body without `if`, such as `allow { true }` (Rego v0 syntax, #52) | `rego_parse_error: if keyword is required before rule body` | accepted, the same as `allow if { true }` |
+| A number with a leading zero, such as `x := 007` (#53) | `rego_parse_error: expected number without leading zero` | accepted as the number `7` |
+
+The error messages follow OPA's wording where they overlap, but they have not been checked one by one against `opa check`.
 
 ## Semantic Analysis
 
