@@ -56,7 +56,12 @@ To use `run.sh` on Windows, follow the WSL instructions above or run `sh ./run.s
 
 ### Tests and diagnostics
 
-Run the tests with the virtual environment active. For the cases, failure and resolution criteria, and instructions for running by commit, see `test-history/README.md`.
+There are two test folders:
+
+- `test_cases/`: test programs for each phase (easy, difficult, and one the phase rejects), run by hand with `./run.sh --phase ...`. `test_cases/README.md` lists each input with its command, expected output and exit code.
+- `test-history/`: the regression history, one case per GitHub issue or change with the output before and after its fix, checked automatically by `test-history/run.py`. `test-history/README.md` lists the cases and how to run them by commit.
+
+Run the regression tests with the virtual environment active:
 
 ```sh
 python test-history/run.py
@@ -89,6 +94,9 @@ lexical/   lexer.py
 syntax/    parser.py  ast_builder.py
 semantic/  symtab.py  resolver.py  typecheck.py  rego_builtins.py
 ir/        __init__.py  generator.py  tac.py
+docs/          errors.md (error codes)  AI_USAGE.md
+test_cases/    lexer/  parser/  semantic/  ir/   test programs for each phase
+test-history/  run.py  cases.py  cases/  issues/  regression history
 ```
 
 | File | Phase | Input → Output |

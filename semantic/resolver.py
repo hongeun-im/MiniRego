@@ -89,6 +89,8 @@ class _Resolver:
                 v.entry = Local(v.name, "arg")
                 if v.name != WILDCARD:          # `_` binds nothing
                     args[v.name] = v.entry
+        for a in rule.args or []:       # #61: after every arg is bound
+            self.head_pattern(a, args)
         scope = self.declare(dict(args), rule.body or [])
         for t in (rule.key, rule.value):
             if t is not None:
@@ -99,6 +101,21 @@ class _Resolver:
             if el.value is not None:
                 self.term(el.value, scope)
             self.body(el.body, scope)
+
+    def head_pattern(self, node, args):
+        """Resolve the expressions inside a function argument pattern (#61):
+        object keys, calls and refs (`f(input.x)`, `f(g())`), with every
+        argument's variables in scope. The pattern's own vars are already
+        bound as args, so they are skipped."""
+        if isinstance(node, ast.Array):
+            for item in node.items:
+                self.head_pattern(item, args)
+        elif isinstance(node, ast.Object):
+            for key, value in node.items:
+                self.term(key, args)
+                self.head_pattern(value, args)
+        elif not isinstance(node, ast.Var):
+            self.term(node, args)
 
     def declare(self, scope, body):
         """Add the explicit, then the implicit declarations of `body`.

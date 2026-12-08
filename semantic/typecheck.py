@@ -60,6 +60,8 @@ class _Checker:
         if key in self.active:      # recursion: handled in a later phase
             return "any"
         self.active.add(key)
+        for pattern in rule.args or []:     # #61: calls inside arg patterns
+            self.infer(pattern)
         self.body(rule.body or [])
         types = []
         if rule.key is not None:
@@ -159,10 +161,10 @@ class _Checker:
             return e.result
         if isinstance(n, ast.BinOp):
             have = [self.infer(n.left), self.infer(n.right)]
+            if n.op in ("=", "=="):         # never true (#51); `=` nested
+                self.mismatch(n, *have)     # in an expression too (#66)
             if n.op in (":=", "="):
                 return "boolean"
-            if n.op == "==":                # never true, as for `=` (#51)
-                self.mismatch(n, *have)
             name, sigs = OPERATORS[n.op]
             return self.check_args(n, name, sigs, have)
         if isinstance(n, ast.UnaryMinus):
