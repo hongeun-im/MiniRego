@@ -153,7 +153,7 @@ CASES = [
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
      # 2d12524: merging main into jinhyun for #33 broke cli.py (ImportError);
      # 5bce2b9: IR001 on main, a5b9110: IR001 and the bug fixes' codes here
-     "changes": ["2d12524", "5bce2b9", "a5b9110"],
+     "changes": ["2d12524", "5bce2b9", "a5b9110", "47cbdf1"],   # 47cbdf1: LEX004
      "runs": [("check", "check.py")]},
 
     # Error wording decided 2026-12-02: every extra default is its own error
@@ -193,6 +193,24 @@ CASES = [
 
     {"name": "i39_grammar_name", "issues": [39], "fixed_in": "b4c0de2",
      "runs": [("check", "check.py")]},
+
+    # Review before the demo (2026-12-08): a file starting with a UTF-8 BOM,
+    # and string escapes outside the JSON set (OPA rejects "\q")
+    {"name": "utf8_bom", "issues": [], "fixed_in": "43d997f",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "tokens"]),
+              ("cli", ["{case}/input.rego", "--emit", "types"])]},
+    {"name": "string_escapes", "issues": [], "fixed_in": "47cbdf1",
+     "runs": [("cli", ["{case}/bad.rego", "--emit", "tokens"]),
+              ("cli", ["{case}/bad.rego", "--emit", "types"]),
+              ("cli", ["{case}/bad_unicode.rego", "--emit", "ast"]),
+              ("cli", ["{case}/ok.rego", "--emit", "ast"])]},
+
+    # #47 (2026-12-08): a body line that is a bare ref binds its key vars;
+    # under `not` it stays SEM007 (user's decision)
+    {"name": "i47_bare_ref_line", "issues": [47], "fixed_in": "f5760e7",
+     "runs": [("cli", ["{case}/input.rego", "--emit", "types"]),
+              ("cli", ["{case}/input.rego", "--emit", "ir"]),
+              ("cli", ["{case}/negated.rego", "--emit", "types"])]},
 
     # Every issue open on 2026-11-29 except #9, in one case
     {"name": "all_open_issues", "issues": [3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16],

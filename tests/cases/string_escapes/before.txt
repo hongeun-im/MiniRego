@@ -1,0 +1,30 @@
+$ cli {case}/bad.rego --emit tokens
+rc=0
+--- stdout
+1:1  PACKAGE  'package'
+1:9  IDENT    'a'
+3:1  IDENT    'x'
+3:3  ASSIGN   ':='
+3:6  STRING   '"a\\qb"'
+4:1  EOF      ''
+--- stderr
+
+$ cli {case}/bad.rego --emit types
+rc=0
+--- stdout
+Rule x: string
+--- stderr
+
+$ cli {case}/bad_unicode.rego --emit ast
+rc=0
+--- stdout
+Module(package=data.a)
+└─ Rule(complete: x := "a\\u12")
+--- stderr
+
+$ cli {case}/ok.rego --emit ast
+rc=0
+--- stdout
+Module(package=data.a)
+└─ Rule(complete: ok := ["\"", "\\", "/", "\b\f\n\r\t", "\u00e9", "tab\there"])
+--- stderr

@@ -4,18 +4,37 @@ The grammar file holds both the terminals (tokens) and the productions, so the
 Lark object built here is shared with parser.py.
 """
 
+import re
 from pathlib import Path
 
 from lark import Lark
 from lark.exceptions import UnexpectedInput, UnexpectedToken
 
-from errors import from_lark
+from errors import RegoLexError, from_lark
 
 GRAMMAR_PATH = Path(__file__).resolve().parent.parent / "grammar.lark"
 GRAMMAR = GRAMMAR_PATH.read_text(encoding="utf-8")
 
+# The escapes a Rego (JSON) string may use; the STRING terminal takes any
+# `\x`, so the others are rejected here, as OPA does.
+_ESCAPE = re.compile(r'\\(?:["\\/bfnrt]|u[0-9A-Fa-f]{4})')
+
+
+def _check_escapes(tok):
+    """Lexer callback for STRING: LEX004 at the first invalid escape."""
+    text, i = str(tok), 1
+    while (i := text.find("\\", i)) != -1:
+        m = _ESCAPE.match(text, i)
+        if m is None:
+            raise RegoLexError("LEX004", (tok.line, tok.column + i),
+                               seq=text[i:i + 2])
+        i = m.end()
+    return tok
+
+
 PARSER = Lark(GRAMMAR, parser="lalr", propagate_positions=True,
-              maybe_placeholders=False)
+              maybe_placeholders=False,
+              lexer_callbacks={"STRING": _check_escapes})
 
 
 def tokens(source: str):

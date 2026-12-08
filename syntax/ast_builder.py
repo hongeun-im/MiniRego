@@ -225,11 +225,9 @@ class ASTBuilder(Transformer):
         return _at(ast.Number(v), meta)
 
     def string(self, meta, children):
-        raw = str(children[0])
-        try:
-            v = json.loads(raw)
-        except ValueError:
-            v = raw[1:-1]
+        # the lexer has checked the escapes (LEX004); strict=False keeps a
+        # raw tab inside the string instead of failing
+        v = json.loads(str(children[0]), strict=False)
         return _at(ast.String(v), meta)
 
     def true_(self, meta, children):
