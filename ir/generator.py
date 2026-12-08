@@ -15,9 +15,11 @@ REL = {"==": "!=", "!=": "==", "<": ">=", "<=": ">", ">": "<=", ">=": "<"}
 
 
 class GenerationError(ValueError):
+    """A lowering error, including unsupported terms in caller-supplied ASTs."""
+
     def __init__(self, node, message):
         super().__init__(message)
-        self.loc = node.loc
+        self.loc = getattr(node, "loc", None)
 
 
 class _Need(GenerationError):
@@ -71,7 +73,7 @@ class _Generator(Code):
             self.branch(val, "==", 0, self.fail)
         return val
 
-    def scan(self, src, need_key=True):
+    def scan(self, src, *, need_key):
         """Produce one entry. Subsequent failures jump back for the next."""
         kind = self.read(src)
         self.branch(kind, "<", ARRAY, self.fail)
@@ -128,8 +130,8 @@ class _Generator(Code):
             raise GenerationError(node, f"unknown operator {op}")
 
         out = self.fresh()
-        join = self.fresh("arithmetic")
         if op == "-":
+            join = self.fresh("arithmetic")
             numbers = self.fresh("numbers")
             self.branch(self.read(a), "!=", SET, numbers)
             self.assign(out, self.set_op("-", a, b, self.fail))
@@ -287,6 +289,26 @@ class _Generator(Code):
                 self.mark(skip)
         return dest
 
+    def match_patterns(self, pairs):
+        """Check array shapes, then match leaves as their inputs become bound."""
+        leaves = []
+
+        def collect(pattern, value):
+            if not isinstance(pattern, ast.Array):
+                leaves.append((pattern, value))
+                return
+            self.branch(self.read(value), "!=", ARRAY, self.fail)
+            p = self.addr(value, 3)
+            for item in pattern.items:
+                self.branch(self.read(p), "==", END, self.fail)
+                collect(item, p)
+                p = self.after(p)
+            self.branch(self.read(p), "!=", END, self.fail)
+
+        for pattern, value in pairs:
+            collect(pattern, value)
+        self.schedule(leaves, lambda pair: self.match(*pair))
+
     def match(self, pattern, value):
         scalar = _scalar(pattern)
         if scalar is not None:
@@ -302,23 +324,16 @@ class _Generator(Code):
                     return
 
         if isinstance(pattern, ast.Array):
-            self.branch(self.read(value), "!=", ARRAY, self.fail)
-            p = self.addr(value, 3)
-            parts = []
-            for item in pattern.items:
-                self.branch(self.read(p), "==", END, self.fail)
-                parts.append((item, p))
-                p = self.after(p)
-            self.branch(self.read(p), "!=", END, self.fail)
-            self.schedule(parts, lambda pair: self.match(*pair))
+            self.match_patterns([(pattern, value)])
         else:
             self.branch(self.compare(self.term(pattern), value), "!=", 0, self.fail)
 
     def attempt(self, action, *args):
         """Roll back code if an input must first be bound by another goal."""
         start, env, fail = len(self.code), self.env.copy(), self.fail
-        tables = [(t, len(t)) for t in (self.returns, self.constants)]
-        edges, used_compare = self.edges[self.current].copy(), self.uses_compare
+        tables = [(t, len(t))
+                  for t in (self.returns, self.constants, self.jump_targets)]
+        edges = self.edges[self.current].copy()
 
         try:
             return action(*args)
@@ -327,7 +342,7 @@ class _Generator(Code):
             for table, size in tables:
                 while len(table) > size:
                     table.popitem()
-            self.edges[self.current], self.uses_compare = edges, used_compare
+            self.edges[self.current] = edges
             self.env, self.fail = env, fail
             raise
 
@@ -373,7 +388,7 @@ class _Generator(Code):
                 if len(n.vars) not in (1, 2):
                     raise GenerationError(n, "some ... in needs one or two variables")
                 need_key = len(n.vars) == 2 and n.vars[0].name != "_"
-                key, val = self.scan(self.term(n.domain), need_key)
+                key, val = self.scan(self.term(n.domain), need_key=need_key)
                 if len(n.vars) == 2:
                     self.match(n.vars[0], key)
                 self.match(n.vars[-1], val)
@@ -413,16 +428,16 @@ class _Generator(Code):
         self.mark(absent)
         self.env, self.fail = env, outer
 
-    def definition(self, rule, args, dest, found):
-        end = self.fresh("definition_done")
+    def definition(self, rule, args, dest, collection_found, *, prior_answers):
+        end = self.fresh("definition_done") if rule.elses else None
         hit = self.let("0", "matched") if rule.elses else None
         clauses = [(rule.body, rule.value)] + [(e.body, e.value) for e in rule.elses]
 
-        for body, value in clauses:
+        for index, (body, value) in enumerate(clauses):
+            has_else = index < len(rule.elses)
             exhausted = self.fresh("exhausted")
             self.env, self.fail = {}, exhausted
-            for pat, arg in zip(rule.args or [], args):
-                self.match(pat, arg)
+            self.match_patterns(zip(rule.args or [], args))
 
             self.schedule(body or [], self.expr)
             key = self.term(rule.key) if rule.key is not None else None
@@ -434,40 +449,52 @@ class _Generator(Code):
                 if rule.kind == "partial_object":
                     self.insert(dest, key, answer)
                 else:
-                    first = self.fresh("accept")
-                    self.branch(found, "==", 0, first)
-                    self.branch(self.compare(dest, answer), "!=", 0, "conflict")
-                    self.mark(first)
+                    # A second answer needs an earlier definition or a scan
+                    # that can retry this clause, including a scan in its value.
+                    if prior_answers or self.fail != exhausted:
+                        first = self.fresh("accept")
+                        self.branch(dest, "==", 0, first)
+                        self.branch(self.compare(dest, answer), "!=", 0, "conflict")
+                        self.mark(first)
                     self.assign(dest, answer)
 
-            self.assign(found, 1)
-            if hit:
+            if collection_found is not None and not rule.default:
+                self.assign(collection_found, 1)
+            if has_else:
                 self.assign(hit, 1)
 
-            # Search for another solution of this clause.
-            self.jump(self.fail)
-            self.mark(exhausted)
-            if hit:
+            if self.fail != exhausted:
+                self.jump(self.fail)
+            if exhausted in self.jump_targets:
+                self.mark(exhausted)
+            if has_else:
                 self.branch(hit, "!=", 0, end)
 
-        self.mark(end)
+        if end is not None:
+            self.mark(end)
 
     def procedure(self, entry):
         self.current = entry.name
         self.mark("rule_" + entry.name)
         saved = self.let("ra", "return_to")
         args = [self.let(f"arg{i}") for i in range(entry.arity or 0)]
-        found = self.let("0", "found")
         tag = {"partial_set": SET, "partial_object": OBJECT}.get(entry.kind)
         dest = self.collection(tag) if tag is not None else self.let("0", "answer")
-        done = self.fresh("return")
+        # Complete results use address 0 for undefined. A collection already
+        # has an address even when empty, so its default needs a separate flag.
+        has_fallback = entry.defaults > 0 and len(entry.defs) > 1
+        collection_found = (self.let("0", "found")
+                            if has_fallback and tag is not None else None)
+        done = self.fresh("return") if has_fallback else None
 
-        for rule in sorted(entry.defs, key=lambda r: r.default):
-            if rule.default:
-                self.branch(found, "!=", 0, done)
-            self.definition(rule, args, dest, found)
+        for i, rule in enumerate(sorted(entry.defs, key=lambda r: r.default)):
+            if rule.default and has_fallback:
+                self.branch(collection_found or dest, "!=", 0, done)
+            self.definition(rule, args, dest, collection_found,
+                            prior_answers=i > 0 and not rule.default)
 
-        self.mark(done)
+        if done is not None:
+            self.mark(done)
         self.assign("result", dest)
         self.resume(saved)
 
@@ -516,26 +543,29 @@ class _Generator(Code):
         self.jump("bad_target")
 
         self.code.extend(procedures)
-        if self.uses_compare:
+        if "compare_values" in self.jump_targets:
             self.code.extend(COMPARE)
 
-        self.mark("dispatch")
-        for label, number in self.returns.items():
-            self.branch("target", "==", number, label)
+        if "dispatch" in self.jump_targets:
+            self.mark("dispatch")
+            for label, number in self.returns.items():
+                self.branch("target", "==", number, label)
 
         self.mark("bad_target")
         self.assign("error", 2)
         self.assign("result", 0)
-        self.jump("done")
-
-        self.mark("conflict")
-        self.assign("error", 1)
-        self.assign("result", 0)
+        if "conflict" in self.jump_targets:
+            self.jump("done")
+            self.mark("conflict")
+            self.assign("error", 1)
+            self.assign("result", 0)
 
         self.mark("done")
         return Program(self.code, entries)
 
 
 def generate_ir(module, symbols=None):
-    """Generate TAC after successful name resolution and type checking."""
-    return _Generator(module, symbols or build_symtab(module)).finish()
+    """Lower a name-resolved, type-checked module. Its symbol table is optional."""
+    if symbols is None:
+        symbols = build_symtab(module)
+    return _Generator(module, symbols).finish()

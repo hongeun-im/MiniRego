@@ -1,0 +1,406 @@
+$ cli {repo}/policy.rego --emit ir
+rc=0
+--- stdout
+start:
+    error = 0
+    t_183 = hp
+    hp = hp + 3
+    *t_183 = 1
+    t_184 = t_183 + 1
+    *t_184 = 1
+    t_185 = t_183 + 2
+    *t_185 = 3
+    k_73 = t_183
+    t_186 = hp
+    hp = hp + 3
+    *t_186 = 1
+    t_187 = t_186 + 1
+    *t_187 = 0
+    t_188 = t_186 + 2
+    *t_188 = 3
+    k_182 = t_186
+    ra = 0
+    if entry == "data.authz.allow" goto rule_allow
+    goto bad_target
+rule_allow:
+    return_to_0 = ra
+    answer_1 = 0
+    if input == 0 goto exhausted_3
+    t_4 = *input
+    if t_4 < 4 goto exhausted_3
+    t_5 = input + 3
+    index_6 = 0
+scan_7:
+    t_9 = *t_5
+    if t_9 == -1 goto exhausted_3
+    value_10 = t_5
+    key_11 = t_5
+    if t_4 != 4 goto nonarray_12
+    t_13 = hp
+    hp = hp + 3
+    *t_13 = 2
+    t_14 = t_13 + 1
+    *t_14 = index_6
+    t_15 = t_13 + 2
+    *t_15 = 3
+    key_11 = t_13
+    index_6 = index_6 + 1
+    goto entry_8
+nonarray_12:
+    if t_4 != 5 goto entry_8
+    t_16 = t_5 + 2
+    t_17 = *t_16
+    t_18 = t_5 + t_17
+    value_10 = t_18
+entry_8:
+    t_19 = value_10 + 2
+    t_20 = *t_19
+    t_21 = value_10 + t_20
+    t_5 = t_21
+    t_22 = *key_11
+    if t_22 != 3 goto scan_7
+    t_23 = key_11 + 1
+    t_24 = *t_23
+    if t_24 != "method" goto scan_7
+    t_25 = *value_10
+    if t_25 != 3 goto scan_7
+    t_26 = value_10 + 1
+    t_27 = *t_26
+    if t_27 != "GET" goto scan_7
+    if input == 0 goto scan_7
+    t_28 = *input
+    if t_28 < 4 goto scan_7
+    t_29 = input + 3
+    index_30 = 0
+scan_31:
+    t_33 = *t_29
+    if t_33 == -1 goto scan_7
+    value_34 = t_29
+    key_35 = t_29
+    if t_28 != 4 goto nonarray_36
+    t_37 = hp
+    hp = hp + 3
+    *t_37 = 2
+    t_38 = t_37 + 1
+    *t_38 = index_30
+    t_39 = t_37 + 2
+    *t_39 = 3
+    key_35 = t_37
+    index_30 = index_30 + 1
+    goto entry_32
+nonarray_36:
+    if t_28 != 5 goto entry_32
+    t_40 = t_29 + 2
+    t_41 = *t_40
+    t_42 = t_29 + t_41
+    value_34 = t_42
+entry_32:
+    t_43 = value_34 + 2
+    t_44 = *t_43
+    t_45 = value_34 + t_44
+    t_29 = t_45
+    t_46 = *key_35
+    if t_46 != 3 goto scan_31
+    t_47 = key_35 + 1
+    t_48 = *t_47
+    if t_48 != "path" goto scan_31
+    t_49 = *value_34
+    if t_49 < 4 goto scan_31
+    t_50 = value_34 + 3
+    index_51 = 0
+scan_52:
+    t_54 = *t_50
+    if t_54 == -1 goto scan_31
+    value_55 = t_50
+    key_56 = t_50
+    if t_49 != 4 goto nonarray_57
+    t_58 = hp
+    hp = hp + 3
+    *t_58 = 2
+    t_59 = t_58 + 1
+    *t_59 = index_51
+    t_60 = t_58 + 2
+    *t_60 = 3
+    key_56 = t_58
+    index_51 = index_51 + 1
+    goto entry_53
+nonarray_57:
+    if t_49 != 5 goto entry_53
+    t_61 = t_50 + 2
+    t_62 = *t_61
+    t_63 = t_50 + t_62
+    value_55 = t_63
+entry_53:
+    t_64 = value_55 + 2
+    t_65 = *t_64
+    t_66 = value_55 + t_65
+    t_50 = t_66
+    t_67 = *key_56
+    if t_67 != 2 goto scan_52
+    t_68 = key_56 + 1
+    t_69 = *t_68
+    if t_69 != 0 goto scan_52
+    t_70 = *value_55
+    if t_70 != 3 goto scan_52
+    t_71 = value_55 + 1
+    t_72 = *t_71
+    if t_72 != "public" goto scan_52
+    if answer_1 == 0 goto accept_74
+    ca = answer_1
+    cb = k_73
+    cr = 1
+    goto compare_values
+compared_75:
+    t_76 = order
+    if t_76 != 0 goto conflict
+accept_74:
+    answer_1 = k_73
+    goto scan_52
+exhausted_3:
+    if input == 0 goto exhausted_77
+    t_78 = *input
+    if t_78 < 4 goto exhausted_77
+    t_79 = input + 3
+    index_80 = 0
+scan_81:
+    t_83 = *t_79
+    if t_83 == -1 goto exhausted_77
+    value_84 = t_79
+    key_85 = t_79
+    if t_78 != 4 goto nonarray_86
+    t_87 = hp
+    hp = hp + 3
+    *t_87 = 2
+    t_88 = t_87 + 1
+    *t_88 = index_80
+    t_89 = t_87 + 2
+    *t_89 = 3
+    key_85 = t_87
+    index_80 = index_80 + 1
+    goto entry_82
+nonarray_86:
+    if t_78 != 5 goto entry_82
+    t_90 = t_79 + 2
+    t_91 = *t_90
+    t_92 = t_79 + t_91
+    value_84 = t_92
+entry_82:
+    t_93 = value_84 + 2
+    t_94 = *t_93
+    t_95 = value_84 + t_94
+    t_79 = t_95
+    t_96 = *key_85
+    if t_96 != 3 goto scan_81
+    t_97 = key_85 + 1
+    t_98 = *t_97
+    if t_98 != "user" goto scan_81
+    t_99 = *value_84
+    if t_99 < 4 goto scan_81
+    t_100 = value_84 + 3
+    index_101 = 0
+scan_102:
+    t_104 = *t_100
+    if t_104 == -1 goto scan_81
+    value_105 = t_100
+    key_106 = t_100
+    if t_99 != 4 goto nonarray_107
+    t_108 = hp
+    hp = hp + 3
+    *t_108 = 2
+    t_109 = t_108 + 1
+    *t_109 = index_101
+    t_110 = t_108 + 2
+    *t_110 = 3
+    key_106 = t_108
+    index_101 = index_101 + 1
+    goto entry_103
+nonarray_107:
+    if t_99 != 5 goto entry_103
+    t_111 = t_100 + 2
+    t_112 = *t_111
+    t_113 = t_100 + t_112
+    value_105 = t_113
+entry_103:
+    t_114 = value_105 + 2
+    t_115 = *t_114
+    t_116 = value_105 + t_115
+    t_100 = t_116
+    t_117 = *key_106
+    if t_117 != 3 goto scan_102
+    t_118 = key_106 + 1
+    t_119 = *t_118
+    if t_119 != "roles" goto scan_102
+    t_120 = *value_105
+    if t_120 < 4 goto scan_102
+    t_121 = value_105 + 3
+scan_122:
+    t_124 = *t_121
+    if t_124 == -1 goto scan_102
+    value_125 = t_121
+    if t_120 != 5 goto entry_123
+    t_126 = t_121 + 2
+    t_127 = *t_126
+    t_128 = t_121 + t_127
+    value_125 = t_128
+entry_123:
+    t_129 = value_125 + 2
+    t_130 = *t_129
+    t_131 = value_125 + t_130
+    t_121 = t_131
+    v_role_132 = value_125
+    if data == 0 goto scan_122
+    t_133 = *data
+    if t_133 < 4 goto scan_122
+    t_134 = data + 3
+    index_135 = 0
+scan_136:
+    t_138 = *t_134
+    if t_138 == -1 goto scan_122
+    value_139 = t_134
+    key_140 = t_134
+    if t_133 != 4 goto nonarray_141
+    t_142 = hp
+    hp = hp + 3
+    *t_142 = 2
+    t_143 = t_142 + 1
+    *t_143 = index_135
+    t_144 = t_142 + 2
+    *t_144 = 3
+    key_140 = t_142
+    index_135 = index_135 + 1
+    goto entry_137
+nonarray_141:
+    if t_133 != 5 goto entry_137
+    t_145 = t_134 + 2
+    t_146 = *t_145
+    t_147 = t_134 + t_146
+    value_139 = t_147
+entry_137:
+    t_148 = value_139 + 2
+    t_149 = *t_148
+    t_150 = value_139 + t_149
+    t_134 = t_150
+    t_151 = *key_140
+    if t_151 != 3 goto scan_136
+    t_152 = key_140 + 1
+    t_153 = *t_152
+    if t_153 != "admins" goto scan_136
+    t_154 = *value_139
+    if t_154 < 4 goto scan_136
+    t_155 = value_139 + 3
+    index_156 = 0
+scan_157:
+    t_159 = *t_155
+    if t_159 == -1 goto scan_136
+    value_160 = t_155
+    key_161 = t_155
+    if t_154 != 4 goto nonarray_162
+    t_163 = hp
+    hp = hp + 3
+    *t_163 = 2
+    t_164 = t_163 + 1
+    *t_164 = index_156
+    t_165 = t_163 + 2
+    *t_165 = 3
+    key_161 = t_163
+    index_156 = index_156 + 1
+    goto entry_158
+nonarray_162:
+    if t_154 != 5 goto entry_158
+    t_166 = t_155 + 2
+    t_167 = *t_166
+    t_168 = t_155 + t_167
+    value_160 = t_168
+entry_158:
+    t_169 = value_160 + 2
+    t_170 = *t_169
+    t_171 = value_160 + t_170
+    t_155 = t_171
+    ca = v_role_132
+    cb = key_161
+    cr = 2
+    goto compare_values
+compared_172:
+    t_173 = order
+    if t_173 != 0 goto scan_157
+    t_175 = *value_160
+    if t_175 != 1 goto truth_174
+    t_176 = value_160 + 1
+    t_177 = *t_176
+    if t_177 == 0 goto scan_157
+truth_174:
+    if answer_1 == 0 goto accept_178
+    ca = answer_1
+    cb = k_73
+    cr = 3
+    goto compare_values
+compared_179:
+    t_180 = order
+    if t_180 != 0 goto conflict
+accept_178:
+    answer_1 = k_73
+    goto scan_157
+exhausted_77:
+    if answer_1 != 0 goto return_2
+    answer_1 = k_182
+return_2:
+    result = answer_1
+    target = return_to_0
+    goto dispatch
+compare_values:
+    if ca == cb goto cmp_equal
+    cspan = ca + 2
+    cspan = *cspan
+    cend = ca + cspan
+cmp_next:
+    if ca == cend goto cmp_equal
+    cx = *ca
+    cy = *cb
+    if cx < cy goto cmp_less
+    if cx > cy goto cmp_more
+    ca = ca + 1
+    cb = cb + 1
+    cx = *ca
+    cy = *cb
+    if cx < cy goto cmp_less
+    if cx > cy goto cmp_more
+    ca = ca + 2
+    cb = cb + 2
+    goto cmp_next
+cmp_less:
+    order = -1
+    goto cmp_done
+cmp_more:
+    order = 1
+    goto cmp_done
+cmp_equal:
+    order = 0
+cmp_done:
+    target = cr
+    goto dispatch
+dispatch:
+    if target == 0 goto done
+    if target == 1 goto compared_75
+    if target == 2 goto compared_172
+    if target == 3 goto compared_179
+bad_target:
+    error = 2
+    result = 0
+    goto done
+conflict:
+    error = 1
+    result = 0
+done:
+--- stderr
+
+$ cli {case}/../error_codes/IR001.rego --emit ir
+rc=2
+--- stdout
+--- stderr
+{case}/../error_codes/IR001.rego:3:1: error[IR001]: recursive rules: allow -> admin -> allow
+
+$ cli {case}/huge_number.rego --emit ir
+rc=2
+--- stdout
+--- stderr
+{case}/huge_number.rego:3:6: error[IR001]: non-finite numeric literal
