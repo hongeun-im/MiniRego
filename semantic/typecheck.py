@@ -1,8 +1,9 @@
 """Type checking phase (S7): resolved rego_ast.Module -> types.
 
 Bottom-up inference: every expression node gets `.type`, a synthesized
-attribute computed from its children (types in rego_builtins.TYPES).
-    literals          their own type; arrays are `array` (no element types)
+attribute computed from its children (types as in rego_builtins).
+    literals          their own type; arrays are `array`, objects `object`
+                      (no element types)
     input / data      any (no schema)
     local var         the type of what it was bound to (`x := 1` -> number),
                       taken in body order; `some x` and implicit vars are any
@@ -13,8 +14,11 @@ attribute computed from its children (types in rego_builtins.TYPES).
     call / operator   the result in rego_builtins after checking each
                       argument against its parameter; any fits every
                       parameter
-Needs resolver.resolve to have run (it reads `.entry`). Error:
+Needs resolver.resolve to have run (it reads `.entry`). Errors:
     f: invalid argument(s)   with the argument types it got and wanted
+    match error              `a = b` or `a == b` whose sides have different
+                             types (only the top-level type: no element
+                             types); `!=` and `<` etc. accept any types
 """
 
 import rego_ast as ast
@@ -56,8 +60,6 @@ class _Checker:
         if key in self.active:      # recursion: handled in a later phase
             return "any"
         self.active.add(key)
-        for pattern in rule.args or []:
-            self.infer(pattern)
         self.body(rule.body or [])
         types = []
         if rule.key is not None:
@@ -93,7 +95,15 @@ class _Checker:
             self.bind(b.left, right)
         if b.op == "=" and right == "any":
             self.bind(b.right, left)
+        if b.op == "=":
+            self.mismatch(b, left, right)
         b.type = "boolean"
+
+    def mismatch(self, node, left, right):
+        """SEM020 when `left = right` / `left == right` can never hold."""
+        if "any" not in (left, right) and left != right:
+            self.errors.append(RegoError("SEM020", node.loc, left=left,
+                                         right=right))
 
     def bind(self, target, t):
         entry = getattr(target, "entry", None)
@@ -119,6 +129,11 @@ class _Checker:
             for item in n.items:
                 self.infer(item)
             return "array"
+        if isinstance(n, ast.Object):
+            for key, value in n.items:
+                self.infer(key)
+                self.infer(value)
+            return "object"
         if isinstance(n, ast.Var):
             e = getattr(n, "entry", None)
             if e is None:
@@ -146,6 +161,8 @@ class _Checker:
             have = [self.infer(n.left), self.infer(n.right)]
             if n.op in (":=", "="):
                 return "boolean"
+            if n.op == "==":                # never true, as for `=` (#51)
+                self.mismatch(n, *have)
             name, sigs = OPERATORS[n.op]
             return self.check_args(n, name, sigs, have)
         if isinstance(n, ast.UnaryMinus):
@@ -169,9 +186,37 @@ class _Checker:
 def check_types(m: ast.Module, st: SymbolTable) -> list:
     """Sets `.type` on rules and expressions; returns the errors found."""
     c = _Checker(st)
-    for rule in m.rules:
+    for rule in _dependencies_first(m.rules):
         c.definition(rule)
     return c.errors
+
+
+def _dependencies_first(rules):
+    """Rule definitions, each after the rules it refers to (iterative DFS).
+
+    `definition` infers a referenced rule on demand, recursively; checking
+    the rules in this order keeps that one rule deep, so a long chain
+    `p1 := p2`, `p2 := p3`, ... does not end in a RecursionError."""
+    deps = {}
+    for rule in rules:
+        deps[id(rule)] = [d for n in walk_names(rule)
+                          for d in getattr(getattr(n, "entry", None), "defs", [])]
+    order, seen = [], set()
+    for root in rules:
+        if id(root) in seen:
+            continue
+        seen.add(id(root))
+        stack = [(root, iter(deps[id(root)]))]
+        while stack:
+            rule, rest = stack[-1]
+            nxt = next((d for d in rest if id(d) not in seen), None)
+            if nxt is None:
+                stack.pop()
+                order.append(rule)
+            else:
+                seen.add(id(nxt))
+                stack.append((nxt, iter(deps[id(nxt)])))
+    return order
 
 
 def dump_types(m: ast.Module) -> str:
