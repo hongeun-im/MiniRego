@@ -1,0 +1,10 @@
+$ check check.py
+rc=0
+--- stdout
+4301 digits --emit ast: rc=1 Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit
+4301 digits --emit types: rc=1 Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit
+4301 digits --emit ir: rc=1 Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit
+4300 digits --emit ast: rc=0
+4300 digits --emit types: rc=0
+4300 digits --emit ir: rc=0
+--- stderr

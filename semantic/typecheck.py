@@ -1,8 +1,9 @@
 """Type checking phase (S7): resolved rego_ast.Module -> types.
 
 Bottom-up inference: every expression node gets `.type`, a synthesized
-attribute computed from its children (types in rego_builtins.TYPES).
-    literals          their own type; arrays are `array` (no element types)
+attribute computed from its children (types as in rego_builtins).
+    literals          their own type; arrays are `array`, objects `object`
+                      (no element types)
     input / data      any (no schema)
     local var         the type of what it was bound to (`x := 1` -> number),
                       taken in body order; `some x` and implicit vars are any
@@ -13,8 +14,11 @@ attribute computed from its children (types in rego_builtins.TYPES).
     call / operator   the result in rego_builtins after checking each
                       argument against its parameter; any fits every
                       parameter
-Needs resolver.resolve to have run (it reads `.entry`). Error:
+Needs resolver.resolve to have run (it reads `.entry`). Errors:
     f: invalid argument(s)   with the argument types it got and wanted
+    match error              `a = b` or `a == b` whose sides have different
+                             types (only the top-level type: no element
+                             types); `!=` and `<` etc. accept any types
 """
 
 import rego_ast as ast
@@ -35,6 +39,7 @@ class _Checker:
         self.errors = []
         self.done = {}              # id(Rule) -> value type
         self.active = set()
+        self.cyclic = set()         # ids of definitions in a cycle (#63)
 
     # ---- rules
     def rule_type(self, entry):
@@ -53,10 +58,12 @@ class _Checker:
         key = id(rule)
         if key in self.done:
             return self.done[key]
+        if key in self.cyclic and self.active:
+            return "any"            # a rule of the cycle being checked (#63)
         if key in self.active:      # recursion: handled in a later phase
             return "any"
         self.active.add(key)
-        for pattern in rule.args or []:
+        for pattern in rule.args or []:     # #61: calls inside arg patterns
             self.infer(pattern)
         self.body(rule.body or [])
         types = []
@@ -93,7 +100,15 @@ class _Checker:
             self.bind(b.left, right)
         if b.op == "=" and right == "any":
             self.bind(b.right, left)
+        if b.op == "=":
+            self.mismatch(b, left, right)
         b.type = "boolean"
+
+    def mismatch(self, node, left, right):
+        """SEM020 when `left = right` / `left == right` can never hold."""
+        if "any" not in (left, right) and left != right:
+            self.errors.append(RegoError("SEM020", node.loc, left=left,
+                                         right=right))
 
     def bind(self, target, t):
         entry = getattr(target, "entry", None)
@@ -119,6 +134,11 @@ class _Checker:
             for item in n.items:
                 self.infer(item)
             return "array"
+        if isinstance(n, ast.Object):
+            for key, value in n.items:
+                self.infer(key)
+                self.infer(value)
+            return "object"
         if isinstance(n, ast.Var):
             e = getattr(n, "entry", None)
             if e is None:
@@ -144,6 +164,8 @@ class _Checker:
             return e.result
         if isinstance(n, ast.BinOp):
             have = [self.infer(n.left), self.infer(n.right)]
+            if n.op in ("=", "=="):         # never true (#51); `=` nested
+                self.mismatch(n, *have)     # in an expression too (#66)
             if n.op in (":=", "="):
                 return "boolean"
             name, sigs = OPERATORS[n.op]
@@ -169,9 +191,62 @@ class _Checker:
 def check_types(m: ast.Module, st: SymbolTable) -> list:
     """Sets `.type` on rules and expressions; returns the errors found."""
     c = _Checker(st)
-    for rule in m.rules:
+    order, c.cyclic = _dependencies_first(m.rules)
+    for rule in order:
         c.definition(rule)
     return c.errors
+
+
+def _dependencies_first(rules):
+    """(order, cyclic): rule definitions, each after the rules it refers to,
+    and the ids of the definitions that are part of a cycle.
+
+    Strongly connected components by Tarjan's algorithm, with an explicit
+    stack: the components come out dependencies first, so `definition`
+    finds every rule outside its own cycle already checked, and neither a
+    long chain `p1 := p2`, `p2 := p3`, ... nor a long cycle (#63) ends in a
+    RecursionError."""
+    deps = {}
+    for rule in rules:
+        deps[id(rule)] = [d for n in walk_names(rule)
+                          for d in getattr(getattr(n, "entry", None), "defs", [])]
+    index, low, on_stack = {}, {}, set()
+    scc_stack, order, cyclic = [], [], set()
+    for root in rules:
+        if id(root) in index:
+            continue
+        work = [(root, iter(deps[id(root)]))]
+        index[id(root)] = low[id(root)] = len(index)
+        scc_stack.append(root)
+        on_stack.add(id(root))
+        while work:
+            rule, rest = work[-1]
+            nxt = next(rest, None)
+            if nxt is not None:
+                if id(nxt) not in index:
+                    index[id(nxt)] = low[id(nxt)] = len(index)
+                    scc_stack.append(nxt)
+                    on_stack.add(id(nxt))
+                    work.append((nxt, iter(deps[id(nxt)])))
+                elif id(nxt) in on_stack:
+                    low[id(rule)] = min(low[id(rule)], index[id(nxt)])
+                continue
+            work.pop()
+            if work:
+                parent = work[-1][0]
+                low[id(parent)] = min(low[id(parent)], low[id(rule)])
+            if low[id(rule)] == index[id(rule)]:
+                group = []
+                while True:
+                    member = scc_stack.pop()
+                    on_stack.discard(id(member))
+                    group.append(member)
+                    if member is rule:
+                        break
+                if len(group) > 1 or any(d is rule for d in deps[id(rule)]):
+                    cyclic.update(id(r) for r in group)
+                order.extend(reversed(group))
+    return order, cyclic
 
 
 def dump_types(m: ast.Module) -> str:

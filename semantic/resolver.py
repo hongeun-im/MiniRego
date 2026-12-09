@@ -6,14 +6,19 @@ Every Var and Call in a rule gets `.entry`, a plain attribute like `loc`:
     RuleEntry / ImportEntry   from the symbol table
     Root     `input` or `data`
     Builtin  from rego_builtins.BUILTINS
-    External a call through `data.` or an import (not checked further)
+    External a call through `data.` or an import (not checked further),
+             except `data.<this package>.f(...)`, which is the RuleEntry of f
 
 Each body (and each `else` body) is one scope; function arguments are in all
-of them. Declarations are collected before lookups, so order inside a body
-does not matter here (whether a var is bound *before* it is used is safety,
-a later phase). Errors:
-    var x assigned above / declared above   `:=` or `some` redeclares x
-    variables must not shadow input|data
+of them. Declarations are collected before lookups; only `referenced above`
+looks at the order of the lines (whether a var is bound *before* it is used
+is safety, a later phase). Errors:
+    var x assigned above / declared above / arg x redeclared
+                                           `:=` or `some` redeclares x (the
+                                           wording names the first declaration)
+    var x referenced above                 `:=` or `some` of a name that an
+                                           earlier line of the body used
+    variables must not shadow input|data / args must not shadow input|data
     var x is undeclared                    bare var that nothing declares
     undefined ref: a.b                     ref whose head nothing declares
     undefined function f
@@ -45,8 +50,6 @@ class Root:
 
 @dataclass
 class External:
-    """A call target with any import alias expanded to its document path."""
-
     name: str
     category = "external"
 
@@ -56,12 +59,16 @@ WILDCARD = "_"
 
 
 def _vars_in(node):
-    """Vars of a pattern: `x`, `[x, [y, _]]`."""
+    """Vars of a pattern: `x`, `[x, [y, _]]`, `{"k": x}` (values only;
+    object keys are not patterns)."""
     if isinstance(node, ast.Var):
         yield node
     elif isinstance(node, ast.Array):
         for item in node.items:
             yield from _vars_in(item)
+    elif isinstance(node, ast.Object):
+        for _, value in node.items:
+            yield from _vars_in(value)
 
 
 class _Resolver:
@@ -74,13 +81,16 @@ class _Resolver:
 
     # ---- scopes
     def rule(self, rule: ast.Rule):
-        patterns = rule.args or []
-        args = {v.name: Local(v.name, "arg")
-                for pattern in patterns for v in _vars_in(pattern)
-                if v.name != WILDCARD}
-        # A reference or call in one pattern may use a name bound by another.
-        for pattern in patterns:
-            self.term(pattern, args)
+        args = {}
+        for a in rule.args or []:
+            for v in _vars_in(a):
+                if v.name in ROOTS:
+                    self.error("SEM015", v.loc, name=v.name)
+                v.entry = Local(v.name, "arg")
+                if v.name != WILDCARD:          # `_` binds nothing
+                    args[v.name] = v.entry
+        for a in rule.args or []:       # #61: after every arg is bound
+            self.head_pattern(a, args)
         scope = self.declare(dict(args), rule.body or [])
         for t in (rule.key, rule.value):
             if t is not None:
@@ -92,29 +102,57 @@ class _Resolver:
                 self.term(el.value, scope)
             self.body(el.body, scope)
 
+    def head_pattern(self, node, args):
+        """Resolve the expressions inside a function argument pattern (#61):
+        object keys, calls and refs (`f(input.x)`, `f(g())`), with every
+        argument's variables in scope. The pattern's own vars are already
+        bound as args, so they are skipped."""
+        if isinstance(node, ast.Array):
+            for item in node.items:
+                self.head_pattern(item, args)
+        elif isinstance(node, ast.Object):
+            for key, value in node.items:
+                self.term(key, args)
+                self.head_pattern(value, args)
+        elif not isinstance(node, ast.Var):
+            self.term(node, args)
+
     def declare(self, scope, body):
-        """Add the explicit, then the implicit declarations of `body`."""
+        """Add the explicit, then the implicit declarations of `body`.
+
+        Explicit ones are taken in source order, so a `:=`/`some` of a name
+        that an earlier line already used is caught (`referenced above`)."""
+        seen = set()
         for e in body:
             v = e.value
             if isinstance(v, ast.SomeDecl):
                 for var in v.vars:
-                    self.add_local(scope, var, "some", "SEM005")
+                    self.add_local(scope, var, "some", seen)
             elif isinstance(v, ast.BinOp) and v.op == ":=":
                 for var in _vars_in(v.left):
-                    self.add_local(scope, var, ":=", "SEM004")
+                    self.add_local(scope, var, ":=", seen)
+            seen.update(n.name for n in _var_nodes(v))
         for e in body:
-            for var in self.implicit(e.value):
+            found = list(self.implicit(e.value))
+            if isinstance(e.value, ast.Ref) and not e.negated:
+                # a whole line `input.xs[i]` binds i too (#47); under `not`
+                # nothing can bind it, so `not input.xs[i]` stays SEM007
+                found += _ref_keys(e.value)
+            for var in found:
                 if self.lookup(var.name, scope) is None:
                     scope[var.name] = Local(var.name, "implicit")
         return scope
 
-    def add_local(self, scope, var, decl, code):
+    def add_local(self, scope, var, decl, seen):
         if var.name == WILDCARD:
             return
         if var.name in ROOTS:
             self.error("SEM006", var.loc, name=var.name)
-        elif var.name in scope:
-            self.error(code, var.loc, name=var.name)
+        elif var.name in scope:         # the code follows the first declaration
+            self.error(_REDECLARED[scope[var.name].decl], var.loc,
+                       name=var.name)
+        elif var.name in seen:
+            self.error("SEM018", var.loc, name=var.name)
         scope[var.name] = Local(var.name, decl)
 
     def implicit(self, node):
@@ -124,9 +162,7 @@ class _Resolver:
             yield from _vars_in(node.right)
         for child in _children(node):
             if isinstance(child, ast.Ref):
-                for t in child.terms[1:]:
-                    if isinstance(t, ast.Var):
-                        yield t
+                yield from _ref_keys(child)
             yield from self.implicit(child)
 
     def lookup(self, name, scope):
@@ -176,19 +212,23 @@ class _Resolver:
     def call(self, c, scope):
         for a in c.args:
             self.term(a, scope)
-        head, dot, tail = c.name.partition(".")
-        e = BUILTINS.get(c.name)
+        head = c.name.split(".")[0]
+        e = None
+        if "." not in c.name:               # own functions shadow built-ins
+            e = self.st.lookup(c.name)
+            if e is not None and getattr(e, "kind", None) != "function":
+                e = None
         if e is None:
-            if not dot:
-                e = self.st.lookup(c.name)
-                if e is not None and getattr(e, "kind", None) != "function":
-                    e = None
-            elif head == "data":
-                e = External(c.name)
-            else:
-                alias = self.st.lookup(head)
-                if getattr(alias, "category", None) == "import":
-                    e = External(f"{alias.path}.{tail}")
+            e = BUILTINS.get(c.name)
+        own = f"{self.st.package}."
+        if e is None and c.name.startswith(own) and "." not in c.name[len(own):]:
+            e = self.st.lookup(c.name[len(own):])   # data.<this package>.f(...)
+            if getattr(e, "kind", None) != "function":
+                e = None                # another module may define it
+        if e is None and "." in c.name and (
+                head == "data" or getattr(self.st.lookup(head), "category",
+                                          None) == "import"):
+            e = External(c.name)
         c.entry = e
         if e is None:
             self.error("SEM010", c.loc, name=c.name)
@@ -199,8 +239,24 @@ class _Resolver:
                 self.error("SEM011", c.loc, name=c.name, have=have,
                            want=e.arity)
             else:
-                self.error("SEM012", c.loc, path=self.st.path(c.name),
+                self.error("SEM012", c.loc, path=self.st.path(e.name),
                            have=have, want=e.arity)
+
+
+_REDECLARED = {"arg": "SEM019", "some": "SEM005", ":=": "SEM004"}
+
+
+def _ref_keys(ref):
+    """Vars used as keys of a ref: `i` in `input.xs[i]`."""
+    return [t for t in ref.terms[1:] if isinstance(t, ast.Var)]
+
+
+def _var_nodes(node):
+    """Every Var in `node`, ref heads and call arguments included."""
+    if isinstance(node, ast.Var):
+        yield node
+    for child in _children(node):
+        yield from _var_nodes(child)
 
 
 def _children(node):
@@ -210,6 +266,8 @@ def _children(node):
         return [node.operand]
     if isinstance(node, ast.Array):
         return node.items
+    if isinstance(node, ast.Object):
+        return [t for item in node.items for t in item]
     if isinstance(node, ast.Ref):
         return node.terms
     if isinstance(node, ast.Call):
