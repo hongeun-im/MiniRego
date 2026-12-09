@@ -131,6 +131,8 @@ Not supported:
 - Comprehensions, `every`, `with`, and raw strings (`` `...` ``).
 - Object literals in IR generation. They pass lexing, parsing and semantic analysis, but `--phase ir` reports `IR001: unsupported term Object`.
 - Expressions nested more than 200 levels deep. They are rejected with `nesting too deep` (SYN002) before Python's recursion limit is reached.
+- Integer literals longer than 4300 digits, Python's default limit for converting text to an integer (#62). They are rejected with `integer literal too long` (SYN004).
+- Package names with about 1,000 or more parts (`package a.a.a…`) in a module that reads `data`. `--phase ir` stops with an internal error (exit 1) (#64); the other phases accept them.
 
 ## Differences from OPA
 
