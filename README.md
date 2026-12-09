@@ -56,19 +56,14 @@ To use `run.sh` on Windows, follow the WSL instructions above or run `sh ./run.s
 
 ### Tests and diagnostics
 
-There are two test folders:
-
-- `test_cases/`: test programs for each phase (easy, difficult, and one the phase rejects), run by hand with `./run.sh --phase ...`. `test_cases/README.md` lists each input with its command, expected output and exit code.
-- `test-history/`: the regression history, one case per GitHub issue or change with the output before and after its fix, checked automatically by `test-history/run.py`. `test-history/README.md` lists the cases and how to run them by commit.
-
-Run the regression tests with the virtual environment active:
+Run the tests with the virtual environment active. For the cases, failure and resolution criteria, and instructions for running by commit, see `test-history/README.md`.
 
 ```sh
 python test-history/run.py
 python test-history/run.py --history
 ```
 
-Phase output goes to standard output. Source diagnostics go to standard error in the format `<file>:<line>:<col>: error[<code>]: <message>`. It reports every lexical error in the file (`LEX001`, `LEX002`, `LEX004`) and then stops without parsing; otherwise it stops at the first syntax error. It reports semantic errors from the phases it ran in line and column order. Invalid UTF-8 produces `LEX003`, and an invalid escape in a string (anything other than `\" \\ \/ \b \f \n \r \t \uXXXX`, such as `"\q"`) produces `LEX004`. A file that cannot be read (missing, a directory, no permission) produces `<file>: error[IO001]: cannot read file: <reason>`, with no line and column. Diagnostic codes are listed in `docs/errors.md`.
+Phase output goes to standard output. Source diagnostics go to standard error in the format `<file>:<line>:<col>: error[<code>]: <message>`. It reports every lexical error in the file (`LEX001`, `LEX002`, `LEX004`) and then stops without parsing; otherwise it stops at the first syntax error. It reports semantic errors from the phases it ran in line and column order. Invalid UTF-8 produces `LEX003`, and an invalid escape in a string (anything other than `\" \\ \/ \b \f \n \r \t \uXXXX`, such as `"\q"`) produces `LEX004`. An unreadable file produces `<file>: cannot read file: <reason>`. Diagnostic codes are listed in `docs/errors.md`.
 
 ```text
 policy.rego:2:6: error[SYN001]: unexpected RBRACE '}' (expected one of: FALSE, IDENT, ...)
@@ -94,9 +89,6 @@ lexical/   lexer.py
 syntax/    parser.py  ast_builder.py
 semantic/  symtab.py  resolver.py  typecheck.py  rego_builtins.py
 ir/        __init__.py  generator.py  tac.py
-docs/          errors.md (error codes)  AI_USAGE.md
-test_cases/    lexer/  parser/  semantic/  ir/   test programs for each phase
-test-history/  run.py  cases.py  cases/  issues/  regression history
 ```
 
 | File | Phase | Input → Output |
@@ -116,7 +108,7 @@ test-history/  run.py  cases.py  cases/  issues/  regression history
 | `cli.py` | driver | `main(argv)` runs phases through the requested `--emit` output and reports diagnostics |
 | `run.sh` | launcher | `--phase PHASE SOURCE` → `.venv/bin/python cli.py --emit MODE -- SOURCE`; creates `.venv` with `requirements.txt` the first time |
 
-The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`. Newline tokens, which separate body lines, are left out of the listing, and a last `EOF` row marks the end of the input.
+The parser uses Lark's contextual lexer. As a result, keywords such as `contains` and `in` become `IDENT` in positions where a keyword cannot appear. `./run.sh --phase lex myfile.src` prints the tokens that the parser receives, one per line in the format `line:col  KIND  'text'`. Newlines appear as `NL` with their escaped text. The final `EOF` position includes trailing comments and whitespace.
 
 ## Supported Rego Subset
 
@@ -139,7 +131,6 @@ Not supported:
 - Comprehensions, `every`, `with`, and raw strings (`` `...` ``).
 - Object literals in IR generation. They pass lexing, parsing and semantic analysis, but `--phase ir` reports `IR001: unsupported term Object`.
 - Expressions nested more than 200 levels deep. They are rejected with `nesting too deep` (SYN002) before Python's recursion limit is reached.
-- Integer literals longer than 4300 digits, Python's default limit for converting text to an integer (#62). They are rejected with `integer literal too long` (SYN004).
 
 ## Differences from OPA
 
@@ -151,7 +142,6 @@ MiniRego accepts some programs that OPA v1 rejects. These are known and kept as 
 | A number with a leading zero, such as `x := 007` (#53) | `rego_parse_error: expected number without leading zero` | accepted as the number `7` |
 | Wrong element types inside an array, object or set, such as `sum(["a"])`, or `xs := [1, 2]` then `lower(xs[0])` (#51) | `rego_type_error` (OPA tracks element types) | accepted: type checking sees only the top-level type (`array`, `object`, `set`), so elements are `any` |
 | Arguments of a user-defined function of the wrong type, such as `f(x) := x + 1` then `f("a")` (#51) | `rego_type_error` | accepted: only the number of arguments is checked (SEM012), not their types |
-| A ref in a function argument, such as `f(input.x) := 1` | `rego_unsafe_var_error: var input is unsafe` | accepted: the argument is matched against `input.x` (#61) |
 
 The error messages follow OPA's wording where they overlap, but they have not been checked one by one against `opa check`.
 
@@ -163,7 +153,7 @@ The error messages follow OPA's wording where they overlap, but they have not be
 | Name resolution | Resolves names to locals (arguments, `some`, `:=`, implicit bindings), rules, imports, the `input`/`data` roots, built-ins, or external functions. A call without a dot finds a function of the same package before a built-in, and `data.<this package>.f(...)` resolves to the same function | `var x assigned above`, `var x declared above`, `arg x redeclared`, `var x referenced above`, `variables must not shadow input`, `args must not shadow input`, `var x is undeclared`, `undefined ref`, `undefined function`, `arity mismatch` |
 | Type checking | Computes types from bottom to top over `any, null, boolean, number, string, array, object, set` (synthesized attribute). `input` and `data` have type `any` | Type mismatches in operator or built-in arguments, such as `count: invalid argument(s)`, and `match error` when the two sides of `=` or `==` have different types |
 
-Name resolution collects declarations before resolving uses within each rule body. Besides `some` and `:=`, a variable is bound implicitly by `x = ...` and by being a key of a ref: a body line `input.xs[i]` or `input.xs[i] == 1` binds `i`. Under `not` nothing is bound, so `not input.xs[m]` with an otherwise unknown `m` is `var m is undeclared`. Expressions inside a function's argument patterns, such as `f(g()) := 1` or `h(upper(1)) := 2`, are resolved and type-checked like body expressions (#61). The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). Rules that refer to each other in a cycle pass type checking with type `any` for those references; the IR generator then rejects the cycle as `IR001: recursive rules` (#63). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
+Name resolution collects declarations before resolving uses within each rule body. Besides `some` and `:=`, a variable is bound implicitly by `x = ...` and by being a key of a ref: a body line `input.xs[i]` or `input.xs[i] == 1` binds `i`. Under `not` nothing is bound, so `not input.xs[m]` with an otherwise unknown `m` is `var m is undeclared`. The only order it checks inside a body is `var x referenced above` (a name used on an earlier line and declared later with `:=` or `some`). After type checking succeeds, the CLI passes the annotated module and symbol table to `generate_ir`. Exact diagnostic compatibility with `opa check` remains unverified.
 
 ## IR Generation
 

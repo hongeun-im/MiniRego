@@ -97,18 +97,17 @@ def tokens(source: str):
 
 
 def dump_tokens(source: str) -> str:
-    """One token per line: `line:col  KIND  'text'`, then EOF at the end of
-    the input. Newlines are skipped."""
-    rows, end = [], (1, 1)
+    """List every parser token, including NL, then EOF at the physical end."""
+    rows = []
     try:
         for tok in tokens(source):
-            end = (tok.end_line, tok.end_column)
-            if tok.type != "_NL":   # comments are %ignore-d by the grammar
-                rows.append((f"{tok.line}:{tok.column}", tok.type.lstrip("_"),
-                             repr(str(tok))))
+            rows.append((f"{tok.line}:{tok.column}", tok.type.lstrip("_"),
+                         repr(str(tok))))
     except UnexpectedInput as e:
         raise from_lark(e) from None
-    rows.append((f"{end[0]}:{end[1]}", "EOF", "''"))
+    end_line = source.count("\n") + 1
+    end_col = len(source) - source.rfind("\n")
+    rows.append((f"{end_line}:{end_col}", "EOF", "''"))
     pos_w = max(len(r[0]) for r in rows)
     kind_w = max(len(r[1]) for r in rows)
     return "\n".join(f"{p:<{pos_w}}  {k:<{kind_w}}  {t}" for p, k, t in rows)
