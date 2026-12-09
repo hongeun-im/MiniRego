@@ -21,6 +21,9 @@ esac
 script_dir=$(dirname -- "$0")
 venv="$script_dir/.venv"
 py="$venv/bin/python"
+if [ -x "$venv/Scripts/python.exe" ]; then
+    py="$venv/Scripts/python.exe"
+fi
 
 fail() {
     printf '%s: %s\n' "$0" "$1" >&2

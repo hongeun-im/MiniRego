@@ -175,9 +175,9 @@ class _Generator(Code):
                 return self.invoke(entry.name, args, local=True)
 
             head, dot, tail = n.name.partition(".")
-            alias = self.symbols.lookup(head)
             name = n.name
-            if head != "data" and getattr(alias, "category", None) == "import":
+            if head != "data":
+                alias = self.symbols.lookup(head)
                 name = str(alias.path) + dot + tail
             if name in self.paths:
                 target = self.rules[self.paths[name]]
@@ -264,29 +264,37 @@ class _Generator(Code):
         return root, keys
 
     def overlay(self, base, path, names):
-        dest = self.let(base)
-        present = self.fresh("document")
-        self.branch(dest, "!=", 0, present)
-        self.assign(dest, self.collection(OBJECT))
-        self.mark(present)
-        self.branch(self.read(dest), "!=", OBJECT, "conflict")
+        def object_at(base):
+            dest = self.let(base)
+            present = self.fresh("document")
+            self.branch(dest, "!=", 0, present)
+            self.assign(dest, self.collection(OBJECT))
+            self.mark(present)
+            self.branch(self.read(dest), "!=", OBJECT, "conflict")
+            return dest
 
-        if path:
-            key = self.term(path[0])
+        parents = []
+        dest = object_at(base)
+        for component in path:
+            key = self.term(component)
             pos, cmp = self.position(dest, key, True)
             child, build = self.let("0"), self.fresh("child")
             self.branch(cmp, "!=", 0, build)
             self.assign(child, self.after(pos))
             self.mark(build)
-            value = self.overlay(child, path[1:], names)
-            self.insert(dest, key, value, replace=True)
-        else:
-            for name in names:
-                skip = self.fresh("missing")
-                value = self.invoke(name, [], local=True, optional=True)
-                self.branch(value, "==", 0, skip)
-                self.insert(dest, self.literal(STR, json.dumps(name)), value)
-                self.mark(skip)
+            parents.append((dest, key))
+            dest = object_at(child)
+
+        for name in names:
+            skip = self.fresh("missing")
+            value = self.invoke(name, [], local=True, optional=True)
+            self.branch(value, "==", 0, skip)
+            self.insert(dest, self.literal(STR, json.dumps(name)), value)
+            self.mark(skip)
+
+        for parent, key in reversed(parents):
+            self.insert(parent, key, dest, replace=True)
+            dest = parent
         return dest
 
     def match_patterns(self, pairs):

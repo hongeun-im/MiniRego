@@ -34,37 +34,20 @@ def _join(types):
 
 
 class _Checker:
-    def __init__(self, st: SymbolTable):
-        self.st = st
+    def __init__(self):
         self.errors = []
-        self.done = {}              # id(Rule) -> value type
-        self.active = set()
-        self.cyclic = set()         # ids of definitions in a cycle (#63)
+        self.done = {}              # id(Rule) -> value type of a checked group
 
     # ---- rules
     def rule_type(self, entry):
         if entry.kind == "partial_set":
-            for d in entry.defs:
-                self.definition(d)
             return "set"
         if entry.kind == "partial_object":
-            for d in entry.defs:
-                self.definition(d)
             return "object"
-        return _join(self.definition(d) for d in entry.defs)
+        return _join(self.done.get(id(d), "any") for d in entry.defs)
 
     def definition(self, rule):
         """Check one definition; returns the type of its value(s)."""
-        key = id(rule)
-        if key in self.done:
-            return self.done[key]
-        if key in self.cyclic and self.active:
-            return "any"            # a rule of the cycle being checked (#63)
-        if key in self.active:      # recursion: handled in a later phase
-            return "any"
-        self.active.add(key)
-        for pattern in rule.args or []:     # #61: calls inside arg patterns
-            self.infer(pattern)
         self.body(rule.body or [])
         types = []
         if rule.key is not None:
@@ -75,11 +58,10 @@ class _Checker:
             self.body(el.body)
             types.append(self.infer(el.value) if el.value is not None
                          else "boolean")
-        self.active.discard(key)
-        self.done[key] = _join(types)
+        value_type = _join(types)
         rule.type = {"partial_set": "set", "partial_object": "object"}.get(
-            rule.kind, self.done[key])
-        return self.done[key]
+            rule.kind, value_type)
+        return value_type
 
     def body(self, body):
         for e in body:
@@ -164,8 +146,8 @@ class _Checker:
             return e.result
         if isinstance(n, ast.BinOp):
             have = [self.infer(n.left), self.infer(n.right)]
-            if n.op in ("=", "=="):         # never true (#51); `=` nested
-                self.mismatch(n, *have)     # in an expression too (#66)
+            if n.op in ("=", "=="):
+                self.mismatch(n, *have)
             if n.op in (":=", "="):
                 return "boolean"
             name, sigs = OPERATORS[n.op]
@@ -190,63 +172,55 @@ class _Checker:
 
 def check_types(m: ast.Module, st: SymbolTable) -> list:
     """Sets `.type` on rules and expressions; returns the errors found."""
-    c = _Checker(st)
-    order, c.cyclic = _dependencies_first(m.rules)
-    for rule in order:
-        c.definition(rule)
+    c = _Checker()
+    for group in _dependency_groups(m.rules):
+        # Publish together so inference of a cycle is independent of rule order.
+        inferred = {id(rule): c.definition(rule) for rule in group}
+        c.done.update(inferred)
     return c.errors
 
 
-def _dependencies_first(rules):
-    """(order, cyclic): rule definitions, each after the rules it refers to,
-    and the ids of the definitions that are part of a cycle.
-
-    Strongly connected components by Tarjan's algorithm, with an explicit
-    stack: the components come out dependencies first, so `definition`
-    finds every rule outside its own cycle already checked, and neither a
-    long chain `p1 := p2`, `p2 := p3`, ... nor a long cycle (#63) ends in a
-    RecursionError."""
+def _dependency_groups(rules):
+    """Yield strongly connected groups in dependency order (iterative Kosaraju)."""
     deps = {}
+    users = {id(rule): [] for rule in rules}
     for rule in rules:
         deps[id(rule)] = [d for n in walk_names(rule)
                           for d in getattr(getattr(n, "entry", None), "defs", [])]
-    index, low, on_stack = {}, {}, set()
-    scc_stack, order, cyclic = [], [], set()
-    for root in rules:
-        if id(root) in index:
+        for dep in deps[id(rule)]:
+            users[id(dep)].append(rule)
+
+    # Finish order on the reverse graph puts each dependency group after its users.
+    order, seen = [], set()
+    for root in reversed(rules):
+        if id(root) in seen:
             continue
-        work = [(root, iter(deps[id(root)]))]
-        index[id(root)] = low[id(root)] = len(index)
-        scc_stack.append(root)
-        on_stack.add(id(root))
-        while work:
-            rule, rest = work[-1]
-            nxt = next(rest, None)
-            if nxt is not None:
-                if id(nxt) not in index:
-                    index[id(nxt)] = low[id(nxt)] = len(index)
-                    scc_stack.append(nxt)
-                    on_stack.add(id(nxt))
-                    work.append((nxt, iter(deps[id(nxt)])))
-                elif id(nxt) in on_stack:
-                    low[id(rule)] = min(low[id(rule)], index[id(nxt)])
-                continue
-            work.pop()
-            if work:
-                parent = work[-1][0]
-                low[id(parent)] = min(low[id(parent)], low[id(rule)])
-            if low[id(rule)] == index[id(rule)]:
-                group = []
-                while True:
-                    member = scc_stack.pop()
-                    on_stack.discard(id(member))
-                    group.append(member)
-                    if member is rule:
-                        break
-                if len(group) > 1 or any(d is rule for d in deps[id(rule)]):
-                    cyclic.update(id(r) for r in group)
-                order.extend(reversed(group))
-    return order, cyclic
+        seen.add(id(root))
+        stack = [(root, iter(users[id(root)]))]
+        while stack:
+            rule, rest = stack[-1]
+            nxt = next((d for d in rest if id(d) not in seen), None)
+            if nxt is None:
+                stack.pop()
+                order.append(rule)
+            else:
+                seen.add(id(nxt))
+                stack.append((nxt, iter(users[id(nxt)])))
+
+    # In reverse finish order, unassigned dependencies belong to the same group.
+    for root in reversed(order):
+        if id(root) not in seen:
+            continue
+        seen.remove(id(root))
+        group, pending = [], [root]
+        while pending:
+            rule = pending.pop()
+            group.append(rule)
+            for dep in deps[id(rule)]:
+                if id(dep) in seen:
+                    seen.remove(id(dep))
+                    pending.append(dep)
+        yield group
 
 
 def dump_types(m: ast.Module) -> str:
