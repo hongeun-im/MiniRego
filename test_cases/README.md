@@ -34,7 +34,9 @@ for f in test_cases/ir/*.rego test_cases/ir/ir_errors/*.rego; do ./run.sh --phas
 | `LEX002.rego` | a string that is not closed before the end of the line | 2 | `test_cases/lexer/LEX002.rego:3:9: error[LEX002]: non-terminated string` |
 
 The token kinds come from the parser's contextual lexer, so a keyword is
-`IDENT` where only a name can appear. Newlines are not listed.
+`IDENT` where only a name can appear. Newlines are not listed, and `EOF` is
+placed after the last token, so a comment at the end of the file is not
+counted (`opa` has no token listing to compare with; #65).
 
 ## `parser/`
 
