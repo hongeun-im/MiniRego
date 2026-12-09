@@ -92,7 +92,7 @@ CASES = [
     # program, 2 for a bad or unreadable one (empty, strange characters, not
     # UTF-8, missing), never a traceback; one line per error with a code
     {"name": "exit_codes", "issues": [], "fixed_in": "a0996dd",
-     "changes": ["048014f"],
+     "changes": ["048014f", "5ab071c", "b589b90"],
      "runs": [("cli", ["{repo}/policy.rego", "--emit", "tokens"]),
               ("cli", ["{repo}/policy.rego", "--emit", "ast"]),
               ("cli", ["{repo}/policy.rego", "--emit", "types"]),
@@ -112,8 +112,8 @@ CASES = [
     # in the case folder that triggers it
     {"name": "error_codes", "issues": [19], "fixed_in": "b738c75",
      # 2d12524: merging main into jinhyun for #33 broke cli.py (ImportError);
-     # 5bce2b9: IR001
-     "changes": ["2d12524", "5bce2b9"],
+     # 5bce2b9: IR001 on main, a5b9110: IR001 and the bug fixes' codes here
+     "changes": ["2d12524", "5bce2b9", "a5b9110", "47cbdf1", "12e4da1", "b589b90"],   # 47cbdf1: LEX004
      "runs": [("check", "check.py")]},
 
     # Error wording decided 2026-12-02: every extra default is its own error
